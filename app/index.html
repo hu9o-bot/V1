@@ -3,116 +3,205 @@
 <title>타나</title>
 <meta name="claude:search" content="경품 피규어 수집을 돕는 앱. 갖고 싶은 피규어의 거래가와 목표가, 발매월을 보고, 산 것은 조명이 켜진 검은 유리 진열장에 사진으로 채운다. 매장 가격을 넣으면 살지 뽑을지 알려 준다. 피규어 도감, 위시리스트, 컬렉션 관리 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--cg:#f4f2ed;--cd:#e4e0d6;--ch:#1b2140;--bg:#f7f6f2;--deep:#fff;--ink:#17181d;--dim:#696b73;--hot:#212e63;--on:#fff;--rule:#17181d1c;--edge:#e5484d}
-:root.kid{--edge:#4b8dff}
-:root.night{color-scheme:dark;--bg:#131419;--deep:#22242b;--ink:#f6f6f8;--dim:#a9acb6;--hot:#f6f6f8;--on:#17181d;--rule:#fff2}
-.ok{display:inline-block;background:#0d7a54;color:#fff;border-radius:20px;padding:2px 11px;font-size:14px}.down{color:#1c7a45}.up{color:#b3341f}.night .down{color:#9be8b8}.night .up{color:#ffb3a0}
+:root{color-scheme:light;--bg:#f6f5f1;--bg2:#efede7;--deep:#fff;--ink:#16181d;--dim:#6a6d76;--mute:#9b9da6;--hot:#202c5e;--on:#fff;--acc:#0d7a54;--acc-soft:#e3f2ec;--rule:#17181d14;--line:#e4e1d9;--edge:#e5484d;--studio:linear-gradient(180deg,#fafaf8 0%,#efede8 100%);--sh-sm:0 1px 2px #17181d0a,0 2px 10px #17181d08;--sh:0 2px 4px #17181d08,0 14px 32px -12px #17181d26;--hh:66px}
+:root.kid{--hot:#1f3f8f;--edge:#4b8dff}
+:root.night{color-scheme:dark;--bg:#101116;--bg2:#181a21;--deep:#1e2028;--ink:#f4f5f7;--dim:#a3a7b2;--mute:#767a87;--hot:#f4f5f7;--on:#16181d;--rule:#ffffff1f;--line:#2c2f3a;--sh:0 4px 10px #0007,0 20px 40px -14px #000b}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;transition:background .3s}
+body{word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background .3s}
 h1,h2,b,button,.num{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-weight:700}
-h1{font-size:34px;line-height:1.1;margin:0}h2{font-size:21px;margin:28px 0 10px}p{margin:0}
+h1{font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.14;margin:0}
+h2{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.25;margin:30px 0 12px}
+p{margin:0}
 button,input{font-size:16px;color:inherit;min-height:44px;border:0;border-radius:12px}
-button{cursor:pointer;background:none}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-main{max-width:860px;margin:auto;padding:0 16px 120px}.dim{color:var(--dim);font-size:14px}
-.go{background:var(--hot);color:var(--on);padding:0 18px}.line{background:var(--deep);box-shadow:inset 0 0 0 1px var(--rule);padding:0 16px}
+button{cursor:pointer;background:none;transition:transform .12s ease,background-color .15s ease,opacity .15s ease}
+button:active{transform:scale(.985)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:860px;margin:auto;padding:0 16px 128px}
+.dim{color:var(--dim);font-size:14px}
+.go{background:var(--hot);color:var(--on);padding:0 18px;font-weight:700}
+.line{background:var(--deep);box-shadow:inset 0 0 0 1px var(--rule);padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px}
-#who{display:flex;background:var(--deep);border-radius:14px;padding:4px}#who button{padding:0 16px;min-height:44px;color:var(--dim)}
-#find[aria-pressed=true],#who [aria-pressed=true]{background:var(--hot);color:var(--on)}
+header.appbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:var(--hh);padding:8px 16px;margin:0 -16px 4px;background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 var(--rule)}
+.brand{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;margin-right:auto;min-height:44px;border-radius:12px}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#2e3d7a,#1a2450);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;line-height:1;box-shadow:0 2px 7px #202c5e38}
+.night .mark{background:linear-gradient(145deg,#f4f5f7,#c9cdd8);color:#16181d;box-shadow:none}
+.brand b{font-size:21px;font-weight:800;letter-spacing:-.04em;line-height:1}
+#find{display:flex;align-items:center;gap:5px;border-radius:999px;padding:0 14px;font-size:14px;font-weight:700;min-height:44px}
+#find svg{width:15px;height:15px;flex:none}
+#who{display:flex;background:var(--deep);border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1px var(--rule);gap:2px}
+#who button{padding:0 14px;min-height:44px;color:var(--dim);border-radius:999px;font-size:14px;font-weight:700;box-shadow:none}
+#find[aria-pressed=true],#who [aria-pressed=true]{background:var(--hot);color:var(--on);box-shadow:none}
 </style>
 <main>
-<header><b style="font-size:24px">타나</b><button id="find" class="line" style="margin-left:auto">찾기</button><div id="who" role="group" aria-label="진열장 바꾸기"><button id="w0">아빠</button><button id="w1">아들</button></div></header>
+<header class="appbar"><button class="brand" data-go="0" aria-label="타나, 오늘"><span class="mark" aria-hidden="true">타</span><b>타나</b></button><button id="find" class="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>찾기</button><div id="who" role="group" aria-label="진열장 바꾸기"><button id="w0">아빠</button><button id="w1">아들</button></div></header>
 <style>
-.hero{background:var(--deep);border-radius:22px;box-shadow:0 6px 24px #17181d14;display:grid;grid-template-columns:54% 1fr;align-items:center;width:100%;text-align:left;padding:14px;gap:16px;margin-bottom:6px}
-.hero>svg{height:270px;width:100%;background:linear-gradient(var(--cg),var(--cd));border-radius:16px;padding:12px 0}.big{font-size:32px;line-height:1.15;display:block}.hero .sp{display:block;height:44px;width:100%;margin:8px 0}
-.row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-radius:0;border-bottom:1px solid var(--rule)}
-.row svg{height:64px;width:56px}.row .num{font-size:19px;text-align:right}
-.case{background:linear-gradient(#1d1f26,#0c0d11);border:1px solid #3a4148;border-top:3px solid var(--edge);border-bottom:3px solid var(--edge);border-radius:8px;padding:14px 8px 0;margin:0 0 22px;box-shadow:inset 0 0 0 5px #0a0b0e}
-.case header{padding:0 10px 6px}.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.pagehead{padding:10px 2px 14px}
+.eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--hot);opacity:.62;margin-bottom:3px;line-height:1.4}
+.pagehead h1{font-size:29px}
+.hero{background:var(--deep);border:1px solid var(--rule);border-radius:24px;box-shadow:var(--sh);display:grid;grid-template-columns:50% 1fr;align-items:stretch;width:100%;text-align:left;padding:10px;gap:14px;margin:0 0 10px;overflow:hidden}
+.hero>.pic{height:268px;border-radius:17px;overflow:hidden}
+.hero .pic.fig img.art{padding:10px 8px 6px}
+.hero .hinfo{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4px 4px 4px 0;min-width:0}
+.big{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.035em;display:block;margin:8px 0 2px}
+.hname{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.3;display:block;margin-top:12px}
+.hero .dim{font-size:13px;line-height:1.45}
+.row{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-radius:0;border-bottom:1px solid var(--rule)}
+.row .pic{width:58px;height:66px;border-radius:13px}
+.row b{font-size:16px;letter-spacing:-.015em}
+.row .num{font-size:18px;font-weight:800;letter-spacing:-.02em;text-align:right;white-space:nowrap;line-height:1.3}
+.row .num .dim{font-size:13px;font-weight:500}
+.case{background:linear-gradient(180deg,#1c1e25,#0b0c10);border:1px solid #343a45;border-top:3px solid var(--edge);border-bottom:3px solid var(--edge);border-radius:14px;padding:14px 8px 0;margin:0 0 22px;box-shadow:inset 0 0 0 4px #08090c,0 18px 40px -18px #000c}
+.case header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 10px 8px}
+.case header b{font-size:18px;letter-spacing:-.015em}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:640px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.slot{padding:14px 2px 0;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;text-align:center;position:relative}
-.slot:not(.no)::before{content:"";position:absolute;inset:0 4% auto;height:150px;background:linear-gradient(#ffe2b0a8,#ffe2b00a);clip-path:polygon(34% 0,66% 0,100% 100%,0 100%)}
-.slot svg{height:136px;width:100%;display:block;position:relative}.slot i{display:block;height:8px;background:linear-gradient(#a8e6df,#4d8f8b55);margin:0 -2px;position:relative}
-.slot span{font-size:14px;line-height:1.25;padding:7px 2px 12px;min-height:58px}.slot.no svg{filter:grayscale(1) brightness(.42);opacity:.75}.slot small{display:block;font-size:13px;color:var(--dim)}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:14px}.card{box-shadow:0 4px 16px #17181d10;padding:0 0 12px;text-align:left;background:var(--deep);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.card svg{height:190px;width:100%;background:linear-gradient(var(--cg),var(--cd));padding-top:10px;display:block}.card>span{padding:10px 12px 0}.card .num{font-size:22px;display:block;margin-top:4px}
-#q{width:100%;background:var(--deep);padding:0 16px;min-height:52px}#q::placeholder{color:var(--dim)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button[aria-pressed=true]{background:var(--hot);color:var(--on)}
-nav{border-top:1px solid var(--rule);position:fixed;bottom:0;left:0;right:0;background:var(--deep);display:flex;justify-content:center;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px))}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px!important;flex:1;max-width:220px;min-height:52px;color:var(--dim);font-size:18px}nav [aria-current=page]{color:var(--hot)}.night nav [aria-current=page]{color:var(--edge)}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0}
-@media(min-width:640px){dialog{margin:auto;border-radius:22px}}
-dialog::backdrop{background:#000a}.top{background:linear-gradient(var(--cg),var(--cd));color:#17181d;height:240px;display:flex;justify-content:center;position:relative}.top svg{height:240px}.x{position:absolute;right:10px;top:10px;padding:0 12px;width:auto!important;background:#fffc;width:44px}
-.in{padding:18px 18px 26px}.three{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;gap:8px}.three b{display:block;font-size:20px}
-.buy{background:#17181d;color:#fff;border-radius:18px;padding:18px;margin-top:18px}.night .buy{background:#000}.buy label{display:block;color:#b9bbc4;font-size:14px}.buy .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.buy input{width:100%;background:#2b2d35;color:#fff;padding:0 14px;margin-top:4px;font-size:19px}.buy input::placeholder{color:#a9acb6}#cnt{font-size:46px;line-height:1.1;display:block;margin-top:12px}
-input[type=range]{width:100%;accent-color:#0d7a54;background:none;padding:0}.acts a{color:inherit;display:flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none}.wide{width:100%;margin-top:14px;min-height:52px}
-#say{font:800 26px/1.2 "Pretendard","Noto Sans KR",sans-serif;color:#7fe3b8;margin-top:10px}
+.slot{padding:10px 3px 0;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;text-align:center;position:relative}
+.slot .pic{height:132px;width:100%;border-radius:10px 10px 0 0}
+.slot i{display:block;height:8px;background:linear-gradient(#a8e6df,#4d8f8b55);margin:0 -1px;position:relative}
+.slot .label{display:block;font-size:13px;line-height:1.3;padding:8px 2px 12px;min-height:60px;letter-spacing:-.015em}
+.slot.no .pic{filter:grayscale(.55) brightness(.97);opacity:.62}
+.slot .pic.fig img.art{padding:8px 4px 0}
+.slot small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px;margin-top:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a{color:inherit;display:flex;align-items:center;min-height:42px;border-radius:999px;text-decoration:none}
+.acts button[aria-pressed=true]{background:var(--hot);color:var(--on);box-shadow:none}
+.acts .line{border-radius:999px;min-height:42px;padding:0 15px;font-size:14px;font-weight:600}
+.chip{min-height:40px!important;padding:0 14px;border-radius:999px;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;border-top:1px solid var(--rule);background:var(--deep);background:color-mix(in srgb,var(--deep) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);display:flex;justify-content:center;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;max-width:220px;min-height:52px;color:var(--dim);font-size:12px!important;font-weight:600;letter-spacing:-.01em}
+nav button svg{width:23px;height:23px}
+nav [aria-current=page]{color:var(--hot)}
+.night nav [aria-current=page]{color:#7fe3b8}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;max-height:92%;margin:auto auto 0;border-radius:24px 24px 0 0;box-shadow:0 -10px 50px #0005}
+@media(min-width:640px){dialog{margin:auto;border-radius:24px}}
+dialog::backdrop{background:#0b0c12a6}
+.top{position:relative;background:linear-gradient(180deg,#fafaf8 0%,#efede8 76%,var(--bg) 100%);color:#16181d;height:340px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.top .pic{width:100%;height:100%;background:transparent;border-radius:0}
+.top .pic.fig{background:transparent}
+.top .pic.fig img.art{padding:18px 26px 8px}
+.top .pic:not(.fig){background:#16181d}
+.top .pic .my{object-fit:contain;background:#16181d}
+.top:has(.pic .my){background:#16181d}
+.night .top{background:linear-gradient(180deg,#fafaf8 0%,#efede8 88%,#e4e1da 100%)}
+.top .wtag{left:12px;top:12px;font-size:12px;padding:4px 10px;max-width:none}
+.top .x{position:absolute;right:12px;top:12px;width:auto;min-height:40px;padding:0 14px;border-radius:999px;background:#ffffffe8;color:#16181d;font-size:14px;font-weight:700;box-shadow:0 2px 10px #16181d24;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:3}
+.top label{position:absolute;left:12px;bottom:12px;z-index:3;background:#ffffffe8;color:#16181d;border-radius:999px;min-height:40px;padding:0 14px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px #16181d24;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top label:focus-within{outline:3px solid var(--hot)}
+.top input{position:absolute;opacity:0;width:1px;height:1px}
+.in{padding:20px 20px 28px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;gap:8px}.three b{display:block;font-size:20px}
+.buy{background:linear-gradient(160deg,#202334,#12131a 72%);color:#fff;border-radius:20px;padding:18px;margin-top:20px;box-shadow:0 10px 24px -10px #16181d55}
+.night .buy{background:#000}
+.buy label{display:block;color:#b9bbc4;font-size:13px}
+.buy .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.buy input{width:100%;background:#2b2d35;color:#fff;padding:0 14px;margin-top:5px;font-size:18px}
+.buy input::placeholder{color:#8f929c}
+#cnt{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.03em;display:block;margin-top:10px}
+input[type=range]{width:100%;accent-color:#0d7a54;background:none;padding:0}
+.wide{width:100%;margin-top:12px;min-height:52px;border-radius:14px;font-weight:700}
+#say{font:800 25px/1.25 "Pretendard","Noto Sans KR",sans-serif;color:#7fe3b8;margin-top:8px}
 </style>
 <style>
-.card{position:relative;padding:0}.card>button:first-child{display:block;width:100%;padding:0 0 12px;text-align:left;border-radius:16px}.card .pic{display:block}.card .t{display:block;padding:10px 12px 0}
-.pic img{display:block;width:100%;height:190px;object-fit:cover}.hero>.pic{border-radius:16px;overflow:hidden}.hero>.pic svg,.hero>.pic img{height:270px;width:100%;display:block;object-fit:cover;background:linear-gradient(var(--cg),var(--cd))}
-.hrt{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#fffd;color:#6b6d76;display:grid;place-items:center;padding:0}.card .hrt svg{width:22px;height:22px;background:none;padding:0}.hrt[aria-pressed=true]{color:#d6293e}.hrt[aria-pressed=true] path{fill:currentColor}
-.row .pic svg,.row .pic img{height:64px;width:56px;border-radius:10px;object-fit:cover}
-.slot .pic{position:relative;display:block}.slot .pic img{height:136px;width:calc(100% - 10px);margin:0 5px;border-radius:6px 6px 0 0;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 52%,#000 62%,#0000);mask-image:radial-gradient(ellipse 74% 72% at 50% 52%,#000 62%,#0000)}.slot.no .pic img{filter:grayscale(1) brightness(.5)}
-.case{content-visibility:auto;contain-intrinsic-size:auto 480px}.more{width:100%;color:var(--dim)}
-.top .pic img{height:300px;width:min(100vw,520px);object-fit:contain;display:block}.top:has(img){height:300px;background:#17181d}.top label{position:absolute;left:10px;bottom:10px;background:#fffd;color:#17181d;border-radius:12px;min-height:44px;padding:0 14px;display:flex;align-items:center;font-weight:700;cursor:pointer}.top label:focus-within{outline:3px solid var(--hot)}.top input{position:absolute;opacity:0;width:1px;height:1px}
-.f{display:grid;gap:12px;margin-top:12px}.f label{font-size:14px;color:var(--dim)}.f input,.f select{display:block;width:100%;margin-top:4px;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule);padding:0 12px;border:0;border-radius:12px;min-height:48px;font-size:16px}.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.log{list-style:none;margin:10px 0 0;padding:0}.log li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);font-size:15px}.log li span{flex:1}.log button{color:var(--dim);font-size:14px}
-summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}.empty{background:var(--deep);border-radius:18px;padding:20px;margin:0 0 6px}.empty button{margin-top:14px}
-#toast{position:fixed;left:50%;translate:-50% 0;bottom:92px;background:#17181d;color:#fff;border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px #0006;border:0;margin:0;inset-block-start:auto}#toast:not(:popover-open){display:none}#toast button{color:#7fe3b8;padding:0 12px;flex:none}
-body{overflow-x:clip}.stick{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:-8px 0}#cards+.more{margin-top:12px}.acts.scroll{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 6px}.acts.scroll button{flex:none}
-</style>
-<style>
-:root{--hh:68px;--acc:#0d7a54}
-:root.night{--acc:#0e7f59}
-body{font-variant-numeric:tabular-nums}
-.ok{display:inline-block;background:var(--acc);color:#fff;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 2px 10px #0d7a5438}
-header{position:sticky;top:0;z-index:6;padding:8px 16px;margin:0 -16px 4px;background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);box-shadow:0 1px 0 var(--rule)}
-nav{background:var(--deep);background:color-mix(in srgb,var(--deep) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);z-index:5}
-.stick{top:var(--hh);z-index:4}
-.chip{padding:0 14px;border-radius:999px;font-size:14px}
+.ok{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:-.01em;box-shadow:0 2px 8px #0d7a5430;white-space:nowrap}
+.down{color:#1c7a45}.up{color:#b3341f}.night .down{color:#9be8b8}.night .up{color:#ffb3a0}
+.card{position:relative;background:var(--deep);border-radius:20px;border:1px solid var(--rule);box-shadow:var(--sh-sm),0 10px 24px -16px #17181d33;overflow:hidden;display:flex;flex-direction:column}
+.card>button.cbtn{display:flex;flex-direction:column;flex:1;width:100%;height:100%;padding:0;text-align:left;border-radius:20px}
+.card .pic{height:208px;width:100%}
+.card .pic.fig img.art{padding:10px 8px 6px}
+.card .t{display:flex;flex-direction:column;flex:1;gap:3px;padding:11px 13px 14px;min-width:0}
+.card .t>b{font-size:15.5px;font-weight:700;line-height:1.32;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .t>.dim{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+.card .num{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-top:9px;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.card .num:empty{display:none}
+.card .num small{font-size:12px;font-weight:700}
+.pr{font-weight:800}
+.tgt{font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:0}
+.chip-soon{display:inline-block;font-size:12px;font-weight:700;line-height:1.35;padding:3px 9px;border-radius:999px;background:var(--acc-soft);color:#0d6a4a}
+.chip-own{display:inline-block;font-size:12px;font-weight:700;line-height:1.35;padding:3px 9px;border-radius:999px;background:#17181d0f;color:var(--ink)}
+.pic{position:relative;display:block;overflow:hidden;background:var(--studio)}
+.pic img{display:block}
+.pic .my{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.fig img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;pointer-events:none}
+.row .pic.fig img.art{padding:4px 3px 3px}
+.ph{position:absolute;inset:0;display:none;place-items:center;background:var(--studio)}
+.pic:not(.fig) .ph,.pic.fig:not(:has(img.art)) .ph{display:grid}
+.ph b{font-size:24px;font-weight:800;letter-spacing:-.03em;color:#b6b1a5}
+.row .ph b{font-size:12px}.slot .ph b{font-size:15px}.top .ph b{font-size:34px}
+.wtag{position:absolute;left:8px;top:8px;z-index:2;font-size:11px;font-weight:700;letter-spacing:-.01em;line-height:1.45;color:#2d3038;background:#ffffffe0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:3px 8px;border-radius:999px;box-shadow:0 1px 2px #17181d14,inset 0 0 0 1px #17181d0a;max-width:calc(100% - 62px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrt{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#ffffffeb;color:#6b6d76;display:grid;place-items:center;padding:0;z-index:3;box-shadow:0 2px 8px #17181d1a,inset 0 0 0 1px #17181d0a;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hrt svg{width:21px;height:21px;background:none;padding:0}
+.hrt[aria-pressed=true]{color:#d6293e}
+.hrt[aria-pressed=true] path{fill:currentColor}
+.more{width:100%;min-height:48px;margin-top:12px;border-radius:14px;color:var(--ink);font-size:14px;font-weight:700;background:var(--deep);box-shadow:inset 0 0 0 1px var(--rule)}
+.search{position:relative}
+.search svg{position:absolute;left:15px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--mute);pointer-events:none}
+#q{width:100%;background:var(--deep);padding:0 16px 0 42px;min-height:52px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule),var(--sh-sm);font-size:15px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--mute)}
+.resn{margin:0 0 10px;font-size:13px;font-weight:600}
+.f{display:grid;gap:12px;margin-top:12px}
+.f label{font-size:14px;color:var(--dim);font-weight:600}
+.f input,.f select{display:block;width:100%;margin-top:5px;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule);padding:0 12px;border:0;border-radius:12px;min-height:48px;font-size:16px}
+.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);font-size:15px;min-height:44px}
+.log li span{flex:1}
+.log button{color:var(--dim);font-size:13px;padding:0 6px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.empty{background:var(--deep);border:1px solid var(--rule);border-radius:20px;padding:20px;margin:0 0 6px;box-shadow:var(--sh-sm)}
+.empty p{font-size:14.5px;color:var(--dim);line-height:1.6}
+.empty button{margin-top:14px}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:92px;background:#17181d;color:#fff;border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px #0006;border:0;margin:0;inset-block-start:auto}
+#toast:not(:popover-open){display:none}
+#toast button{color:#7fe3b8;padding:0 12px;flex:none}
+.stick{position:sticky;top:var(--hh);z-index:4;background:var(--bg);padding:8px 0;margin:-8px 0}
+#cards+.more{margin-top:12px}
+.acts.scroll{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.acts.scroll::-webkit-scrollbar{display:none}
+.acts.scroll button{flex:none}
 .dbar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-top:1px solid var(--rule)}
-.dbar .line,.dbar .go{display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;padding:0 12px;font-size:15px;font-weight:700}
+.dbar .line,.dbar .go{display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;padding:0 12px;font-size:15px;font-weight:700;border-radius:14px}
 .dbar .go{background:var(--hot);color:var(--on)}
 .dbar .line{color:var(--ink)}
 .dbar .line[disabled]{opacity:.55;cursor:default}
 dialog{scroll-padding-bottom:84px}
-.sc-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:12px 0 2px;padding:12px 16px;border-radius:18px;text-align:left;color:#f1f2f5;background:linear-gradient(135deg,#252a3a,#14161d 68%);box-shadow:inset 0 1px 0 #ffffff1f,0 6px 18px #0c0d1122}
-.sc-entry b{display:block;font-size:17px}
-.sc-entry small{display:block;font-size:13px;color:#a8adbb}
-.sc-entry-go{font-size:26px;line-height:1;color:#7fe3b8}
-.sc{background:linear-gradient(160deg,#20232c,#0c0d11 70%);border:1px solid #333a44;border-radius:20px;padding:14px 12px 12px;margin:2px 0 22px;color:#f1f2f5;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff14,0 10px 30px #0c0d1133}
-.sc-head{display:flex;flex-direction:column;gap:2px;padding:0 4px 4px}
-.sc-head b{font-size:19px;letter-spacing:-.01em}
-.sc-note{margin:0;font-size:12px;color:#a4a9b6;line-height:1.4}
-.sc-stage{position:relative;height:306px;max-width:400px;margin:0 auto;perspective:1050px;perspective-origin:50% 50%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px}
+</style>
+<style>
+/* 3D 회전 진열대 (검은 유리 진열장) */
+.sc{position:relative;background:radial-gradient(120% 90% at 50% 0%,#272c3c 0%,#15171e 48%,#0a0b0f 100%);border:1px solid #343a47;border-radius:24px;padding:16px 12px 14px;margin:0 0 18px;color:#f1f2f5;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff1c,0 22px 44px -20px #0c0d11c9}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
+.sc-head b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.sc-badge{font-size:11px;font-weight:700;color:#9ff0cd;background:#7fe3b81a;box-shadow:inset 0 0 0 1px #7fe3b833;border-radius:999px;padding:2px 9px;line-height:1.5}
+.sc-note{margin:2px 6px 0;font-size:12px;color:#a4a9b6;line-height:1.4}
+.sc-stage{position:relative;height:300px;max-width:400px;margin:0 auto;perspective:1050px;perspective-origin:50% 50%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px}
 .sc-stage.drag{cursor:grabbing}
-.sc-floor{position:absolute;left:50%;bottom:0;width:230px;height:46px;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse at center,#7fe3b840 0%,#7fe3b814 45%,transparent 72%);pointer-events:none}
+.sc-floor{position:absolute;left:50%;bottom:2px;width:236px;height:48px;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse at center,#7fe3b840 0%,#7fe3b814 45%,transparent 72%);pointer-events:none}
 .sc-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform;pointer-events:none}
 .sc-card{position:absolute;left:-78px;top:-122px;width:156px;height:244px;padding:0;border:0;border-radius:14px;background:none;transform:rotateY(calc(var(--i)*51.4286deg)) translateZ(205px);backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer;pointer-events:auto}
-.sc-frame{display:flex;flex-direction:column;width:100%;height:100%;border-radius:14px;padding:6px 6px 0;background:linear-gradient(165deg,#fff 0%,#eef1f5 55%,#dfe4ea 100%);box-shadow:0 0 0 1px #ffffff30,0 12px 28px #000a,inset 0 0 0 3px #ffffffb0;overflow:hidden}
-.sc-img{position:relative;flex:1;display:block;border-radius:9px;background:radial-gradient(ellipse at 50% 88%,#cfd6df 0%,#e9edf2 40%,#fff 78%);overflow:hidden}
-.sc-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none}
+.sc-frame{display:flex;flex-direction:column;width:100%;height:100%;border-radius:14px;padding:6px 6px 0;background:linear-gradient(180deg,#fbfbf9 0%,#efede8 100%);box-shadow:0 0 0 1px #ffffff2e,0 14px 30px #000a,inset 0 0 0 1px #fff;overflow:hidden}
+.sc-img{position:relative;flex:1;display:block;border-radius:9px;background:linear-gradient(180deg,#fafaf8 0%,#efede8 100%);overflow:hidden}
+.sc-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;display:block;pointer-events:none;padding:6px 2px 0}
 .sc-img.fallback::after{content:attr(data-short);position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:34px;color:#8b93a1}
 .sc-img.fallback img{display:none}
-.sc-plate{display:block;padding:5px 4px 7px;text-align:center;color:#17181d;line-height:1.25}
-.sc-plate b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-plate{display:block;padding:6px 4px 8px;text-align:center;color:#16181d;line-height:1.25}
+.sc-plate b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-plate small{display:block;font-size:11px;color:#5b606b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-card.front .sc-frame{box-shadow:0 0 0 1px #7fe3b866,0 0 0 3px #7fe3b833,0 16px 36px #000c,inset 0 0 0 3px #fff}
+.sc-card.front .sc-frame{box-shadow:0 0 0 1px #7fe3b866,0 0 0 4px #7fe3b826,0 18px 38px #000d,inset 0 0 0 1px #fff}
 .sc-arrow{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff33;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:26px;line-height:1;display:grid;place-items:center;z-index:4}
 .sc-arrow.prev{left:2px}.sc-arrow.next{right:2px}
 .sc-pills{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none}
 .sc-pills::-webkit-scrollbar{display:none}
-.sc-pill{flex:none;background:#ffffff14;color:#e6e8ee;box-shadow:inset 0 0 0 1px #ffffff26;padding:0 14px;min-height:44px;border-radius:999px;font-size:14px}
-.sc-pill[aria-pressed=true]{background:#7fe3b8;color:#0c1a14;box-shadow:none;font-weight:700}
-.sc-info{display:grid;gap:8px;padding:6px 4px 0;max-width:520px;margin:0 auto}
-.sc-info b{font-size:17px}
-.sc-info .dim{color:#a4a9b6;font-size:13px}
-.sc-go{justify-self:start;background:#ffffff14;color:#f1f2f5;box-shadow:inset 0 0 0 1px #ffffff2e;min-height:44px;padding:0 16px;border-radius:999px;font-size:14px}
+.sc-pill{flex:none;background:#ffffff12;color:#e6e8ee;box-shadow:inset 0 0 0 1px #ffffff26;padding:0 14px;min-height:44px;border-radius:999px;font-size:13.5px;font-weight:600}
+.sc-pill[aria-pressed=true]{background:#7fe3b8;color:#0c1a14;box-shadow:none;font-weight:800}
+.sc-info{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 0;max-width:520px;margin:0 auto}
+.sc-txt{min-width:0}
+.sc-txt b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.sc-txt .dim{color:#a4a9b6;font-size:12.5px;line-height:1.45;margin-top:1px}
+.sc-go{flex:none;background:#7fe3b8;color:#0b1a14;min-height:42px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
 </style><section id="view"><p class="dim" style="padding:40px 0">여는 중…</p></section>
 </main>
 <nav aria-label="화면"><button id="n0"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>오늘</button><button id="n1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11Z"/></svg>위시</button><button id="n2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M5 15h14"/></svg>진열장</button></nav>
@@ -132,18 +221,13 @@ const gap=f=>{const[y,m]=(f.d||'').split('-');return y?y*12+ +m-1-ym:-999},mon=f
 const val=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c).sort((a,b)=>a.d<b.d?-1:1).slice(-5).map(p=>p.v).sort((a,b)=>a-b),n=l.length;return n?n%2?l[n>>1]:Math.round((l[n/2-1]+l[n/2])/2):0};
 const trend=(f,c)=>{const l=(f.px||[]).filter(p=>p.c==c).sort((a,b)=>a.d<b.d?-1:1);if(l.length<2)return'';const r=Math.round((l.at(-1).v/l.at(-2).v-1)*100);return r?`<small class="${r<0?'down':'up'}">${r<0?'▼':'▲'}${Math.abs(r)}%</small>`:''};
 const merge=()=>{F=new Map(CAT.map(f=>[f.id,{...f,...M[f.id]}]));for(const[i,m]of Object.entries(M))if(m.own&&W[m.w])F.set(i,{p:0,...m,id:i})};
-const base='<ellipse cx="50" cy="133" rx="36" ry="7" fill="#0006"/><ellipse cx="50" cy="128" rx="34" ry="7" fill="#d9dde3"/><ellipse cx="50" cy="126" rx="34" ry="7" fill="#fff"/>';
-const L=(d,c,w=9)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const pose=[(a,b,c)=>L('M44 84 L42 122',c,11)+L('M56 84 L59 122',c,11)+L('M38 52 L30 72 L36 86',b)+L('M62 52 L71 70 L66 86',b)+`<path d="M36 46Q50 40 64 46L62 88Q50 93 38 88Z" fill="${b}"/><path d="M50 43Q59 42 64 46L62 88Q57 91 50 91Z" fill="#0002"/>`,
-(a,b,c)=>L('M46 82 L30 98 L20 118',c,11)+L('M54 82 L68 96 L66 122',c,11)+L('M40 52 L22 60 L14 48',b)+L('M61 52 L78 44 L88 28',b)+`<path d="M36 47Q50 38 64 46L60 86Q50 92 40 86Z" fill="${b}"/><path d="M40 50Q24 66 10 88Q28 84 42 76Z" fill="${c}"/><path d="M51 42Q59 41 64 46L60 86Q56 89 51 89Z" fill="#0002"/>`,
-(a,b,c)=>`<rect x="24" y="98" width="52" height="28" rx="4" fill="#8d94a0"/><rect x="50" y="98" width="26" height="28" rx="4" fill="#0002"/>`+L('M44 96 L32 100 L32 122',c,11)+L('M56 96 L68 100 L69 122',c,11)+L('M39 64 L30 80 L40 92',b)+L('M61 64 L71 80 L62 92',b)+`<path d="M37 60Q50 53 63 60L62 98H38Z" fill="${b}"/><path d="M50 56Q58 56 63 60L62 98H50Z" fill="#0002"/>`];
-const art=f=>{const[,,a,b,c]=W[f.w];if(f.p==3)return`<svg viewBox="0 0 100 142" aria-hidden="true">${base}<ellipse cx="50" cy="104" rx="25" ry="23" fill="${b}"/><circle cx="29" cy="50" r="9" fill="${b}"/><circle cx="71" cy="50" r="9" fill="${b}"/><ellipse cx="50" cy="68" rx="29" ry="25" fill="${b}"/><path d="M58 44A29 25 0 0 1 58 92Q68 68 58 44Z" fill="#0001"/><ellipse cx="50" cy="106" rx="14" ry="13" fill="${a}"/><circle cx="41" cy="68" r="3" fill="#333"/><circle cx="59" cy="68" r="3" fill="#333"/><ellipse cx="50" cy="76" rx="4" ry="3" fill="#333"/></svg>`;
-const y=f.p==2?40:27;return`<svg viewBox="0 0 100 142" aria-hidden="true">${base}${pose[f.p||0](a,b,c)}<circle cx="50" cy="${y}" r="14" fill="${a}"/><path d="M50 ${y-14}A14 14 0 0 1 50 ${y+14}Q58 ${y} 50 ${y-14}Z" fill="#0002"/></svg>`};
-const pic=f=>`<span class="pic">${/^[\w-]+$/.test(f.ph||'')?`<img src="/_blob/${f.ph}" alt="" loading="lazy">`:art(f)}</span>`;
+const ART={k:'chihiro',c:'reze',j:'gojo',d:'goku',g:'tanjiro',h:'midoriya',z:'chiikawa'},WS={k:'카구라바치',c:'체인소맨',j:'주술회전',d:'드래곤볼',g:'귀멸의 칼날',h:'나히아',z:'치이카와',y0:'기타',y1:'기타'};
+const phName=f=>esc(String(f.n||W[f.w][0]||'').trim().slice(0,2));
+const pic=(f,tag)=>{const my=/^[\w-]+$/.test(f.ph||''),im=my?'':ART[f.w];return `<span class="pic${im?' fig':''}">${tag?`<span class="wtag">${esc(tag)}</span>`:''}<span class="ph" aria-hidden="true"><b>${phName(f)}</b></span>${my?`<img class="my" src="/_blob/${f.ph}" alt="" loading="lazy" onerror="this.remove()">`:im?`<img class="art" src="assets/figure-3d/${im}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 const heart='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11Z"/></svg>';
 const sub=f=>esc([f.m,f.s0].filter(Boolean).join(' '));
 const row=(f,r)=>`<button class="row" data-f="${f.id}">${pic(f)}<span><b>${esc(f.n)}</b><br><span class="dim">${W[f.w][0]} · ${sub(f)}</span></span><span class="num">${r}</span></button>`;
-const card=(f,r)=>`<div class="card"><button data-f="${f.id}">${pic(f)}<span class="t"><b>${esc(f.n)}</b><br><span class="dim">${W[f.w][0]}<br>${sub(f)}</span><span class="num">${r}</span></span></button>${f.s=='o'?'':`<button class="hrt" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`;
+const card=(f,r)=>`<div class="card"><button class="cbtn" data-f="${f.id}">${pic(f,WS[f.w]||W[f.w][0])}<span class="t"><b>${esc(f.n)}</b><span class="dim">${sub(f)}</span><span class="num">${r}</span></span></button>${f.s=='o'?'':`<button class="hrt" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`;
 const cards=(l,key,r,n=6)=>`<div id="cards" style="margin-top:0">${l.slice(0,S.more[key]?999:n).map(f=>card(f,r(f))).join('')}</div>${l.length>n&&!S.more[key]?`<button class="line more" data-m="${key}">${l.length-n}개 더 보기</button>`:''}`;
 const SHOW=[['k','chihiro','로쿠히라 치히로'],['c','reze','레제'],['j','gojo','고죠 사토루'],['d','goku','손오공'],['g','tanjiro','카마도 탄지로'],['h','midoriya','미도리야 이즈쿠'],['z','chiikawa','치이카와']],STEP=360/SHOW.length;
 let SC=null;
@@ -151,9 +235,8 @@ const shNear=(cur,base)=>base+Math.round((cur-base)/360)*360;
 const shPhoto=k=>{const l=[...F.values()].filter(f=>f.w==k&&/^[\w-]+$/.test(f.ph||''));return (l.find(f=>f.s=='o'&&W[k][1]==S.who)||l.find(f=>f.s=='o')||l[0]||{}).ph||''};
 const shHTML=()=>{const cards=SHOW.map(([k,img,ch],i)=>{const ph=shPhoto(k),src=ph?`/_blob/${esc(ph)}`:`assets/figure-3d/${img}.jpg`;return `<button class="sc-card" type="button" data-sh="${i}" style="--i:${i}" aria-label="${esc(W[k][0])} ${esc(ch)}"><span class="sc-frame"><span class="sc-img" data-short="${esc(W[k][0].slice(0,2))}"><img src="${src}" alt="${esc(W[k][0])} ${esc(ch)} 피규어 앞면" draggable="false" decoding="async" data-stock="assets/figure-3d/${img}.jpg" onerror="if(this.src.indexOf(this.dataset.stock)<0)this.src=this.dataset.stock;else this.parentNode.classList.add('fallback')"></span><span class="sc-plate"><b>${esc(W[k][0])}</b><small>${esc(ch)}${ph?' · 내 사진':''}</small></span></span></button>`}).join('');
 const pills=SHOW.map(([k],i)=>`<button class="sc-pill" type="button" data-sh="${i}" aria-pressed="false">${esc(W[k][0])}</button>`).join('');
-return `<section id="showcase" class="sc" aria-label="3D 회전 진열대"><div class="sc-head"><b>3D 회전 진열대</b><p class="sc-note">앞면 이미지 기반 3D 회전 진열대 · 끌어서 돌려 보세요</p></div><div class="sc-stage" id="sc-stage" tabindex="0" role="group" aria-label="3D 회전 진열대. 좌우로 끌거나 화살표 키로 돌려 보세요"><div class="sc-floor" aria-hidden="true"></div><div class="sc-ring" id="sc-ring">${cards}</div><button class="sc-arrow prev" type="button" data-shmove="-1" aria-label="이전 작품">‹</button><button class="sc-arrow next" type="button" data-shmove="1" aria-label="다음 작품">›</button></div><div class="sc-pills" role="group" aria-label="작품 고르기">${pills}</div><div class="sc-info" id="sc-info" aria-live="polite"></div></section>`};
-const shInfo=i=>{const[k]=SHOW[i],l=[...F.values()].filter(f=>f.w==k),o=l.filter(f=>f.s=='o').length,w=l.filter(f=>f.s=='w').length,ph=shPhoto(k);return `<div><b>${esc(W[k][0])}</b> <span class="dim">${esc(SHOW[i][2])} · ${W[k][1]?'아들':'아빠'}</span></div><p class="dim">피규어 ${l.length}종 · 진열장 ${o}개${w?` · 위시 ${w}개`:''}${ph?' · 내 사진으로 보여 드려요':''}</p><button class="sc-go" type="button" data-shgo="${k}">이 작품 찾아보기 →</button>`};
-const shEntry=()=>`<button class="sc-entry" type="button" data-shscroll="1"><span><b>3D 회전 진열대</b><small>7작품 피규어를 돌려 보세요</small></span><span class="sc-entry-go" aria-hidden="true">›</span></button>`;
+return `<section id="showcase" class="sc" aria-label="3D 회전 진열대"><div class="sc-head"><b>3D 회전 진열대</b><span class="sc-badge">7작품</span></div><p class="sc-note">끌어서 돌려 보세요 · 작품별 대표 피규어 7종</p><div class="sc-stage" id="sc-stage" tabindex="0" role="group" aria-label="3D 회전 진열대. 좌우로 끌거나 화살표 키로 돌려 보세요"><div class="sc-floor" aria-hidden="true"></div><div class="sc-ring" id="sc-ring">${cards}</div><button class="sc-arrow prev" type="button" data-shmove="-1" aria-label="이전 작품">‹</button><button class="sc-arrow next" type="button" data-shmove="1" aria-label="다음 작품">›</button></div><div class="sc-pills" role="group" aria-label="작품 고르기">${pills}</div><div class="sc-info" id="sc-info" aria-live="polite"></div></section>`};
+const shInfo=i=>{const[k]=SHOW[i],l=[...F.values()].filter(f=>f.w==k),o=l.filter(f=>f.s=='o').length,w=l.filter(f=>f.s=='w').length,ph=shPhoto(k);return `<div class="sc-txt"><b>${esc(W[k][0])}</b> <span class="dim">${esc(SHOW[i][2])} · ${W[k][1]?'아들':'아빠'}</span><p class="dim">피규어 ${l.length}종 · 진열장 ${o}개${w?` · 위시 ${w}개`:''}${ph?' · 내 사진':''}</p></div><button class="sc-go" type="button" data-shgo="${k}" aria-label="${esc(W[k][0])} 찾아보기">찾아보기 →</button>`};
 const shGo=i=>{if(!SC)return;i=((i%SHOW.length)+SHOW.length)%SHOW.length;SC.target=shNear(SC.angle,-i*STEP);SC.resume=Date.now()+4000;if(SC.run)SC.run()};
 const stopSC=()=>{if(!SC)return;if(SC.ro)SC.ro.disconnect();if(SC.raf)cancelAnimationFrame(SC.raf);SC=null};
 const shBind=()=>{const ring=$('sc-ring');if(!ring)return;stopSC();const stage=$('sc-stage'),cards=[...ring.children],pills=[...document.querySelectorAll('.sc-pill')],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -175,22 +258,23 @@ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',e
 stage.addEventListener('keydown',e=>{if(e.key=='ArrowLeft'){e.preventDefault();shGo((SC.idx-1+SHOW.length)%SHOW.length)}else if(e.key=='ArrowRight'){e.preventDefault();shGo((SC.idx+1)%SHOW.length)}});
 apply()};
 const mine=()=>[...F.values()].filter(f=>W[f.w][1]==S.who),byDate=(a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:0;
-const tag=f=>f.s=='o'?'있음':val(f)?won(val(f))+'원'+(f.t&&f.t>=val(f)?'<br><span class="ok">목표가 이하</span>':''):soon(f)||'';
+const tag=f=>f.s=='o'?'<span class="chip-own">보유</span>':val(f)?`<b class="pr">${won(val(f))}원</b>${f.t&&f.t>=val(f)?'<span class="ok">목표가 이하</span>':f.t?`<span class="tgt">목표 ${won(f.t)}원</span>`:''}`:soon(f)?`<span class="chip-soon">${soon(f)}</span>${f.d?`<span class="tgt">${mon(f)}</span>`:''}`:f.d?`<span class="tgt">${mon(f)}</span>`:'';
+const dateTxt=()=>{const d=new Date();return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
 const todayV=()=>{const m=mine(),w=m.filter(f=>f.s=='w'),h=w.filter(f=>val(f)&&f.t>=val(f)),near=w.filter(f=>val(f)&&f.t&&f.t<val(f)),x=h[0],mix=l=>{const c={};return l.map(f=>[c[f.w]=(c[f.w]||0)+1,f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])},n0=mix(m.filter(f=>gap(f)==0&&f.s!='o')),n1=mix(m.filter(f=>gap(f)>0&&f.s!='o').sort(byDate)).sort(byDate);
-return`<h1 style="margin:6px 0 16px">${h.length?`오늘 살 만한 것 ${h.length}개`:'오늘은 살 것 없어요'}</h1>${x?`<button class="hero" data-f="${x.id}">${pic(x)}<div><span class="ok">목표가 이하</span><b class="big" style="margin-top:8px">${won(val(x))}원</b>목표 ${won(x.t)}원<br><br><b style="font-size:21px">${esc(x.n)}</b><br><span class="dim">${W[x.w][0]}<br>${sub(x)}</span></div></button>`:`<div class="empty"><p>${w.length?`위시 ${w.length}개를 보고 있어요. 피규어를 눌러 목표가와 거래가를 적어 두면, 목표가가 됐을 때 여기에 떠요.`:'갖고 싶은 피규어의 하트를 눌러 두세요. 목표가가 되면 여기에 크게 떠요.'}</p><button class="go" data-go="${w.length?1:3}">${w.length?'위시 보기':'피규어 찾기'}</button></div>`}
-${shEntry()}${h.slice(1).map(f=>row(f,won(val(f))+'원')).join('')}${near.length?`<h2>조금만 더 싸지면</h2>${near.map(f=>row(f,`${won(val(f))}원<br><span class="dim">${won(val(f)-f.t)}원 더</span>`)).join('')}`:''}
-${n0.length?`<h2>이번 달에 나와요</h2>${cards(n0,'n0',f=>'')}`:''}${n1.length?`<h2>곧 나와요</h2>${cards(n1,'n1',soon)}`:''}`};
+return`<div class="pagehead"><span class="eyebrow">오늘 · ${dateTxt()}</span><h1>${h.length?`오늘 살 만한 것 ${h.length}개`:'오늘은 살 것 없어요'}</h1></div>${shHTML()}${x?`<button class="hero" data-f="${x.id}">${pic(x,WS[x.w]||W[x.w][0])}<span class="hinfo"><span class="ok">목표가 이하</span><b class="big">${won(val(x))}원</b><span class="dim">목표 ${won(x.t)}원</span><b class="hname">${esc(x.n)}</b><span class="dim">${sub(x)}</span></span></button>`:`<div class="empty"><p>${w.length?`위시 ${w.length}개를 보고 있어요. 피규어를 눌러 목표가와 거래가를 적어 두면, 목표가가 됐을 때 여기에 떠요.`:'갖고 싶은 피규어의 하트를 눌러 두세요. 목표가가 되면 여기에 크게 떠요.'}</p><button class="go" data-go="${w.length?1:3}">${w.length?'위시 보기':'피규어 찾기'}</button></div>`}
+${h.slice(1).map(f=>row(f,won(val(f))+'원')).join('')}${near.length?`<h2>조금만 더 싸지면</h2>${near.map(f=>row(f,`${won(val(f))}원<br><span class="dim">${won(val(f)-f.t)}원 더</span>`)).join('')}`:''}
+${n0.length?`<h2>이번 달에 나와요</h2>${cards(n0,'n0',f=>'')}`:''}${n1.length?`<h2>곧 나와요</h2>${cards(n1,'n1',f=>soon(f)?`<span class="chip-soon">${soon(f)}</span>`:`<span class="tgt">${mon(f)}</span>`)}`:''}`};
 const conds=a=>`<div class="acts" role="group" aria-label="상태">${C.map((c,i)=>`<button class="line" data-${a}="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div>`;
-const wishV=()=>{const l=mine().filter(f=>f.s=='w');return`<h1 style="margin:6px 0 14px">위시 ${l.length}개</h1>${l.length?'<div class="stick">'+conds('c')+'</div><div id="cards">'+l.map(f=>{const p=val(f,S.c);return card(f,p?`${won(p)}원 ${trend(f,S.c)}<br>${f.t>=p?'<span class="ok">목표가 이하</span>':`<span class="dim">목표 ${f.t?won(f.t)+'원':'없음'}</span>`}`:soon(f)?`${soon(f)}<br><span class="dim">${mon(f)}</span>`:'<span class="dim">거래가를 적어 주세요</span>')}).join('')+'</div>':'<div class="empty"><p>아직 없어요. 갖고 싶은 피규어의 하트를 눌러 보세요.</p><button class="go" data-go="3">피규어 찾기</button></div>'}`};
-const caseV=()=>{const m=mine(),o=m.filter(f=>f.s=='o').length,R={o:0,w:1};return`<h1 style="margin:6px 0 4px">${S.who?'아들':'아빠'} 진열장</h1><p class="dim" style="margin-bottom:16px">${o?`${o}개 모았어요.`:'첫 피규어를 진열장에 넣어 보세요.'} 빈자리를 누르면 발매월과 가격이 나와요.</p>${shHTML()}`+Object.keys(W).filter(k=>W[k][1]==S.who).sort((a,b)=>m.some(f=>f.w==b&&f.s=='o')-m.some(f=>f.w==a&&f.s=='o')).map(k=>{const l=m.filter(f=>f.w==k).sort((a,b)=>(R[a.s]??2)-(R[b.s]??2)||/^모음 /.test(a.n)-/^모음 /.test(b.n)||byDate(a,b));if(!l.length)return'';const on=l.filter(f=>f.s=='o').length,n=S.more[k]?999:Math.max(6,Math.ceil((on+1)/3)*3);return`<div class="case"><header><b style="font-size:19px">${W[k][0]}</b><span class="dim">${on} / ${l.length}</span></header><div class="shelf">${l.slice(0,n).map(f=>`<button class="slot ${f.s=='o'?'':'no'}" data-f="${f.id}">${pic(f)}<i></i><span>${esc(f.n)}<small>${f.s=='o'?'':f.s=='w'?'위시':gap(f)>0?mon(f):'빈자리'}</small></span></button>`).join('')}</div>${l.length>n?`<button class="more" data-m="${k}">빈자리 ${l.length-n}개 더 보기</button>`:''}</div>`}).join('')};
-const res=()=>{const q=S.q.replace(/\s/g,'').toLowerCase(),fl=S.f||'',l=[...F.values()].filter(f=>(!S.w||f.w==S.w)&&(!q||(f.n+(f.j||'')+(WJ[f.w]||'')+W[f.w][0]+f.m+f.s0+(f.d||'')).replace(/\s/g,'').toLowerCase().includes(q))&&(fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>=0&&gap(f)<=1:fl=='no'?f.s!='o':true)).sort((a,b)=>Math.abs(gap(a))-Math.abs(gap(b)));return l.length?`<p class="dim" style="margin:0 0 8px">${l.length}종</p>`+cards(l,'find',tag,20):`<p style="padding:20px 0">${fl?'조건에 맞는 피규어가 없어요. 필터를 풀어 보세요.':'찾는 피규어가 없어요. 아래에서 직접 추가할 수 있어요.'}</p>`};
-const findV=()=>`<h1 style="margin:6px 0 14px">찾기</h1><input id="q" type="search" placeholder="캐릭터, 작품, 시리즈" aria-label="피규어 찾기"><div class="acts scroll" style="margin:12px 0">${Object.keys(W).filter(k=>k[0]!='y').map(k=>`<button class="line" data-k="${k}" aria-pressed="${S.w==k}">${W[k][0]}</button>`).join('')}</div><div class="acts" style="margin:0 0 12px" role="group" aria-label="빠른 필터">${FIL.map(([v,l])=>`<button class="line chip" data-fl="${v}" aria-pressed="${(S.f||'')==v}">${l}</button>`).join('')}</div><div id="res">${res()}</div>
+const wishV=()=>{const l=mine().filter(f=>f.s=='w');return`<div class="pagehead"><span class="eyebrow">위시리스트</span><h1>위시 ${l.length}개</h1></div>${l.length?'<div class="stick">'+conds('c')+'</div><div id="cards">'+l.map(f=>{const p=val(f,S.c);return card(f,p?`<b class="pr">${won(p)}원</b>${trend(f,S.c)}${f.t>=p?'<span class="ok">목표가 이하</span>':`<span class="tgt">목표 ${f.t?won(f.t)+'원':'없음'}</span>`}`:soon(f)?`<span class="chip-soon">${soon(f)}</span><span class="tgt">${mon(f)}</span>`:'<span class="tgt">거래가를 적어 주세요</span>')}).join('')+'</div>':'<div class="empty"><p>아직 없어요. 갖고 싶은 피규어의 하트를 눌러 보세요.</p><button class="go" data-go="3">피규어 찾기</button></div>'}`};
+const caseV=()=>{const m=mine(),o=m.filter(f=>f.s=='o').length,R={o:0,w:1};return`<div class="pagehead"><span class="eyebrow">컬렉션</span><h1>${S.who?'아들':'아빠'} 진열장</h1></div><p class="dim" style="margin:-4px 0 16px">${o?`${o}개 모았어요.`:'첫 피규어를 진열장에 넣어 보세요.'} 빈자리를 누르면 발매월과 가격이 나와요.</p>${shHTML()}`+Object.keys(W).filter(k=>W[k][1]==S.who).sort((a,b)=>m.some(f=>f.w==b&&f.s=='o')-m.some(f=>f.w==a&&f.s=='o')).map(k=>{const l=m.filter(f=>f.w==k).sort((a,b)=>(R[a.s]??2)-(R[b.s]??2)||/^모음 /.test(a.n)-/^모음 /.test(b.n)||byDate(a,b));if(!l.length)return'';const on=l.filter(f=>f.s=='o').length,n=S.more[k]?999:Math.max(6,Math.ceil((on+1)/3)*3);return`<div class="case"><header><b>${W[k][0]}</b><span class="dim">${on} / ${l.length}</span></header><div class="shelf">${l.slice(0,n).map(f=>`<button class="slot ${f.s=='o'?'':'no'}" data-f="${f.id}">${pic(f)}<i></i><span class="label">${esc(f.n)}<small>${f.s=='o'?'':f.s=='w'?'위시':gap(f)>0?mon(f):'빈자리'}</small></span></button>`).join('')}</div>${l.length>n?`<button class="more" data-m="${k}">빈자리 ${l.length-n}개 더 보기</button>`:''}</div>`}).join('')};
+const res=()=>{const q=S.q.replace(/\s/g,'').toLowerCase(),fl=S.f||'',l=[...F.values()].filter(f=>(!S.w||f.w==S.w)&&(!q||(f.n+(f.j||'')+(WJ[f.w]||'')+W[f.w][0]+f.m+f.s0+(f.d||'')).replace(/\s/g,'').toLowerCase().includes(q))&&(fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>=0&&gap(f)<=1:fl=='no'?f.s!='o':true)).sort((a,b)=>Math.abs(gap(a))-Math.abs(gap(b)));return l.length?`<p class="dim resn">${S.w?`${W[S.w][0]} · `:''}${l.length}종</p>`+cards(l,'find',tag,20):`<p style="padding:20px 0">${fl?'조건에 맞는 피규어가 없어요. 필터를 풀어 보세요.':'찾는 피규어가 없어요. 아래에서 직접 추가할 수 있어요.'}</p>`};
+const findV=()=>`<div class="pagehead"><span class="eyebrow">피규어 도감</span><h1>찾기</h1></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="캐릭터, 작품, 시리즈" aria-label="피규어 찾기"></div><div class="acts scroll" style="margin:12px 0 10px">${Object.keys(W).filter(k=>k[0]!='y').map(k=>`<button class="line" data-k="${k}" aria-pressed="${S.w==k}">${W[k][0]}</button>`).join('')}</div><div class="acts" style="margin:0 0 12px" role="group" aria-label="빠른 필터">${FIL.map(([v,l])=>`<button class="line chip" data-fl="${v}" aria-pressed="${(S.f||'')==v}">${l}</button>`).join('')}</div><div id="res">${res()}</div>
 <details class="empty" id="add" style="margin-top:22px"><summary>목록에 없어요, 직접 추가</summary><form class="f" id="af"><label for="a_n">캐릭터 이름<input id="a_n" required maxlength="60"></label><label for="a_w">작품<select id="a_w">${Object.keys(W).map(k=>`<option value="${k}">${W[k][0]}${k[0]=='y'?` (${W[k][1]?'아들':'아빠'})`:''}</option>`).join('')}</select></label><label for="a_s">제조사와 시리즈<input id="a_s" maxlength="80" placeholder="세가 Luminasta"></label><div class="two"><label for="a_d">발매월<input id="a_d" type="month"></label><label for="a_p">모양<select id="a_p"><option value="0">서 있는</option><option value="1">달리는</option><option value="2">앉은</option><option value="3">인형</option></select></label></div><button class="go">추가하기</button></form></details>`;
 const vals=()=>{for(const[i,v]of Object.entries(S.v))if($(i)&&$(i).type!='file')$(i).value=v};
 const keep=()=>{try{localStorage.setItem('case-nav',JSON.stringify({who:S.who,tab:S.tab}))}catch{}};
 const draw=()=>{stopSC();const R=document.documentElement.classList;R.toggle('kid',!!S.who);R.toggle('night',S.tab==2);$('find').setAttribute('aria-pressed',S.tab==3);[0,1].forEach(i=>$('w'+i).setAttribute('aria-pressed',S.who==i));[0,1,2].forEach(i=>S.tab==i?$('n'+i).setAttribute('aria-current','page'):$('n'+i).removeAttribute('aria-current'));
 if(S.tab==3&&$('q')){$('res').innerHTML=res();document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==S.w));document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fl==(S.f||'')));return}
-$('view').innerHTML=[todayV,wishV,caseV,findV][S.tab]();if(S.tab==2)shBind();
+$('view').innerHTML=[todayV,wishV,caseV,findV][S.tab]();if(S.tab==0||S.tab==2)shBind();
 if(S.tab==3){$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;S.more.find=0;$('res').innerHTML=res()};if(['a_n','a_s'].some(i=>S.v[i]))$('add').open=true;vals();$('af').onsubmit=e=>{e.preventDefault();const id='own-'+Date.now().toString(36),n=$('a_n').value.trim();if(!n)return;if(put(id,{own:1,n,w:$('a_w').value,m:'',s0:$('a_s').value.trim(),d:$('a_d').value||'',p:+$('a_p').value,s:'w'},'추가했어요')){S.v={};$('af').reset();$('add').open=false;open(id)}}}};
 let tt;const toast=(m,undo)=>{const t=$('toast');clearTimeout(tt);t.innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':'<span style="width:8px"></span>'}`;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidePopover()};if(t.matches(':popover-open'))t.hidePopover();t.showPopover();tt=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),undo?6000:3500)};
 const Q={};const put=(id,p,msg)=>{if(!ready){toast('아직 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요');return false}
@@ -199,7 +283,7 @@ const send=id=>{if(!db){try{localStorage.setItem('case-local',JSON.stringify(M))
 const del=id=>{delete M[id];merge();$('dlg').open&&$('dlg').close();draw();if(db)db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));else send(id)};
 const shrink=async b=>{const i=await createImageBitmap(b),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.86))};
 const open=id=>{const f=F.get(id);if(!f)return;const own=f.s=='o',same=S.open==id&&$('dlg').open,top=$('dlg').scrollTop;if(!same)S.v={};S.open=id;const kw=encodeURIComponent([W[f.w][0],f.n,f.s0].filter(Boolean).join(' ')),jw=encodeURIComponent(WJ[f.w]?[WJ[f.w],f.j,/^[A-Za-zぁ-ん]/.test(f.s0||'')?f.s0.split(' ')[0]:'フィギュア'].filter(Boolean).join(' '):[f.n,f.s0].join(' '));
-$('dlg').innerHTML=`<div class="top">${pic(f)}<button class="x" id="x">닫기</button>${assets?`<label for="ph">${f.ph?'사진 바꾸기':'사진 넣기'}<input id="ph" type="file" accept="image/*"></label>`:''}</div><div class="in"><b style="font-size:25px">${esc(f.n)}</b><p class="dim">${W[f.w][0]} · ${sub(f)}<br>${mon(f)}${soon(f)?` (${soon(f)})`:''}</p>${/^https:\/\//.test(f.u||'')?`<div class="acts" style="margin-top:12px"><a class="line" target="_blank" rel="noopener" href="${esc(f.u)}">상품 페이지에서 사진 보기</a></div>`:''}
+$('dlg').innerHTML=`<div class="top">${pic(f,WS[f.w]||W[f.w][0])}<button class="x" id="x">닫기</button>${assets?`<label for="ph">${f.ph?'사진 바꾸기':'사진 넣기'}<input id="ph" type="file" accept="image/*"></label>`:''}</div><div class="in"><b style="font-size:24px;font-weight:800;letter-spacing:-.03em;display:block">${esc(f.n)}</b><p class="dim" style="margin-top:4px">${W[f.w][0]} · ${sub(f)}<br>${mon(f)}${soon(f)?` (${soon(f)})`:''}</p>${/^https:\/\//.test(f.u||'')?`<div class="acts" style="margin-top:12px"><a class="line" target="_blank" rel="noopener" href="${esc(f.u)}">상품 페이지에서 사진 보기</a></div>`:''}
 <div style="margin:18px 0 10px">${conds('s')}</div><p><span class="dim">보통 거래가</span> <b style="font-size:28px" id="pp"></b> <span id="ok"></span></p><p class="dim" id="why"></p>
 <label for="go" style="display:block;margin-top:14px"><span class="dim">내 목표가</span> <b id="gt" style="font-size:20px"></b></label><input id="go" type="range" min="0" step="1000">
 <p class="dim" style="margin:10px 0 6px">시세 확인하기</p><div class="acts"><a class="line" target="_blank" rel="noopener" href="https://jp.mercari.com/search?status=sold_out&keyword=${jw}">메루카리</a><a class="line" target="_blank" rel="noopener" href="https://m.bunjang.co.kr/search/products?q=${kw}">번개장터</a><a class="line" target="_blank" rel="noopener" href="https://kream.co.kr/search?keyword=${kw}">KREAM</a></div>
