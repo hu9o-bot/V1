@@ -279,8 +279,8 @@ dialog#sheet{position:fixed;inset:0;margin:auto auto 0;width:min(100%,480px);max
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const won=n=>n>=10000?(n/10000).toFixed(1)+'만':n.toLocaleString(),num=i=>+String($(i)?.value||'').replace(/\D/g,'');
 // 작품: 이름, 주인(0 아빠 1 아들)
-const W={k:['카구라바치',0],c:['체인소맨',0],j:['주술회전',0],d:['드래곤볼',0],g:['귀멸의 칼날',1],h:['나의 히어로 아카데미아',1],z:['치이카와',1],y0:['그 밖의 작품',0],y1:['그 밖의 작품',1]};
-const WJ={k:'カグラバチ',c:'チェンソーマン',j:'呪術廻戦',d:'ドラゴンボール',g:'鬼滅の刃',h:'僕のヒーローアカデミア',z:'ちいかわ'};
+const W={k:['카구라바치',0],c:['체인소맨',0],j:['주술회전',0],d:['드래곤볼',0],g:['귀멸의 칼날',1],h:['나의 히어로 아카데미아',1],z:['치이카와',1],f:['장송의 프리렌',0],b:['비스크돌',0],q:['포켓몬',0],y0:['그 밖의 작품',0],y1:['그 밖의 작품',1]};
+const WJ={k:'カグラバチ',c:'チェンソーマン',j:'呪術廻戦',d:'ドラゴンボール',g:'鬼滅の刃',h:'僕のヒーローアカデミア',z:'ちいかわ',f:'葬送のフリーレン',b:'その着せ替え人形は恋をする',q:'ポケモン'};
 const C=['미개봉','개봉','박스없음'],SRC=['번개장터','메루카리','KREAM','매장','그 밖'];
 const FIL=[['','전체'],['ok','목표가 이하'],['soon','발매 임박'],['no','미보유']];
 let CAT=[],M={},F=new Map(),db,assets,ready=false,S={who:0,tab:0,q:'',w:'',c:0,more:{},open:'',v:{},f:'',sw:'',sheet:'',calc:{}};
@@ -291,7 +291,7 @@ const best=f=>val(f,0)||val(f,1)||val(f,2);
 const tr=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c).sort((a,b)=>a.d<b.d?-1:1);if(l.length<2)return null;return Math.round((l.at(-1).v/l.at(-2).v-1)*100)};
 const cntPx=(f,c=0)=>(f.px||[]).filter(p=>p.c==c).length;
 const merge=()=>{F=new Map(CAT.map(f=>[f.id,{...f,...M[f.id]}]));for(const[i,m]of Object.entries(M))if(m.own&&W[m.w])F.set(i,{p:0,...m,id:i})};
-const ART={k:'chihiro',c:'reze',j:'gojo',d:'goku',g:'tanjiro',h:'midoriya',z:'chiikawa'},REP={k:'치히로',c:'레제',j:'고죠',d:'손오공',g:'탄지로',h:'미도리야',z:'치이카와'},WS={k:'카구라바치',c:'체인소맨',j:'주술회전',d:'드래곤볼',g:'귀멸의 칼날',h:'나히아',z:'치이카와',y0:'기타',y1:'기타'};
+const ART={k:'chihiro',c:'reze',j:'gojo',d:'goku',g:'tanjiro',h:'midoriya',z:'chiikawa'},REP={k:'치히로',c:'레제',j:'고죠',d:'손오공',g:'탄지로',h:'미도리야',z:'치이카와'},WS={k:'카구라바치',c:'체인소맨',j:'주술회전',d:'드래곤볼',g:'귀멸의 칼날',h:'나히아',z:'치이카와',f:'프리렌',b:'비스크돌',q:'포켓몬',y0:'기타',y1:'기타'};
 const phName=f=>esc(String(f.n||W[f.w][0]||'').trim().slice(0,2));
 // 사진 우선순위: 내 사진(ph) → 항목 사진 주소(img) → 작품 대표 캐릭터일 때만 뮤대리 피규어 이미지 → 글자 모노그램 타일
 const pic=(f,tag)=>{const my=/^[\w-]+$/.test(f.ph||''),ext=!my&&/^https:\/\//.test(f.img||'')?f.img:'',rep=!my&&!ext&&ART[f.w]&&String(f.n||'').includes(REP[f.w])?`assets/figure-3d/${ART[f.w]}.jpg`:'';
