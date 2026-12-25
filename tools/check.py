@@ -28,6 +28,10 @@ if sync_playwright:
             for t in ('#n1', '#n2', '#find', '#n0'):
                 g.click(t); g.wait_for_timeout(250)
                 if g.evaluate('document.documentElement.scrollWidth') > 390: er.append(f'{t} 화면이 옆으로 넘쳐요')
+            g.click('#n2'); g.wait_for_timeout(700)
+            if g.evaluate("document.querySelectorAll('#showcase .sc-card').length") != 7: er.append('3D 진열대 카드가 7개가 아니에요')
+            bad_img = g.evaluate("[...document.querySelectorAll('#showcase img')].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src'))")
+            if bad_img: er.append('3D 진열대 그림을 못 불러와요: ' + ', '.join(bad_img))
             g.click('#find'); g.wait_for_timeout(250); g.click('.card >> nth=0'); g.wait_for_timeout(250)
             g.fill('#p_v', '15000'); g.click('#pf button'); g.wait_for_timeout(250)
             if '15,000' not in g.inner_text('#log'): er.append('시세 기록이 안 남아요')

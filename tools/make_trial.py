@@ -16,4 +16,6 @@ for old, new in CHANGES:
 (R / 'trial').mkdir(exist_ok=True)
 (R / 'trial/index.html').write_text(s, encoding='utf-8')
 shutil.copy(R / 'app/catalog.json', R / 'trial/catalog.json')
+if (R / 'app/assets').is_dir():
+    shutil.copytree(R / 'app/assets', R / 'trial/assets', dirs_exist_ok=True)
 print('trial/ 을 만들었어요')
