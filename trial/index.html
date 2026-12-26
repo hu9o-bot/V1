@@ -429,11 +429,14 @@ let CAT=[],SCH=[],SCHD=[],IMGIDX=null,M={},F=new Map(),db,assets,ready=false,bkS
 const TABDEF=['1번 장','2번 장'];let TABN=[...TABDEF];const HERO_DEFAULT_ID='cf4adbb0';let HERO='';
 const now=new Date(),ym=now.getFullYear()*12+now.getMonth(),pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const gap=f=>{const[y,m]=(f.d||'').split('-');return y?y*12+ +m-1-ym:-999},mon=f=>f.dl||(f.d?`${f.d.slice(0,4)}년 ${+f.d.slice(5)}월`:'발매일 모름'),soon=f=>gap(f)>1?`${gap(f)}달 뒤`:gap(f)==1?'다음 달':gap(f)==0?'이번 달':'';
-const val=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c).sort((a,b)=>a.d<b.d?-1:1).slice(-5).map(p=>+p.v).sort((a,b)=>a-b),n=l.length;return n?n%2?l[n>>1]:Math.round((l[n/2-1]+l[n/2])/2):0};
+const pts=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c);if(c==0&&f.mp){const[d,lo,hi]=f.mp;for(const v of lo==hi?[lo]:[lo,hi])if(!l.some(p=>p.d==d&&+p.v==v))l.push({d,v,c:0})}return l};
+const val=(f,c=0)=>{const l=pts(f,c).sort((a,b)=>a.d<b.d?-1:1).slice(-5).map(p=>+p.v).sort((a,b)=>a-b),n=l.length;return n?n%2?l[n>>1]:Math.round((l[n/2-1]+l[n/2])/2):0};
 const best=f=>val(f,0)||val(f,1)||val(f,2);
-const tr=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c).sort((a,b)=>a.d<b.d?-1:1);if(l.length<2)return null;return Math.round((l.at(-1).v/l.at(-2).v-1)*100)};
+const tr=(f,c=0)=>{const g={};for(const p of pts(f,c))(g[p.d]??=[]).push(+p.v);const l=Object.keys(g).sort().map(d=>g[d].reduce((a,b)=>a+b,0)/g[d].length);if(l.length<2)return null;return Math.round((l.at(-1)/l.at(-2)-1)*100)};
 const cntPx=(f,c=0)=>(f.px||[]).filter(p=>p.c==c).length;
-const merge=()=>{F=new Map(CAT.map(f=>[f.id,{...f,...M[f.id]}]));for(const[i,m]of Object.entries(M))if(m.own&&W[m.w])F.set(i,{p:0,...m,id:i})};
+const mpTxt=f=>f.mp?`${esc(PSRC)} 최근 거래 ${f.mp[1]==f.mp[2]?won(f.mp[1]):won(f.mp[1])+'~'+won(f.mp[2])}원 · ${+f.mp[0].slice(5,7)}/${+f.mp[0].slice(8)}`:'';
+let PR={},PSRC='메루카리';
+const merge=()=>{F=new Map(CAT.map(f=>[f.id,{...f,...M[f.id],mp:PR[f.id]}]));for(const[i,m]of Object.entries(M))if(m.own&&W[m.w])F.set(i,{p:0,...m,id:i})};
 const ART={k:'chihiro',c:'reze',j:'gojo',d:'goku',g:'tanjiro',h:'midoriya',z:'chiikawa'},REP={k:'치히로',c:'레제',j:'고죠',d:'손오공',g:'탄지로',h:'미도리야',z:'치이카와'},WS={k:'카구라바치',c:'체인소맨',j:'주술회전',d:'드래곤볼',g:'귀멸의 칼날',h:'나히아',z:'치이카와',f:'프리렌',b:'비스크돌',q:'포켓몬',y0:'기타',y1:'기타'};
 const phName=f=>esc(String(f.n||W[f.w][0]||'').trim().slice(0,2));
 // 사진 우선순위: 내 사진(ph) → 항목 사진(img: 공식 주소 또는 assets/fig 로컬) → 작품 대표 포스터(assets/posters/{w}.webp, '대표' 배지) → 글자 모노그램 타일
@@ -471,7 +474,7 @@ const pickHero=ws=>{if(!ws.length)return null;const wv=ws.map(f=>({f,v:best(f)})
 const heroHTML=ws=>{const x=pickHero(ws);if(!x)return`<div class="hero-empty"><span class="he-ic">${heart}</span><span class="he-tx"><b>아직 위시가 없어요</b><p>하트를 누르면 여기에 떠요</p></span><button class="he-go" type="button" data-go="3">찾기</button></div>`;
 const f=x.f,v=x.v,t=f.t,r=v?tr(f,0):null,n=v?cntPx(f,v===val(f,0)?0:[1,2].find(c=>val(f,c)===v)??0):0;
 const reached=v&&t&&t>=v,badge=reached?'달성':v?'근접':'위시';
-const curSub=v?(r!==null&&r!==0?`<span class="${r<0?'down':'up'}">${r<0?'↘':'↗'} ${Math.abs(r)}%</span>`:`<span class="dim">기록 ${n||1}건</span>`):'<span class="dim">시세 없음</span>';
+const curSub=v?(!n&&f.mp?`<span class="dim">${esc(PSRC)} ${+f.mp[0].slice(5,7)}/${+f.mp[0].slice(8)}</span>`:r!==null&&r!==0?`<span class="${r<0?'down':'up'}">${r<0?'↘':'↗'} ${Math.abs(r)}%</span>`:`<span class="dim">기록 ${n||1}건</span>`):'<span class="dim">시세 없음</span>';
 const tgtSub=t&&v?(v<=t?`<span class="down">${won(t-v)} 여유</span>`:`<span class="up">${won(v-t)} 부족</span>`):(t?'<span class="dim">시세 기록 없음</span>':'<span class="dim">목표 미설정</span>');
 return `<button class="hero" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="hin"><span class="hrow"><span class="ok">${badge}</span><span class="hwk">${esc(W[f.w][0])}</span></span><b class="hname">${esc(f.n)}</b><span class="hcols"><span class="hcol"><small>현재</small><b class="hnum num">${v?won(v):'—'}</b><small class="hdel">${curSub}</small></span><span class="hsep"></span><span class="hcol"><small>목표</small><b class="hnum num">${t?won(t):'—'}</b><small class="hdel">${tgtSub}</small></span></span></span></button>`};
 const chartSVG=()=>{const pts=[];for(const f of mine())for(const p of (f.px||[]))if(+p.v>0)pts.push({d:p.d||'',v:+p.v,f});pts.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);const l=pts.slice(-10);
@@ -615,7 +618,7 @@ const bindMemo=f=>{
  $('imgsave').onclick=()=>{const v=$('imgurl').value.trim();if(v&&!/^(https:\/\/|assets\/fig\/)/.test(v))return toast('https:// 로 시작하는 주소를 넣어 주세요');if(put(f.id,{img:v},v?'사진 주소를 저장했어요':'사진 주소를 지웠어요')){openDetail(f.id,true);openSheet('memo')}};};
 const j=()=>{const f=F.get(S.open);if(!f)return;const a=val(f,S.c),l=(f.px||[]).map((p,i)=>({...p,i})).filter(p=>p.c==S.c).sort((x,y)=>x.d<y.d?1:-1);
  if($('pp'))$('pp').textContent=a?won(a)+'원':'아직 없음';
- if($('why'))$('why').textContent=l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''}`:'팔린 값을 아래에 적으면 여기에 나와요.';
+ if($('why'))$('why').textContent=S.c==0&&f.mp?mpTxt(f)+(l.length?` · 내 기록 ${l.length}건도 함께 계산`:' · 상태가 섞인 참고 값'):l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''}`:'팔린 값을 아래에 적으면 여기에 나와요.';
  if($('ok'))$('ok').innerHTML=a&&f.t>=a?'<span class="oksoft">목표가 이하</span>':'';
  if($('log'))$('log').innerHTML=l.slice(0,8).map(p=>`<li><span><b class="num">${(+p.v).toLocaleString()}</b>원 <span class="dim">${esc(p.src)} · ${+p.d.slice(5,7)}월 ${+p.d.slice(8)}일</span></span><button data-x="${p.i}" type="button">지우기</button></li>`).join('');
  if(!$('pr'))return;const p=num('pr'),t=num('tr')||1000;S.calc[f.id]={pr:p,tr:t};const q=a?p/a:0;
@@ -669,7 +672,8 @@ $('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet=''};$('b
 const start=async d=>{try{Object.assign(S,JSON.parse(localStorage.getItem('case-nav')||'{}'))}catch{}if(d&&d.v)S={...S,...d};const re=S.open,rv=S.v;S.open='';
 try{const t=JSON.parse(localStorage.getItem('case-tabs')||'null');if(Array.isArray(t)&&t.length==2){const a=String(t[0]??'').trim().slice(0,8),b=String(t[1]??'').trim().slice(0,8);TABN=[a||TABDEF[0],b||TABDEF[1]]}}catch{}applyTabs();
 try{HERO=localStorage.getItem('case-hero')||''}catch{}
-const[rc,rs]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null)]);
+const[rc,rs,rp]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null)]);
+try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(Object.entries(o.items).filter(([,v])=>Array.isArray(v)&&v[1]>0&&v[2]>0));PSRC=o.src||PSRC}}catch{PR={}}
 CAT=(await rc.json()).map(f=>({...f,s0:f.s,s:''}));try{SCH=rs&&rs.ok?await rs.json():[]}catch{SCH=[]}if(!Array.isArray(SCH))SCH=[];parseSched();
 merge();draw();if(re){openDetail(re);S.v=rv;vals()}
 const slow=setTimeout(()=>{if(!ready)toast('저장한 내용을 아직 못 불러왔어요. 인터넷을 확인해 주세요')},10000);
