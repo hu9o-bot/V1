@@ -5,6 +5,7 @@
 <meta name="claude:search" content="경품 피규어 수집을 돕는 앱. 갖고 싶은 피규어의 거래가와 목표가, 발매월을 보고, 산 것은 밝은 진열장에 채운다. 매장 가격을 넣으면 살지 뽑을지 알려 준다. 피규어 도감, 위시리스트, 컬렉션 관리 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/figure-3d/reze-360.webp">
 <style>
 :root{color-scheme:light;--bg:#f8f7f4;--card:#fff;--ink:#182238;--dim:#727785;--mute:#a6a9b3;--line:#e9e7e1;--line2:#efede8;--navy:#182238;--acc:#18a874;--acc2:#10b981;--acc-soft:#e7f6ef;--coral:#e5484d;--tile:#f3f2ee;--sh-sm:0 1px 2px rgba(24,34,56,.05),0 2px 8px rgba(24,34,56,.04);--sh:0 2px 6px rgba(24,34,56,.05),0 14px 30px -14px rgba(24,34,56,.2);--hh:56px}
 *{box-sizing:border-box;min-width:0}
@@ -297,6 +298,7 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp{position:fixed;inset:0;margin:aut
 .tt-tag svg{width:12px;height:12px}
 .tt-3d{position:absolute;left:0;right:0;bottom:50px;height:168px;display:flex;justify-content:center;align-items:flex-end;perspective:760px;pointer-events:none;z-index:2;mix-blend-mode:multiply}
 .tt-fig{display:block;height:168px;max-width:64%;width:auto;object-fit:contain;transform-origin:50% 82%;transform:rotateY(0deg);will-change:transform;-webkit-user-drag:none}
+.tt-fig.tt-spr{height:168px;width:auto;max-width:none;aspect-ratio:269/620;background:url(assets/figure-3d/reze-360.webp) 0 50%/2400% 100% no-repeat;mix-blend-mode:multiply;transform:none;will-change:auto;-webkit-user-drag:none}
 .tt-mon{display:grid;place-items:center;width:104px;height:104px;margin-bottom:26px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#efede7);box-shadow:inset 0 0 0 1px #e5e2db,0 8px 16px -8px rgba(24,34,56,.3);font-size:30px;font-weight:800;color:#9a978f;letter-spacing:-.04em}
 .tt-floor{position:absolute;left:50%;bottom:12px;width:236px;height:46px;translate:-50% 0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(24,34,56,.20) 0%,rgba(24,34,56,.07) 48%,rgba(24,34,56,0) 72%);filter:blur(5px)}
 .tt-ped{position:absolute;left:50%;bottom:22px;width:212px;height:56px;translate:-50% 0;border-radius:50%;pointer-events:none;background:linear-gradient(180deg,#e9e7e1 0%,#dcd9d1 48%,#c7c4ba 100%);box-shadow:inset 0 -7px 10px rgba(24,34,56,.14),0 12px 18px -9px rgba(24,34,56,.36);overflow:hidden}
@@ -473,20 +475,40 @@ return`<div class="chart"><svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="�
 const heroFigure=()=>F.get(HERO)||F.get(HERO_DEFAULT_ID)||{id:HERO_DEFAULT_ID,w:'c',n:'레제',m:'반프레스토',s:'Figuno',d:'2026-07'};
 const heroImg=f=>{if(f&&/^[\w-]+$/.test(f.ph||''))return'/_blob/'+f.ph;if(f&&ART[f.w]&&(String(f.n||'').includes(REP[f.w])||f.id===HERO_DEFAULT_ID))return`assets/figure-3d/${ART[f.w]}.jpg`;if(f&&/^https:\/\//.test(f.img||''))return f.img;return''};
 const ttHTML=()=>{const f=heroFigure(),src=heroImg(f),wk=W[f.w]?W[f.w][0]:'',nm=f.n||'레제';
-const fig=src?`<img class="tt-fig" id="ttFig" src="${esc(src)}" alt="${esc(nm)}" draggable="false" decoding="async" onerror="this.style.display='none';var m=this.parentNode.querySelector('.tt-mon');if(m)m.hidden=false"><span class="tt-mon" hidden>${phName(f)}</span>`:`<span class="tt-mon">${phName(f)}</span>`;
-return `<section class="tt" aria-label="대표 캐릭터 턴테이블"><div class="tt-stage" id="ttStage" role="button" tabindex="0" aria-label="${esc(wk)} ${esc(nm)} 턴테이블. 좌우로 끌어 돌려 보고 눌러서 자세히 보기"><span class="tt-spot" aria-hidden="true"></span><span class="tt-ring" aria-hidden="true"></span><span class="tt-tag">${icSpin}<span>대표</span></span><div class="tt-3d" aria-hidden="true">${fig}</div><span class="tt-floor" aria-hidden="true"></span><div class="tt-ped" aria-hidden="true"><span class="tt-sheen" id="ttSheen"></span></div></div><div class="tt-cap"><span class="tt-pill"><span class="tt-hint" aria-hidden="true">${icSpin}</span><span class="tt-wk">${esc(wk)}</span><i> · </i><b>${esc(nm)}</b></span><button class="tt-detail" type="button" data-f="${esc(f.id)}">자세히<span class="chev">${icChev}</span></button></div><p class="tt-note">좌우로 끌어서 돌려 보세요 · 눌러서 자세히</p></section>`;};
+const is360=src===TT360SRC;
+const fig=is360?`<div class="tt-fig tt-spr" id="ttFig" role="img" aria-label="${esc(nm)} 360도 회전 모습"></div>`:src?`<img class="tt-fig" id="ttFig" src="${esc(src)}" alt="${esc(nm)}" draggable="false" decoding="async" onerror="this.style.display='none';var m=this.parentNode.querySelector('.tt-mon');if(m)m.hidden=false"><span class="tt-mon" hidden>${phName(f)}</span>`:`<span class="tt-mon">${phName(f)}</span>`;
+return `<section class="tt" aria-label="대표 캐릭터 턴테이블"><div class="tt-stage" id="ttStage"${is360?' data-tt="360"':''} role="button" tabindex="0" aria-label="${esc(wk)} ${esc(nm)} 턴테이블. 좌우로 끌어 돌려 보고 눌러서 자세히 보기"><span class="tt-spot" aria-hidden="true"></span><span class="tt-ring" aria-hidden="true"></span><span class="tt-tag">${icSpin}<span>대표</span></span><div class="tt-3d" aria-hidden="true">${fig}</div><span class="tt-floor" aria-hidden="true"></span><div class="tt-ped" aria-hidden="true"><span class="tt-sheen" id="ttSheen"></span></div></div><div class="tt-cap"><span class="tt-pill"><span class="tt-hint" aria-hidden="true">${icSpin}</span><span class="tt-wk">${esc(wk)}</span><i> · </i><b>${esc(nm)}</b></span><button class="tt-detail" type="button" data-f="${esc(f.id)}">자세히<span class="chev">${icChev}</span></button></div><p class="tt-note">${is360?'좌우로 끌어서 360° 돌려 보세요':'좌우로 끌어서 돌려 보세요'} · 눌러서 자세히</p></section>`;};
 const TT={el:null,fig:null,sheen:null,rot:0,vel:0,drag:null,raf:0,io:null,reduced:false};
 const ttApply=()=>{if(TT.fig)TT.fig.style.transform=`rotateY(${TT.rot.toFixed(2)}deg)`;if(TT.sheen)TT.sheen.style.transform=`rotate(${(-TT.rot*2.4).toFixed(1)}deg)`};
 const ttStop=()=>{if(TT.raf)cancelAnimationFrame(TT.raf);TT.raf=0};
 const ttStep=now=>{TT.raf=0;if(!TT.el)return;if(!TT.drag){if(Math.abs(TT.vel)>0.05){TT.rot+=TT.vel;TT.vel*=0.92}else{TT.vel=0;const tg=Math.sin(now/2300)*26;TT.rot+=(tg-TT.rot)*0.10}ttApply()}TT.raf=requestAnimationFrame(ttStep)};
 const ttRun=()=>{if(TT.raf||TT.reduced||!TT.el)return;TT.raf=requestAnimationFrame(ttStep)};
-const initTT=()=>{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}const st=$('ttStage');TT.el=st;TT.fig=$('ttFig');TT.sheen=$('ttSheen');TT.drag=null;TT.vel=0;TT.rot=0;if(!st)return;TT.reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);ttApply();if(TT.reduced)return;
+const initTT=()=>{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}const st=$('ttStage');if(!st){TT.el=null;S360.el=null;return}if(st.dataset.tt==='360'){TT.el=null;TT.fig=null;TT.sheen=null;S360.el=st;initTT360(st);return}S360.el=null;TT.el=st;TT.fig=$('ttFig');TT.sheen=$('ttSheen');TT.drag=null;TT.vel=0;TT.rot=0;if(!st)return;TT.reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);ttApply();if(TT.reduced)return;
 TT.io=new IntersectionObserver(es=>{if(es[0].isIntersecting)ttRun();else ttStop()},{threshold:.05});TT.io.observe(st);
 st.addEventListener('pointerdown',e=>{TT.drag={x:e.clientX,rot:TT.rot,moved:0,id:e.pointerId};TT.vel=0;try{st.setPointerCapture(e.pointerId)}catch{};st.classList.add('grab')});
 st.addEventListener('pointermove',e=>{if(!TT.drag||e.pointerId!==TT.drag.id)return;const dx=e.clientX-TT.drag.x;TT.drag.moved=Math.max(TT.drag.moved,Math.abs(dx));const nr=TT.drag.rot+dx*0.6;TT.vel=nr-TT.rot;TT.rot=nr;ttApply()});
 const up=e=>{if(!TT.drag||e.pointerId!==TT.drag.id)return;const moved=TT.drag.moved;TT.drag=null;st.classList.remove('grab');if(moved<6)openDetail(heroFigure().id);else ttRun()};
 st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
 st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(heroFigure().id)}});};
+// ==== V6.1: 레제 24프레임 360° 턴테이블 ====
+const TT360SRC='assets/figure-3d/reze.jpg',TT360N=24,TT360DUR=8500,TT360SENS=0.055;
+const S360={el:null,fig:null,sheen:null,pos:0,vel:0,drag:null,raf:0,io:null,reduced:false,idx:-1,t:0,vis:false};
+const s360Stop=()=>{if(S360.raf)cancelAnimationFrame(S360.raf);S360.raf=0;S360.t=0};
+const s360Show=()=>{const k=((Math.round(S360.pos)%TT360N)+TT360N)%TT360N;if(k===S360.idx||!S360.fig)return;S360.idx=k;S360.fig.style.backgroundPositionX=(k/(TT360N-1)*100).toFixed(3)+'%'};
+const s360Apply=()=>{s360Show();if(S360.sheen)S360.sheen.style.transform=`rotate(${(-(S360.pos*(360/TT360N))*2.4).toFixed(1)}deg)`};
+const s360Step=now=>{S360.raf=0;if(!S360.el)return;const dt=S360.t?Math.min(64,Math.max(8,now-S360.t)):16;S360.t=now;
+ if(!S360.drag){const auto=S360.reduced?0:TT360N/TT360DUR,dec=Math.exp(-dt/300);S360.vel=S360.vel*dec+auto*(1-dec);S360.pos+=S360.vel*dt;s360Apply()}
+ if(S360.vis&&!(S360.reduced&&!S360.drag))S360.raf=requestAnimationFrame(s360Step)};
+const s360Run=()=>{if(S360.raf||!S360.el||!S360.vis)return;if(S360.reduced&&!S360.drag)return;S360.t=0;S360.raf=requestAnimationFrame(s360Step)};
+const initTT360=st=>{S360.fig=$('ttFig');S360.sheen=$('ttSheen');S360.drag=null;S360.vel=0;S360.pos=0;S360.idx=-1;S360.t=0;S360.vis=false;
+ S360.reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);s360Apply();
+ S360.io=new IntersectionObserver(es=>{S360.vis=!!es[0].isIntersecting;if(S360.vis){if(!S360.reduced)s360Run()}else s360Stop()},{threshold:.05});S360.io.observe(st);
+ if(!S360.reduced)s360Run();
+ st.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;S360.drag={x:e.clientX,pos:S360.pos,moved:0,id:e.pointerId,lt:performance.now()};S360.vel=0;try{st.setPointerCapture(e.pointerId)}catch{};st.classList.add('grab');s360Run()});
+ st.addEventListener('pointermove',e=>{if(!S360.drag||e.pointerId!==S360.drag.id)return;const dx=e.clientX-S360.drag.x;S360.drag.moved=Math.max(S360.drag.moved,Math.abs(dx));const np=S360.drag.pos+dx*TT360SENS,now=performance.now(),dtn=Math.max(8,now-S360.drag.lt);S360.drag.lt=now;const v=(np-S360.pos)/dtn;S360.vel=Math.max(-.04,Math.min(.04,S360.vel*.4+v*.6));S360.pos=np;s360Apply()});
+ const up=e=>{if(!S360.drag||e.pointerId!==S360.drag.id)return;const moved=S360.drag.moved;S360.drag=null;st.classList.remove('grab');if(moved<6){S360.vel=0;openDetail(heroFigure().id);if(!S360.reduced)s360Run();return}if(S360.reduced){S360.vel=0;s360Apply();return}s360Run()};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(heroFigure().id)}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();S360.vel=0;S360.pos+=(e.key==='ArrowRight'?1:-1);s360Apply()}});};
 const setHero=id=>{if(!F.get(id))return false;HERO=id;try{localStorage.setItem('case-hero',id)}catch{};return true};
 const applyTabs=()=>{if($('w0'))$('w0').textContent=TABN[0];if($('w1'))$('w1').textContent=TABN[1]};
 // ==== V6: 발매 일정 ====
@@ -608,7 +630,7 @@ const openBk=()=>{bkState.imp=null;$('bk').innerHTML=bkHTML();$('bk').showModal(
 const draw=()=>{$('find').setAttribute('aria-pressed',String(S.tab==3));[0,1].forEach(i=>$('w'+i).setAttribute('aria-pressed',String(S.who==i)));[0,1,2].forEach(i=>{const n=$('n'+i);S.tab==i?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')});
  if(S.tab==3&&$('q')){$('res').innerHTML=res();if($('resn'))$('resn').textContent=findList().length;document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.k||'')===(S.w||''))));document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fl===(S.f||''))));return}
  $('view').innerHTML=[todayV,wishV,shelfV,findV][S.tab]();
- if(S.tab==0)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null}
+ if(S.tab==0)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null;s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}S360.el=null;S360.fig=null;S360.sheen=null}
  if(S.tab==3){$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;S.more.find=0;$('res').innerHTML=res();if($('resn'))$('resn').textContent=findList().length};if(['a_n','a_s'].some(i=>S.v[i]))$('add').open=true;vals();$('af').onsubmit=e=>{e.preventDefault();const id='own-'+Date.now().toString(36),n=$('a_n').value.trim();if(!n)return;const im=$('a_img').value.trim();if(put(id,{own:1,n,w:$('a_w').value,m:'',s0:$('a_s').value.trim(),d:$('a_d').value||'',p:+$('a_p').value,img:/^https:\/\//.test(im)?im:'',s:'w'},'추가했어요')){S.v={};$('af').reset();$('add').open=false;openDetail(id)}}}};
 const nav=i=>{S.tab=i;keep();draw();scrollTo(0,0)};
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
