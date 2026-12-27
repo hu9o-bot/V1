@@ -18,6 +18,8 @@ for old, new in CHANGES:
 shutil.copy(R / 'app/catalog.json', R / 'trial/catalog.json')
 if (R / 'app/cards.json').is_file():
     shutil.copy(R / 'app/cards.json', R / 'trial/cards.json')
+if (R / 'app/card-thumbs.json').is_file():
+    shutil.copy(R / 'app/card-thumbs.json', R / 'trial/card-thumbs.json')
 if (R / 'app/prices.json').is_file():
     shutil.copy(R / 'app/prices.json', R / 'trial/prices.json')
 if (R / 'app/schedule.json').is_file():
