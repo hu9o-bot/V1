@@ -4,7 +4,7 @@ import pathlib, shutil
 R = pathlib.Path(__file__).resolve().parent.parent
 s = (R / 'app/index.html').read_text(encoding='utf-8')
 CHANGES = [
-    ('<title>타나</title>', '<title>타나 체험판</title>'),
+    ('<title>棚</title>', '<title>棚 체험판</title>'),
     ("db=await window.claude?.use?.('db');", 'db=null;'),
     ("toast('이 기기에만 저장돼요')", "toast('체험판이라 이 기기에만 저장돼요. 사진 넣기는 빠져 있어요')"),
     ("window.claude.use('assets').then(a=>assets=a);", ''),
