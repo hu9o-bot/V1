@@ -9,6 +9,10 @@ for x in c:
     if not (x.get('n') and x.get('w')): bad.append(f'이름(n)이나 작품(w)이 비었어요: {x}')
     if x.get('d') and not re.fullmatch(r'\d{4}-\d{2}', x['d']): bad.append(f"발매월(d)은 2027-01 꼴이어야 해요: {x['n']} {x['d']}")
     if x.get('u') and not x['u'].startswith('https://'): bad.append(f"링크(u)는 https 여야 해요: {x['n']}")
+# V9: 예전 who 0(프리렌)·who 1(치이카와) 보유 기록 두 개가 한 진열장에 합쳐져 보이는지 확인용
+seed = {next(x['id'] for x in c if x['w'] == 'f'): {'s': 'o'}, next(x['id'] for x in c if x['w'] == 'z'): {'s': 'o'}}
+cdp = R / 'app/cards.json'
+cd = json.loads(cdp.read_text(encoding='utf-8')) if cdp.is_file() else None
 subprocess.run([sys.executable, R / 'tools/make_trial.py'], check=True)
 try:
     from playwright.sync_api import sync_playwright
@@ -24,25 +28,39 @@ if sync_playwright:
             threading.Thread(target=sv.serve_forever, daemon=True).start()
             g = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); er = []
             g.on('pageerror', lambda e: er.append(str(e)))
+            card_req = []
+            g.on('request', lambda r: card_req.append(r.url) if 'cards.json' in r.url else None)
+            g.add_init_script("(()=>{if(!localStorage.getItem('case-local'))localStorage.setItem('case-local', JSON.stringify(%s));})()" % json.dumps(seed))
             g.goto(f'http://127.0.0.1:{sv.server_port}/'); g.wait_for_timeout(1000)
-            # V8: 이름 棚, 첫 화면은 위시 시세(처음엔 빈 안내 + 찾기 버튼)
+            # V9: 이름 棚, 첫 화면은 위시 시세(피규어 위시 + 카드 위시 분리, 1번 장/2번 장 없음)
             if '棚' not in g.inner_text('.brand'): er.append('헤더 이름이 棚가 아니에요')
             if '棚' not in g.title() or '타나' in g.title(): er.append('<title> 이 棚가 아니에요')
-            if not g.locator('.home-empty').count(): er.append('첫 화면에 위시가 비었을 때 안내가 없어요')
-            if '아직 위시 품목이 없어요' not in g.inner_text('#view') or '찾기에서 하트를 눌러 담아 보세요' not in g.inner_text('#view'): er.append('위시 빈 안내 문구가 달라요')
-            if not g.locator('.home-empty [data-go="3"]').count(): er.append('위시 빈 화면에 찾기 버튼이 없어요')
+            if g.locator('#who, .seg').count() or '1번 장' in g.inner_text('.appbar') or '2번 장' in g.inner_text('.appbar'): er.append('상단 1번 장/2번 장 토글이 남아 있어요')
+            vt = g.inner_text('#view')
+            if '피규어 위시' not in vt or '카드 위시' not in vt: er.append('첫 화면에 피규어 위시·카드 위시 섹션이 나뉘어 있지 않아요')
+            if not g.locator('.home-empty').count(): er.append('피규어 위시가 비었을 때 안내가 없어요')
+            if '아직 위시한 피규어가 없어요' not in vt or '피규어에서 하트를 눌러 담아 보세요' not in vt: er.append('피규어 위시 빈 안내 문구가 달라요')
+            if not g.locator('.home-empty [data-go="3"]').count(): er.append('피규어 위시 빈 화면에 피규어 버튼이 없어요')
+            if not g.locator('.card-empty').count(): er.append('카드 위시가 비었을 때 안내가 없어요')
             if g.locator('.wrow').count(): er.append('위시가 없는데 홈 목록 줄이 있어요')
+            if any('cards.json' in u for u in card_req): er.append('카드 위시가 없는데 홈 첫 진입에 cards.json 을 불러왔어요')
             if g.locator('#showcase').count(): er.append('어두운 3D 진열대는 없어야 해요')
+            if g.locator('#view .chips [data-cg]').count(): er.append('홈에 카드 게임 탭이 보여요')
             # 첫 화면 도구: 발매 일정 · 직구 계산기
             if g.locator('.qtool').count() != 2: er.append('첫 화면에 발매 일정·직구 계산기 버튼이 없어요')
             g.click('#view [data-sched]'); g.wait_for_timeout(300)
             if not g.locator('#sched[open] .sc-item').count(): er.append('발매 일정 창이 열리지 않아요')
+            # V9: 같은 URL 을 쓰는 일정은 '쿠지/시리즈 전체 페이지' 라벨, 전용 URL 은 기존 그대로
+            if g.locator('#sched .sc-link', has_text='쿠지/시리즈 전체 페이지').count() < 1: er.append('같은 URL 을 쓰는 일정에 쿠지/시리즈 전체 페이지 표기가 없어요')
+            if g.locator('#sched .sc-link').count() >= g.locator('#sched .sc-item').count(): er.append('전용 링크 일정까지 전체 페이지 라벨이 붙었어요')
+            sh = g.locator('#sched .sc-item', has_text='쿠지/시리즈 전체 페이지').first
+            if not sh.count() or sh.get_attribute('href') != 'https://mediadogs.jp/2026/12/19/kagurabachi-figure-figuarts-zero/': er.append('공유 URL 일정 링크가 달라요')
             g.click('#sched [data-schclose]'); g.wait_for_timeout(200)
             g.click('#view [data-imp]'); g.wait_for_timeout(200)
             g.fill('#i_jpy', '10000'); g.wait_for_timeout(200)
             if '140,184' not in g.inner_text('#o_total'): er.append('직구 계산기 기본값 결과가 달라요')
             g.click('#imp [data-impclose]'); g.wait_for_timeout(200)
-            for t in ('#n1', '#n2', '#find', '#n0'):
+            for t in ('#n1', '#n3', '#n2', '#find', '#n0'):
                 g.click(t); g.wait_for_timeout(250)
                 if g.evaluate('document.documentElement.scrollWidth') > 390: er.append(f'{t} 화면이 옆으로 넘쳐요')
             # 진열장: 맨 위 레제 360° 턴테이블 + 4열 선반 + 빈자리 +
@@ -57,8 +75,16 @@ if sync_playwright:
             if g.locator('.shrow').count() < 1: er.append('진열장 선반 줄이 없어요')
             if g.locator('.shrow').first.locator('.slot').count() != 4: er.append('진열장이 4칸 선반이 아니에요')
             if not g.locator('.slot.plus').count(): er.append('진열장 빈자리(+)가 없어요')
-            # 찾기: 작품 탭 10개 → 시리즈 아코디언 → 펼침(사진·이름·시세·하트)
+            # V9: 예전 who 0 + who 1 보유 항목이 who 구분 없이 한 진열장에 모두 보인다
+            for sid in seed:
+                if not g.locator(f'.slot[data-f="{sid}"]').count(): er.append('진열장에 예전 장 구분 보유 항목이 합쳐져 보이지 않아요')
+            if '1번 장' in g.inner_text('#view') or '2번 장' in g.inner_text('#view'): er.append('진열장 화면에 1번 장/2번 장 글자가 남아 있어요')
+            g.click('#view [data-bk]'); g.wait_for_timeout(300)
+            if '장 이름 바꾸기' in g.inner_text('#bk'): er.append('내 기록 관리에 장 이름 바꾸기가 남아 있어요')
+            g.click('#bkclose'); g.wait_for_timeout(200)
+            # 피규어(구 찾기): 작품 탭 10개 → 시리즈 아코디언 → 펼침(사진·이름·시세·하트)
             g.click('#find'); g.wait_for_timeout(400)
+            if g.locator('#view h1').inner_text() != '피규어': er.append('피규어 화면 제목이 안 보여요')
             if g.locator('#view .chips [data-k]').count() != 10: er.append('작품 탭이 10개가 아니에요')
             if g.locator('.wpick').count() != 10: er.append('작품 고르기 목록이 없어요')
             g.click('#view .chips [data-k="k"]'); g.wait_for_timeout(350)
@@ -79,6 +105,7 @@ if sync_playwright:
             if not g.locator('.wrow .wdate').count(): er.append('홈 위시 줄에 시세 날짜가 없어요')
             g.reload(); g.wait_for_timeout(1100)
             if g.locator('.wrow').count() < 1: er.append('새로고침 뒤 위시가 사라졌어요')
+            if any('cards.json' in u for u in card_req): er.append('카드 위시가 없는데 새로고침 뒤 홈에서 cards.json 을 불러왔어요')
             stored = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
             if hid not in stored: er.append('새로고침 뒤 case-local 이 사라졌어요')
             # 홈 줄 → 상세 → 거래 시세 시트(PR #24 메루카리 시세 표시)
@@ -123,10 +150,77 @@ if sync_playwright:
             if '만원' not in g.inner_text('#view .grid'): er.append('위시 카드에 시세가 안 보여요')
             if g.evaluate('document.documentElement.scrollWidth') > 390: er.append('위시 카드가 옆으로 넘쳐요')
             if not any('px' in v for v in stored.values()): er.append('case-local 에 시세 기록이 저장되지 않아요')
+            # ==== V9: 카드 탭 — 지연 로드 · 게임 탭 · 세트 아코디언 · 펼침 ====
+            if not cd:
+                er.append('app/cards.json 이 없어요')
+            else:
+                games = []
+                for st in cd['sets']:
+                    if st['g'] not in games: games.append(st['g'])
+                ng = len(games); dbsets = sum(1 for st in cd['sets'] if st['g'] == '드래곤볼퓨전월드')
+                g.click('#n4'); g.wait_for_timeout(1500)
+                if not any('cards.json' in u for u in card_req): er.append('카드 탭 첫 진입에 cards.json 을 불러오지 않았어요')
+                if g.locator('#view .chips [data-cg]').count() != ng: er.append('카드 게임 탭 수가 cards.json 과 달라요')
+                if not g.locator('.cset').count(): er.append('카드 세트 아코디언이 없어요')
+                if g.locator('.cset.open').count(): er.append('카드 세트는 처음엔 접혀 있어야 해요')
+                if g.evaluate('document.documentElement.scrollWidth') > 390: er.append('카드 화면이 옆으로 넘쳐요')
+                # 게임 탭 → 세트 아코디언
+                g.locator('[data-cg]', has_text='드래곤볼퓨전월드').click(); g.wait_for_timeout(400)
+                if g.locator('.cset').count() != dbsets: er.append('게임을 고르면 그 게임 세트만 보여야 해요')
+                g.locator('.cset-h', has_text='FB01').first.click(); g.wait_for_timeout(450)
+                if not g.locator('.cset.open .cdrow').count(): er.append('카드 세트를 펼쳐도 카드 줄이 없어요')
+                if not g.locator('.cset.open .cdrow .hrt').count(): er.append('카드 줄에 하트가 없어요')
+                if not g.locator('.cset.open .cdrow .cdr').count(): er.append('카드 줄에 레어도가 없어요')
+                t = g.inner_text('.cset.open')
+                if '카드샵' not in t or '12/21' not in t: er.append('카드 줄에 출처·날짜(카드샵 · 12/21)가 없어요')
+                if '원' not in t: er.append('카드 줄에 원화 환산 가격이 없어요')
+                if '가격 없음' not in t: er.append('y=0 카드가 가격 없음으로 안 나와요')
+                # 치이카와: out 카드 → 품절
+                g.locator('[data-cg]', has_text='바이스 블라우').click(); g.wait_for_timeout(350)
+                g.locator('.cset-h', has_text='치이카와 Vol.1').click(); g.wait_for_timeout(350)
+                if '품절' not in g.inner_text('.cset.open'): er.append('out 카드가 품절로 안 나와요')
+                # 검색: 번호 · 한글 · 일본어, 세트별 묶음
+                g.fill('#cq', 'KGR-1-060'); g.wait_for_timeout(400)
+                if g.locator('#cres .cset').count() != 1: er.append('번호 검색 결과가 세트별로 묶이지 않아요')
+                if g.locator('#cres .cdrow').count() != 5: er.append('번호 검색 결과 수가 달라요')
+                if 'KGR-1-060' not in g.inner_text('#cres'): er.append('번호 검색이 안 돼요')
+                g.fill('#cq', '六平'); g.wait_for_timeout(400)
+                if g.locator('#cres .cdrow').count() < 1: er.append('일본어 이름 검색이 안 돼요')
+                g.fill('#cq', '로쿠히라'); g.wait_for_timeout(400)
+                if g.locator('#cres .cdrow').count() < 1: er.append('한글 이름 검색이 안 돼요')
+                # 줄 클릭 → 카드 시트 → 메루카리 검색 버튼(q)
+                g.fill('#cq', 'KGR-1-060'); g.wait_for_timeout(400)
+                g.locator('#cres .cdrow .cdbtn').first.click(); g.wait_for_timeout(350)
+                if not g.locator('#sheet[open]').count(): er.append('카드 줄을 눌러도 카드 시트가 열리지 않아요')
+                ml = g.locator('#sheet a.lrow', has_text='메루카리')
+                if not ml.count(): er.append('카드 시트에 메루카리 검색 버튼이 없어요')
+                else:
+                    href = ml.first.get_attribute('href') or ''; rel = ml.first.get_attribute('rel') or ''; tgt = ml.first.get_attribute('target') or ''
+                    if not href.startswith('https://jp.mercari.com/search?keyword=') or 'KGR-1-060' not in href: er.append('메루카리 검색 URL 이 달라요: ' + href)
+                    if 'noopener' not in rel or 'noreferrer' not in rel or tgt != '_blank': er.append('메루카리 버튼 새 탭/rel 설정이 빠졌어요')
+                # 하트 토글 → case-local(cd- id, {s:'w'}) → 홈 카드 위시 → 새로고침 유지
+                g.click('#sheet [data-cw]'); g.wait_for_timeout(450)
+                stored = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+                if not [k for k, v in stored.items() if k.startswith('cd-') and v.get('s') == 'w']: er.append('카드 하트가 case-local 에 cd-… {s:"w"} 로 저장되지 않아요')
+                if '카드 위시에서 빼기' not in g.inner_text('#sheet'): er.append('카드 시트 위시 버튼 상태가 안 바뀌어요')
+                g.click('#sheet [data-sheetclose]'); g.wait_for_timeout(200)
+                g.fill('#cq', ''); g.wait_for_timeout(200)
+                g.click('#n0'); g.wait_for_timeout(700)
+                vt = g.inner_text('#view')
+                if '피규어 위시' not in vt or '카드 위시' not in vt: er.append('홈에 피규어 위시·카드 위시 섹션이 없어요')
+                if g.locator('.cwbtn').count() != 1: er.append('홈 카드 위시 줄이 안 보여요')
+                if g.locator('.wrow').count() < 3: er.append('피규어 위시와 카드 위시가 홈에 함께 안 보여요')
+                g.reload(); g.wait_for_timeout(1600)
+                if not g.locator('.cwbtn').count(): er.append('새로고침 뒤 카드 위시가 사라졌어요')
+                stored = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+                if not any(k.startswith('cd-') and v.get('s') == 'w' for k, v in stored.items()): er.append('새로고침 뒤 카드 위시 기록이 사라졌어요')
+                nreq = len(card_req)
+                g.click('#n4'); g.wait_for_timeout(600)
+                if len(card_req) != nreq: er.append('카드 탭을 다시 열 때 cards.json 을 또 불러왔어요')
+                if g.evaluate('document.documentElement.scrollWidth') > 390: er.append('카드 화면이 옆으로 넘쳐요')
             bad += [f'{d}: {e}' for e in er]; sv.shutdown()
-cp = R / 'app/cards.json'
-if cp.is_file():
-    cd = json.loads(cp.read_text(encoding='utf-8')); seen = set()
+if cd:
+    seen = set()
     for st in cd.get('sets', []):
         for k in ('id', 'g', 's', 'w', 'c'):
             if not st.get(k): bad.append(f"카드 세트 {st.get('id')}: {k} 없음")
@@ -134,5 +228,5 @@ if cp.is_file():
             if x.get('id') in seen: bad.append(f"카드 id 중복: {x.get('id')}")
             seen.add(x.get('id'))
             if not x.get('n') or not isinstance(x.get('y'), int): bad.append(f"카드 {x.get('id')}: 이름이나 가격 형식이 이상해요")
-print('\n'.join('문제: ' + x for x in bad) if bad else f'이상 없음 (피규어 {len(c)}종)')
+print('\n'.join('문제: ' + x for x in bad) if bad else f'이상 없음 (피규어 {len(c)}종)' + (f' · 카드 {sum(len(s.get("c", [])) for s in cd.get("sets", []))}장' if cd else ''))
 sys.exit(bool(bad))
