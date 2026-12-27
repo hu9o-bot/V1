@@ -124,5 +124,15 @@ if sync_playwright:
             if g.evaluate('document.documentElement.scrollWidth') > 390: er.append('위시 카드가 옆으로 넘쳐요')
             if not any('px' in v for v in stored.values()): er.append('case-local 에 시세 기록이 저장되지 않아요')
             bad += [f'{d}: {e}' for e in er]; sv.shutdown()
+cp = R / 'app/cards.json'
+if cp.is_file():
+    cd = json.loads(cp.read_text(encoding='utf-8')); seen = set()
+    for st in cd.get('sets', []):
+        for k in ('id', 'g', 's', 'w', 'c'):
+            if not st.get(k): bad.append(f"카드 세트 {st.get('id')}: {k} 없음")
+        for x in st.get('c', []):
+            if x.get('id') in seen: bad.append(f"카드 id 중복: {x.get('id')}")
+            seen.add(x.get('id'))
+            if not x.get('n') or not isinstance(x.get('y'), int): bad.append(f"카드 {x.get('id')}: 이름이나 가격 형식이 이상해요")
 print('\n'.join('문제: ' + x for x in bad) if bad else f'이상 없음 (피규어 {len(c)}종)')
 sys.exit(bool(bad))
