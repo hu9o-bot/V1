@@ -16,6 +16,8 @@ for old, new in CHANGES:
 (R / 'trial').mkdir(exist_ok=True)
 (R / 'trial/index.html').write_text(s, encoding='utf-8')
 shutil.copy(R / 'app/catalog.json', R / 'trial/catalog.json')
+if (R / 'app/prices.json').is_file():
+    shutil.copy(R / 'app/prices.json', R / 'trial/prices.json')
 if (R / 'app/schedule.json').is_file():
     shutil.copy(R / 'app/schedule.json', R / 'trial/schedule.json')
 if (R / 'app/assets').is_dir():
