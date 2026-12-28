@@ -543,6 +543,26 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp{position:fixed;inset:0;margin:aut
 .bxempty p{font-size:13.5px;color:var(--dim);line-height:1.6}
 .hgo{display:flex;flex-direction:column;align-items:center;gap:2px}
 .hgo-alt{min-height:36px;padding:0 10px;font-size:12.5px;font-weight:700;color:var(--dim)}
+/* V16: 완성률 바 · 카드 보유 토글 · 예약 · 중복 구매 경고 */
+.cprog{display:flex;align-items:center;gap:7px;margin-top:4px;min-width:0;max-width:240px}
+.cp-tx{font-size:10.5px;font-weight:800;color:#0d7a54;white-space:nowrap;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cprog.zero .cp-tx{color:var(--dim)}
+.cp-bar{position:relative;flex:1;height:5px;min-width:34px;border-radius:99px;background:#eceae4;overflow:hidden}
+.cp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34c48d,#18a874)}
+.cset-l .cprog{max-width:none}
+.chip-res{display:inline-block;font-size:11px;font-weight:700;line-height:1.4;padding:2px 8px;border-radius:999px;background:#eaf1ff;color:#2c5aa8;white-space:nowrap}
+.fp .chip-res,.fp .own-badge{font-size:9.5px;padding:1px 6px}
+.own-badge{display:inline-block;font-size:10px;font-weight:800;line-height:1.45;padding:1px 7px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap;letter-spacing:-.01em}
+.ft .own-badge{align-self:flex-start;margin-top:2px}
+.cdtop .own-badge,.cdtop .chip-res{font-size:9.5px;padding:0 5px;line-height:1.5}
+.dvarow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 2px;margin:6px 0 2px}
+.dvarow:empty{display:none}
+.cdrow{grid-template-columns:minmax(0,1fr) 38px 38px}
+.cdrow .hrt,.cdrow .obtn{width:38px}
+.obtn{width:38px;height:38px;min-height:38px;border-radius:50%;background:#fff;color:#b9bcc5;display:grid;place-items:center;padding:0;flex:none;box-shadow:inset 0 0 0 1px #e6e4de}
+.obtn svg{width:18px;height:18px}
+.obtn[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.28)}
+.hrt-sp{width:38px;height:38px;flex:none}
 </style>
 <header class="appbar"><div class="ab-in">
 <button class="brand" data-go="0" aria-label="棚, 홈"><b>棚</b><span class="brand-sub">TANA</span></button>
@@ -589,8 +609,8 @@ const won=n=>n>=10000?(n/10000).toFixed(1)+'만':n.toLocaleString(),num=i=>+Stri
 const W={k:['카구라바치',0],c:['체인소맨',0],j:['주술회전',0],d:['드래곤볼',0],g:['귀멸의 칼날',1],h:['나의 히어로 아카데미아',1],z:['치이카와',1],f:['장송의 프리렌',0],b:['비스크돌',0],q:['포켓몬',0],y0:['그 밖의 작품',0],y1:['그 밖의 작품',1]};
 const WJ={k:'カグラバチ',c:'チェンソーマン',j:'呪術廻戦',d:'ドラゴンボール',g:'鬼滅の刃',h:'僕のヒーローアカデミア',z:'ちいかわ',f:'葬送のフリーレン',b:'その着せ替え人形は恋をする',q:'ポケモン'};
 const C=['미개봉','개봉','박스없음'],SRC=['번개장터','메루카리','KREAM','매장','그 밖'];
-const FIL=[['','전체'],['ok','목표가 이하'],['soon','발매 임박'],['no','미보유']];
-let CAT=[],SCH=[],SCHD=[],IMGIDX=null,M={},F=new Map(),db,assets,ready=false,bkState={imp:null},S={who:0,tab:0,q:'',w:'',c:0,more:{},ser:{},open:'',v:{},f:'',sw:'',sheet:'',calc:{},schF:'',schPast:false,cg:'',cq:'',cser:{},csheet:'',ctab:'card',bq:'',bser:{}};
+const FIL=[['','전체'],['ok','목표가 이하'],['soon','발매 임박'],['res','예약'],['no','안 가진 것만 보기']];
+let CAT=[],SCH=[],SCHD=[],IMGIDX=null,M={},F=new Map(),db,assets,ready=false,bkState={imp:null},S={who:0,tab:0,q:'',w:'',c:0,more:{},ser:{},open:'',v:{},f:'',sw:'',sheet:'',calc:{},schF:'',schPast:false,cg:'',cq:'',cser:{},csheet:'',ctab:'card',bq:'',bser:{},cu:0};
 const HERO_DEFAULT_ID='cf4adbb0';let HERO='';
 const now=new Date(),ym=now.getFullYear()*12+now.getMonth(),pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const gap=f=>{const[y,m]=(f.d||'').split('-');return y?y*12+ +m-1-ym:-999},mon=f=>f.dl||(f.d?`${f.d.slice(0,4)}년 ${+f.d.slice(5)}월`:'발매일 모름'),soon=f=>gap(f)>1?`${gap(f)}달 뒤`:gap(f)==1?'다음 달':gap(f)==0?'이번 달':'';
@@ -599,10 +619,27 @@ const val=(f,c=0)=>{const l=pts(f,c).sort((a,b)=>a.d<b.d?-1:1).slice(-5).map(p=>
 const best=f=>val(f,0)||val(f,1)||val(f,2);
 const tr=(f,c=0)=>{const g={};for(const p of pts(f,c))(g[p.d]??=[]).push(+p.v);const l=Object.keys(g).sort().map(d=>g[d].reduce((a,b)=>a+b,0)/g[d].length);if(l.length<2)return null;return Math.round((l.at(-1)/l.at(-2)-1)*100)};
 const cntPx=(f,c=0)=>(f.px||[]).filter(p=>p.c==c).length;
+const isBundleName=n=>/(쿠지|시리즈)\s*전체/.test(String(n||''));
+const isOwnId=id=>!!(M[id]&&M[id].s==='o');
+const isResId=id=>!!(M[id]&&M[id].s==='r');
+const icCheck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const mpKwRaw=f=>WJ[f.w]?[WJ[f.w],f.j,isBox(f)?'BOX':/^[A-Za-zぁ-ん]/.test(f.s0||'')?f.s0.split(' ')[0]:'フィギュア'].filter(Boolean).join(' '):[f.n,f.s0].filter(Boolean).join(' ');
 const mpKw=f=>encodeURIComponent(mpKwRaw(f));
-let PR={},PSRC='메루카리';
-const merge=()=>{F=new Map(CAT.map(f=>[f.id,{...f,...M[f.id],mp:PR[f.id]}]));for(const[i,m]of Object.entries(M))if(m.own&&W[m.w])F.set(i,{p:0,...m,id:i})};
+let PR={},PSRC='메루카리',DUP={};
+const merge=()=>{F=new Map();
+ for(const f of CAT){if(f.dup||isBundleName(f.n))continue;F.set(f.id,{...f,...M[f.id],mp:PR[f.id]})}
+ for(const[i,m]of Object.entries(M))if(m.own&&W[m.w]&&!F.has(i))F.set(i,{p:0,...m,id:i});
+ for(const[did,tid]of Object.entries(DUP)){const d=M[did],t=F.get(tid);if(!isPlain(d)||!t)continue;
+  const hasData=!!d.s||Object.keys(d).some(k=>k!=='s'&&k!=='u'&&d[k]!==''&&d[k]!=null);if(!hasData)continue;
+  const ownS=M[tid]&&Object.prototype.hasOwnProperty.call(M[tid],'s')?M[tid].s:null;
+  if(ownS===null&&d.s)t.s=d.s;
+  if(!t.t&&d.t)t.t=d.t;
+  const px=mergePx(t.px,d.px);if(px.length)t.px=px;
+  if(d.memo)t.memo=t.memo?(t.memo.includes(d.memo)?t.memo:t.memo+' / '+d.memo):d.memo;
+  if(!t.ph&&d.ph)t.ph=d.ph;
+  if(!t.img&&d.img)t.img=d.img;
+  t.dupIds=[...(t.dupIds||[]),did];
+ }};
 const ART={k:'chihiro',c:'reze',j:'gojo',d:'goku',g:'tanjiro',h:'midoriya',z:'chiikawa'},REP={k:'치히로',c:'레제',j:'고죠',d:'손오공',g:'탄지로',h:'미도리야',z:'치이카와'},WS={k:'카구라바치',c:'체인소맨',j:'주술회전',d:'드래곤볼',g:'귀멸의 칼날',h:'나히아',z:'치이카와',f:'프리렌',b:'비스크돌',q:'포켓몬',y0:'기타',y1:'기타'};
 const phName=f=>esc(String(f.n||W[f.w][0]||'').trim().slice(0,2));
 // 사진 우선순위: 내 사진(ph) → 항목 사진(img: 공식 주소 또는 assets/fig 로컬) → 작품 대표 포스터(assets/posters/{w}.webp, '대표' 배지) → 글자 모노그램 타일
@@ -631,7 +668,7 @@ const icIn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const icShield='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>';
 const sub=f=>esc([f.m,f.s0].filter(Boolean).join(' '));
 const mine=()=>[...F.values()],byDate=(a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:0;
-const tag=f=>{const p=val(f);if(f.s=='o')return'<span class="chip-own">보유</span>';if(p)return`<b class="pr num">${won(p)}원</b>`+(f.t&&f.t>=p?'<span class="oksoft">목표가 이하</span>':f.t?`<span class="tgt num">목표 ${won(f.t)}원</span>`:'');if(soon(f))return`<span class="chip-soon">${soon(f)}</span>`+(f.d?`<span class="tgt num">${mon(f)}</span>`:'');if(f.d)return`<span class="tgt num">${mon(f)}</span>`;return'<span class="tgt">거래가 없음</span>'};
+const tag=f=>{const p=val(f);if(f.s=='o')return'<span class="chip-own">보유</span>';if(f.s=='r')return'<span class="chip-res">예약</span>';if(p)return`<b class="pr num">${won(p)}원</b>`+(f.t&&f.t>=p?'<span class="oksoft">목표가 이하</span>':f.t?`<span class="tgt num">목표 ${won(f.t)}원</span>`:'');if(soon(f))return`<span class="chip-soon">${soon(f)}</span>`+(f.d?`<span class="tgt num">${mon(f)}</span>`:'');if(f.d)return`<span class="tgt num">${mon(f)}</span>`;return'<span class="tgt">거래가 없음</span>'};
 const wline=f=>{const p=val(f,S.c),r=tr(f,S.c);return p?`<b class="pr num">${won(p)}원</b>${r?`<small class="${r<0?'down':'up'}" style="font-size:11px;font-weight:700">${r<0?'▼':'▲'}${Math.abs(r)}%</small>`:''}${f.t>=p?'<span class="oksoft">목표가 이하</span>':`<span class="tgt num">목표 ${f.t?won(f.t)+'원':'없음'}</span>`}`:soon(f)?`<span class="chip-soon">${soon(f)}</span><span class="tgt num">${mon(f)}</span>`:'<span class="tgt">거래가를 적어 주세요</span>'};
 const card=(f,r)=>`<div class="card"><button class="cbtn" data-f="${f.id}">${pic(f,WS[f.w]||W[f.w][0])}<span class="ct"><b>${esc(f.n)}</b><span class="cm">${sub(f)||esc(W[f.w][0])}</span><span class="cn">${r}</span></span></button>${f.s=='o'?'':`<button class="hrt" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`;
 // ==== V8: 위시 시세 홈 · 찾기 시리즈 아코디언 ====
@@ -642,21 +679,28 @@ const wishSorted=()=>{const k=f=>{const p=best(f),t=f.t||0;return p&&t?[0,p-t]:p
 const wishRow=f=>{const p=best(f),t=f.t||0,reached=!!(p&&t&&p<=t),rng=f.mp&&f.mp[1]!==f.mp[2]?`<small class="wrng num">${won(f.mp[1])}~${won(f.mp[2])}</small>`:'',dt=wDate(f);
 let tg='';if(t&&p&&reached)tg=`<span class="ok">목표 도달</span>${t>p?`<span class="down num">${won(t-p)} 여유</span>`:''}`;else if(t&&p)tg=`<span>목표 ${won(t)}원까지</span><b class="up num">${won(p-t)} 남음</b>`;else if(t)tg=`<span>목표 ${won(t)}원 · 시세 없음</span>`;
 return `<div class="wrow${reached?' hit':''}"><button class="wbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="wt"><span class="wtop"><b class="wname">${esc(f.n)}</b><small class="wsub">${esc(W[f.w][0])}${f.s0?' · '+esc(f.s0):''}</small></span><span class="wmid">${p?`<b class="wpr num">${won(p)}원</b>`:'<b class="wpr none">시세 없음</b>'}${rng}${dt?`<small class="wdate">${esc(dt)}</small>`:''}</span>${tg?`<span class="wbot">${tg}</span>`:''}</span></button><button class="hrt" data-w="${f.id}" aria-pressed="true" aria-label="${esc(f.n)} 위시에서 빼기">${heart}</button></div>`};
+const resRow=f=>{const p=best(f);return `<div class="wrow"><button class="wbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="wt"><span class="wtop"><b class="wname">${esc(f.n)}</b><small class="wsub">${esc(W[f.w][0])}${f.s0?' · '+esc(f.s0):''}</small></span><span class="wmid">${p?`<b class="wpr num">${won(p)}원</b>`:'<b class="wpr none">시세 없음</b>'}</span><span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
+const resSection=()=>{const rf=[...F.values()].filter(f=>f.s=='r'&&W[f.w]&&!isBox(f)),rb=[...F.values()].filter(f=>f.s=='r'&&isBox(f)&&W[f.w]),rc=cardResIds(),n=rf.length+rb.length+rc.length;if(!n)return '';
+ const rows=[...rf,...rb].map(resRow).join('');
+ let cr='';if(rc.length){if(!CD)cr=`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p></div>`;else cr=rc.map(cardResRow).join('')}
+ return `<section class="sec wsec" aria-label="예약"><div class="sec-h"><h2>예약</h2><span class="pill-n num">${n}</span></div><div class="wlist">${rows}${cr}</div></section>`};
 const homeV=()=>{const l=wishSorted(),n=l.length,bw=boxWishSorted(),cw=cardWishIds();
 const fbody=n?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class="empty home-empty"><p>아직 위시한 피규어가 없어요.<br>피규어에서 하트를 눌러 담아 보세요.</p><div class="hgo"><button class="go" data-go="3">피규어 보기</button><button class="hgo-alt" type="button" data-gobox>박스 보기</button></div></div>`;
 let cbody;if(!cw.length)cbody=`<div class="empty card-empty"><p>아직 위시한 카드가 없어요.<br>카드에서 하트를 눌러 담아 보세요.</p><button class="go" data-go="4">카드 보기</button></div>`;else if(!CD)cbody=`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`;else cbody=`<div class="wlist">${cw.map(cardWishRow).join('')}</div>`;
 const bsec=bw.length?`<section class="sec wsec" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${bw.length}</span></div><div class="wlist">${bw.map(wishRow).join('')}</div></section>`:'';
 const total=n+bw.length+cw.length;
-return `<div class="shead"><h1>위시 시세</h1><span class="pill-n num">${total}</span></div><p class="hsub">${total?`${esc(PSRC)} 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p><section class="sec wsec" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${n}</span></div>${fbody}</section>${bsec}<section class="sec wsec" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${cw.length}</span></div>${cbody}</section><div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
+return `<div class="shead"><h1>위시 시세</h1><span class="pill-n num">${total}</span></div><p class="hsub">${total?`${esc(PSRC)} 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p><section class="sec wsec" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${n}</span></div>${fbody}</section>${bsec}<section class="sec wsec" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${cw.length}</span></div>${cbody}</section>${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
 const workKeys=()=>Object.keys(W).filter(k=>k[0]!='y');
 const seriesOf=f=>f.s0||'기타';
-const passF=f=>{const fl=S.f||'';return fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>0:fl=='no'?f.s!='o':true};
-const findList=()=>{const q=S.q.replace(/\s/g,'').toLowerCase();return[...F.values()].filter(f=>W[f.w]&&!isBox(f)&&(q||!S.w||f.w==S.w)&&(!q||(f.n+(f.j||'')+(WJ[f.w]||'')+W[f.w][0]+f.m+f.s0+(f.d||'')).replace(/\s/g,'').toLowerCase().includes(q))&&passF(f)).sort((a,b)=>Math.abs(gap(a))-Math.abs(gap(b)))};
-const findRow=f=>{const p=best(f),pr=p?`<b class="pr num">${won(p)}원</b>`+(f.t&&f.t>=p?'<span class="oksoft">목표가 이하</span>':f.t?`<span class="tgt num">목표 ${won(f.t)}</span>`:''):'<span class="tgt">시세 없음</span>',meta=[W[f.w][0],f.m].filter(Boolean).join(' · ');
-return `<div class="frow"><button class="fbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="ft"><b>${esc(f.n)}</b><small>${esc(meta)}</small></span><span class="fp">${pr}</span></button>${f.s=='o'?'<span class="ownmark"><span class="chip-own">보유</span></span>':`<button class="hrt" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`};
+const passF=f=>{const fl=S.f||'';return fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>0:fl=='res'?f.s=='r':fl=='no'?f.s!='o':true};
+const findList=()=>{const q=S.q.replace(/\s/g,'').toLowerCase();return[...F.values()].filter(f=>W[f.w]&&!isBox(f)&&!isBundleName(f.n)&&(q||!S.w||f.w==S.w)&&(!q||(f.n+(f.j||'')+(WJ[f.w]||'')+W[f.w][0]+f.m+f.s0+(f.d||'')).replace(/\s/g,'').toLowerCase().includes(q))&&passF(f)).sort((a,b)=>Math.abs(gap(a))-Math.abs(gap(b)))};
+const findRow=f=>{const p=best(f),pr=p?`<b class="pr num">${won(p)}원</b>`+(f.t&&f.t>=p?'<span class="oksoft">목표가 이하</span>':f.t?`<span class="tgt num">목표 ${won(f.t)}</span>`:''):'<span class="tgt">시세 없음</span>',meta=[W[f.w][0],f.m].filter(Boolean).join(' · '),own=f.s=='o',res=f.s=='r';
+return `<div class="frow"><button class="fbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="ft"><b>${esc(f.n)}</b><small>${esc(meta)}</small>${own?'<span class="own-badge">이미 보유 중</span>':''}</span><span class="fp">${pr}</span></button>${own?'<span class="ownmark"><span class="chip-own">보유</span></span>':res?'<span class="ownmark"><span class="chip-res">예약</span></span>':`<button class="hrt" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`};
+const serStat=(w,ser)=>{let tot=0,own=0;for(const f of F.values()){if(f.w!==w||seriesOf(f)!==ser||!W[f.w]||isBox(f)||f.dup||isBundleName(f.n))continue;tot++;if(f.s==='o')own++}return{tot,own,pct:tot?Math.round(own/tot*100):0}};
+const progBar=(own,tot)=>{const pct=tot?Math.round(own/tot*100):0;return `<span class="cprog${own?'':' zero'}"><span class="cp-tx num">${own}/${tot} · ${pct}%</span><span class="cp-bar"><i style="width:${pct}%"></i></span></span>`};
 const serGroups=(list,showWork)=>{const wo=Object.keys(W),g=new Map();for(const f of list){const k=f.w+'|'+seriesOf(f);if(!g.has(k))g.set(k,[]);g.get(k).push(f)}
 const arr=[...g.entries()].sort((a,b)=>{const d=showWork?wo.indexOf(a[1][0].w)-wo.indexOf(b[1][0].w):0;return d||b[1].length-a[1].length||String(seriesOf(a[1][0])).localeCompare(String(seriesOf(b[1][0])),'ko')});
-return `<div class="serlist">${arr.map(([k,items])=>{const open=!!S.ser[k],f0=items[0];return `<div class="ser${open?' open':''}"><button class="serh" type="button" data-ser="${esc(k)}" aria-expanded="${open}"><span class="serl">${showWork?`<small>${esc(W[f0.w][0])}</small>`:''}<b>${esc(seriesOf(f0))}</b></span><span class="sern num">${items.length}종</span><span class="chev">${icChev}</span></button>${open?`<div class="serb">${items.map(findRow).join('')}</div>`:''}</div>`}).join('')}</div>`};
+return `<div class="serlist">${arr.map(([k,items])=>{const open=!!S.ser[k],f0=items[0],sr=serStat(f0.w,seriesOf(f0));return `<div class="ser${open?' open':''}"><button class="serh" type="button" data-ser="${esc(k)}" aria-expanded="${open}"><span class="serl">${showWork?`<small>${esc(W[f0.w][0])}</small>`:''}<b>${esc(seriesOf(f0))}</b>${progBar(sr.own,sr.tot)}</span><span class="sern num">${items.length}종</span><span class="chev">${icChev}</span></button>${open?`<div class="serb">${items.map(findRow).join('')}</div>`:''}</div>`}).join('')}</div>`};
 const workPick=()=>`<p class="dim resn">작품을 고르면 시리즈별로 볼 수 있어요</p><div class="wgrid">${workKeys().map(k=>{const c=[...F.values()].filter(f=>f.w==k&&!isBox(f)).length,bn=boxAll().filter(f=>f.w==k).length;return `<button class="wpick" type="button" data-k="${k}"><b>${esc(W[k][0])}</b><small>${c?`<span class="num">${c}</span>종`:`박스 <span class="num">${bn}</span>`}</small><span class="chev">${icChev}</span></button>`}).join('')}</div>`;
 const res=()=>{const q=S.q.trim(),l=findList();
 if(q){const bh=boxSearch(q),fb=l.length?`<p class="dim resn">피규어 검색 결과 ${l.length}종 · 시리즈별</p>${serGroups(l,true)}`:'',bb=bh.length?boxMatch(bh):'';if(!l.length&&!bh.length)return '<p class="resempty">검색 결과가 없어요. 다른 이름으로 찾아 보세요.</p>';return fb+bb;}
@@ -673,7 +717,7 @@ const boxHay=f=>[f.n,f.j||'',W[f.w][0],WJ[f.w]||'',f.m||'',f.d||'',f.s0||''].joi
 const boxSearch=q=>{const s=String(q||'').replace(/\s+/g,'').toLowerCase();const l=boxAll();return s?l.filter(f=>boxHay(f).includes(s)):l};
 const boxWishSorted=()=>{const ord=new Map();boxGroups(boxAll()).forEach(([w],i)=>ord.set(w,i));return[...F.values()].filter(f=>f.s=='w'&&isBox(f)&&W[f.w]).sort((a,b)=>(ord.has(a.w)?ord.get(a.w):9)-(ord.has(b.w)?ord.get(b.w):9)||String(a.id).localeCompare(String(b.id)))};
 const boxP=f=>{const p=+f.p||0;if(p>0)return `<b class="pr num">${p.toLocaleString()}원</b>`;if(f.d)return `<b class="pr num">${esc(f.d.replace('-','.'))}</b>`;const a=best(f);return a?`<b class="pr num">${won(a)}원</b>`:''};
-const boxRow=(f,sw)=>{const on=!!(M[f.id]&&M[f.id].s=='w'),own=f.s=='o';return `<div class="frow"><button class="fbtn" data-f="${f.id}" aria-label="${esc(f.n)} 자세히 보기">${pic(f)}<span class="ft"><b>${esc(f.n)}</b><small>${sw?esc(W[f.w][0])+' · ':''}미개봉 박스</small></span><span class="fp">${boxP(f)}</span></button>${own?'<span class="ownmark"><span class="chip-own">보유</span></span>':`<button class="hrt" type="button" data-w="${f.id}" aria-pressed="${on}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`};
+const boxRow=(f,sw)=>{const bs=(M[f.id]&&M[f.id].s)||'',on=bs=='w',own=f.s=='o',res=f.s=='r';return `<div class="frow"><button class="fbtn" data-f="${f.id}" aria-label="${esc(f.n)} 자세히 보기">${pic(f)}<span class="ft"><b>${esc(f.n)}</b><small>${sw?esc(W[f.w][0])+' · ':''}미개봉 박스</small>${own?'<span class="own-badge">이미 보유 중</span>':''}</span><span class="fp">${boxP(f)}</span></button>${own?'<span class="ownmark"><span class="chip-own">보유</span></span>':res?'<span class="ownmark"><span class="chip-res">예약</span></span>':`<button class="hrt" type="button" data-w="${f.id}" aria-pressed="${on}" aria-label="${esc(f.n)} 위시">${heart}</button>`}</div>`};
 const boxAcc=(w,items,open)=>`<div class="ser${open?' open':''}"><button class="serh" type="button" data-bs="${esc(w)}" aria-expanded="${open}"><span class="serl"><b>${esc(W[w][0])}</b></span><span class="sern num">${items.length}종</span><span class="chev">${icChev}</span></button>${open?`<div class="serb">${items.map(f=>boxRow(f)).join('')}</div>`:''}</div>`;
 const boxHTML=()=>{const q=S.bq.trim(),all=boxAll();if(!all.length)return '<p class="resempty">미개봉 박스가 없어요.</p>';const hit=boxSearch(q);if(!hit.length)return '<p class="resempty">검색 결과가 없어요. 박스 이름이나 코드(예: UA46BT)로 찾아 보세요.</p>';const gr=boxGroups(hit);
 return `<p class="dim resn">${q?`박스 검색 ${hit.length}종`:`미개봉 박스 ${all.length}종`} · 작품 ${gr.length}개</p><div class="serlist">${gr.map(([w,items])=>boxAcc(w,items,q?!S.bser['q|'+w]:!!S.bser[w])).join('')}</div>`};
@@ -694,6 +738,8 @@ const cdThumb=(c,cls)=>{const t=cdPh(c),k=cls?' '+cls:'';if(t==null)return `<spa
 const cdHero=c=>{const t=cdPh(c);if(t==null)return `<span class="cdhero" aria-hidden="true">${cdFall(c)}</span>`;const s=cdSpr(t);return `<span class="cdhero" role="img" aria-label="${esc(c.n||'카드')} 카드 사진">${cdFall(c)}<img class="spr" alt="" decoding="async" src="${s.u}" style="${cdStl(s)}" onerror="this.remove()"></span>`};
 const hasCardWish=()=>Object.keys(M).some(k=>k.startsWith('cd-')&&M[k]&&M[k].s=='w');
 const cardWishIds=()=>Object.keys(M).filter(k=>k.startsWith('cd-')&&M[k]&&M[k].s=='w');
+const cardResIds=()=>Object.keys(M).filter(k=>k.startsWith('cd-')&&M[k]&&M[k].s=='r');
+const cardOwnCount=st=>(st.c||[]).filter(c=>isOwnId(c.id)).length;
 const loadCards=()=>{if(CD)return Promise.resolve(CD);if(CDP)return CDP;CDERR=false;
  const th=fetch('card-thumbs.json').then(r=>r.ok?r.json():null).catch(()=>null);
  CDP=Promise.all([fetch('cards.json').then(r=>{if(!r.ok)throw new Error('cards '+r.status);return r.json()}),th]).then(([o,t])=>{
@@ -703,14 +749,16 @@ const loadCards=()=>{if(CD)return Promise.resolve(CD);if(CDP)return CDP;CDERR=fa
   return CD;
  }).catch(e=>{CDP=null;CDERR=true;throw e});
  return CDP};
-const wantCards=()=>{if(CD||CDP||CDERR)return;if(S.tab==4||hasCardWish())loadCards().then(()=>{if(S.tab==0||S.tab==4)draw()}).catch(()=>{if(S.tab==0||S.tab==4)draw()})};
-const cdRow=(c,st)=>{const on=!!(M[c.id]&&M[c.id].s=='w'),y=+c.y||0,out=!!c.out;
+const wantCards=()=>{if(CD||CDP||CDERR)return;if(S.tab==4||hasCardWish()||cardResIds().length)loadCards().then(()=>{if(S.tab==0||S.tab==4)draw()}).catch(()=>{if(S.tab==0||S.tab==4)draw()})};
+const cdRow=(c,st)=>{const cm=M[c.id]||{},on=cm.s=='w',own=cm.s=='o',res=cm.s=='r',y=+c.y||0,out=!!c.out;
  const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>`:'<b class="none">가격 없음</b>';
- return `<div class="cdrow"><button class="cdbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c)}<span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><span class="cdpr">${pr}</span><span class="cdnm"><b>${esc(c.n)}</b>${c.j?`<small>${esc(c.j)}</small>`:''}</span><span class="cdsrc">${esc(cdSrc(st))}${out?'<em class="cdout">품절</em>':''}</span></button><button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.n)} 카드 위시">${heart}</button></div>`};
-const cdSetAcc=(st,items,open,key)=>`<div class="cset${open?' open':''}"><button class="cset-h" type="button" data-cs="${esc(key)}" aria-expanded="${open}"><span class="cset-l"><b>${esc(st.s)}</b><small>${esc(st.g)} · ${esc(st.src||'카드샵')}${st.d?` · ${cdMd(st.d)}`:''}</small></span><span class="cset-n num">${items.length}장</span><span class="chev">${icChev}</span></button>${open?`<div class="cset-b">${items.map(c=>cdRow(c,st)).join('')}</div>`:''}</div>`;
+ const wish=own?'<span class="hrt-sp" aria-hidden="true"></span>':`<button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.n)} 카드 위시">${heart}</button>`;
+ return `<div class="cdrow"><button class="cdbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c)}<span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span>${own?'<span class="own-badge">이미 보유 중</span>':res?'<span class="chip-res">예약</span>':''}</span><span class="cdpr">${pr}</span><span class="cdnm"><b>${esc(c.n)}</b>${c.j?`<small>${esc(c.j)}</small>`:''}</span><span class="cdsrc">${esc(cdSrc(st))}${out?'<em class="cdout">품절</em>':''}</span></button><button class="obtn" type="button" data-co="${esc(c.id)}" aria-pressed="${own}" aria-label="${esc(c.n)} 보유${own?' 빼기':'에 넣기'}">${icCheck}</button>${wish}</div>`};
+const cdSetAcc=(st,items,open,key)=>{const own=cardOwnCount(st),tot=(st.c||[]).length,pct=tot?Math.round(own/tot*100):0;
+ return `<div class="cset${open?' open':''}"><button class="cset-h" type="button" data-cs="${esc(key)}" aria-expanded="${open}"><span class="cset-l"><b>${esc(st.s)}</b><small>${esc(st.g)} · ${esc(st.src||'카드샵')}${st.d?` · ${cdMd(st.d)}`:''}</small><span class="cprog${own?'':' zero'}"><span class="cp-tx num">보유 ${own}/${tot} · ${pct}%</span><span class="cp-bar"><i style="width:${pct}%"></i></span></span></span><span class="cset-n num">${items.length!==tot?`${items.length}/${tot}장`:`${tot}장`}</span><span class="chev">${icChev}</span></button>${open?`<div class="cset-b">${items.length?items.map(c=>cdRow(c,st)).join(''):'<p class="resempty" style="padding:12px 8px">이 세트는 다 모았어요.</p>'}</div>`:''}</div>`};
 const CDCAP=400;
 const cardMatches=()=>{const q=S.cq.replace(/\s+/g,'').toLowerCase();if(!q)return null;const out=[];let total=0;
- for(const st of CD.sets){const hit=(st.c||[]).filter(c=>(c.no+' '+c.n+' '+(c.j||'')+' '+(c.r||'')+' '+st.s+' '+st.g).replace(/\s+/g,'').toLowerCase().includes(q));if(hit.length){out.push([st,hit]);total+=hit.length}}
+ for(const st of CD.sets){const hit=(st.c||[]).filter(c=>(c.no+' '+c.n+' '+(c.j||'')+' '+(c.r||'')+' '+st.s+' '+st.g).replace(/\s+/g,'').toLowerCase().includes(q)).filter(c=>!S.cu||!isOwnId(c.id));if(hit.length){out.push([st,hit]);total+=hit.length}}
  return {sets:out,total}};
 const cresHTML=()=>{const q=S.cq.trim();
  if(q){const m=cardMatches();if(!m.total)return '<p class="resempty">검색 결과가 없어요. 번호나 다른 이름으로 찾아 보세요.</p>';
@@ -719,7 +767,7 @@ const cresHTML=()=>{const q=S.cq.trim();
   return `<p class="dim resn">검색 결과 ${m.total.toLocaleString()}장 · 세트 ${m.sets.length}개${cut?` (앞쪽 ${acc}장만 표시)`:''}</p><div class="cdsets">${blocks.join('')}</div>`}
  const g=S.cg&&CDG.includes(S.cg)?S.cg:CDG[0];S.cg=g;
  const sets=CD.sets.filter(s=>s.g===g),n=sets.reduce((a,s)=>a+(s.c||[]).length,0);
- return `<p class="dim resn">${esc(g)} · ${sets.length}세트 · ${n.toLocaleString()}장</p><div class="cdsets">${sets.map(st=>cdSetAcc(st,st.c||[],!!S.cser[st.id],st.id)).join('')}</div>`};
+ return `<p class="dim resn">${esc(g)} · ${sets.length}세트 · ${n.toLocaleString()}장${S.cu?' · 안 가진 것만':''}</p><div class="cdsets">${sets.map(st=>cdSetAcc(st,S.cu?(st.c||[]).filter(c=>!isOwnId(c.id)):(st.c||[]),!!S.cser[st.id],st.id)).join('')}</div>`};
 const cresRefresh=()=>{if(!CD)return;const q=S.cq.trim();document.querySelectorAll('[data-cg]').forEach(b=>b.setAttribute('aria-pressed',String(!q&&b.dataset.cg===(S.cg||CDG[0]))));const el=$('cres');if(el)el.innerHTML=cresHTML()};
 const cardsV=()=>{const box=S.ctab==='box',bn=boxAll().length,cn=CD?CDN.toLocaleString():'—';
  const head=`<div class="shead"><h1>카드</h1><span class="shead-r"><button class="pill-b" type="button" data-sched>${icCal}<span>발매 일정</span></button><span class="pill-n num" id="cdN">${box?bn+'종':CD?CDN.toLocaleString()+'장':'—'}</span></span></div><div class="ctseg" role="group" aria-label="카드 · 박스"><button type="button" data-ct="card" aria-pressed="${!box}">카드 <span class="num">(${cn})</span></button><button type="button" data-ct="box" aria-pressed="${box}">박스 <span class="num">(${bn})</span></button></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="${box?'박스 이름, 작품, 코드 (UA46BT)':'번호, 캐릭터, 일본어 이름'}" aria-label="${box?'박스 찾기':'카드 찾기'}"></div>`;
@@ -728,17 +776,27 @@ const cardsV=()=>{const box=S.ctab==='box',bn=boxAll().length,cn=CD?CDN.toLocale
  const q=S.cq.trim();
  const chips=`<div class="chips cdg" role="group" aria-label="게임">${CDG.map(g=>{const n=CD.sets.filter(s=>s.g===g).reduce((a,s)=>a+(s.c||[]).length,0);return `<button type="button" data-cg="${esc(g)}" aria-pressed="${!q&&(S.cg||CDG[0])===g}">${esc(g)} <span class="num" style="opacity:.55">${n.toLocaleString()}</span></button>`}).join('')}</div>`;
  const note=`<p class="cdnote">판매가(엔)를 <b class="num">${cardRate()}원/엔</b>으로 환산했어요 · 출처와 날짜는 세트를 펼치면 보여요</p>`;
- return `${head}${chips}${note}<div id="cres">${cresHTML()}</div>`};
+ const cu=`<div class="chips qf" role="group" aria-label="카드 거르기" style="margin-top:2px"><button type="button" data-cu aria-pressed="${!!S.cu}">안 가진 것만 보기</button></div>`;
+ return `${head}${chips}${cu}${note}<div id="cres">${cresHTML()}</div>`};
 const cardWishRow=id=>{const m=CDIDX&&CDIDX.get(id);
  if(!m)return `<div class="wrow"><div class="wbtn"><span class="wt"><span class="wtop"><b class="wname">카드 ${esc(id)}</b><small class="wsub">카드 정보를 찾지 못했어요</small></span></span></div><button class="hrt" type="button" data-cw="${esc(id)}" aria-pressed="true" aria-label="카드 위시에서 빼기">${heart}</button></div>`;
  const {c,st}=m,y=+c.y||0,out=!!c.out;
  const pr=y>0?`<b class="wpr num">${cdKrw(y).toLocaleString()}원</b><small class="wrng num">¥${y.toLocaleString()}</small>`:'<b class="wpr none">가격 없음</b>';
  return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span>${c.j?`<span class="wbot"><span>${esc(c.j)}</span></span>`:''}</span></button><button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="true" aria-label="${esc(c.n)} 카드 위시에서 빼기">${heart}</button></div>`};
-const cardSheetHTML=(c,st)=>{const on=!!(M[c.id]&&M[c.id].s=='w'),y=+c.y||0,out=!!c.out,rate=cardRate();
+const cardResRow=id=>{const m=CDIDX&&CDIDX.get(id);
+ if(!m)return `<div class="wrow"><div class="wbtn"><span class="wt"><span class="wtop"><b class="wname">카드 ${esc(id)}</b><small class="wsub">카드 정보를 찾지 못했어요</small></span></span></div></div>`;
+ const {c,st}=m,y=+c.y||0,out=!!c.out;
+ const pr=y>0?`<b class="wpr num">${cdKrw(y).toLocaleString()}원</b><small class="wrng num">¥${y.toLocaleString()}</small>`:'<b class="wpr none">가격 없음</b>';
+ return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span><span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
+const cardSheetHTML=(c,st)=>{const cs=(M[c.id]&&M[c.id].s)||'',on=cs=='w',own=cs=='o',res=cs=='r',y=+c.y||0,out=!!c.out,rate=cardRate();
  const href=`https://jp.mercari.com/search?keyword=${encodeURIComponent(c.q||c.no+' '+c.n)}`;
- return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p></div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
+ return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}${own?'<p style="margin-top:5px"><span class="own-badge">이미 보유 중</span></p>':res?'<p style="margin-top:5px"><span class="chip-res">예약</span></p>':''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p></div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><div class="cpills sm" role="group" aria-label="카드 상태" style="margin-top:12px"><button type="button" data-cws="o" aria-pressed="${own}">보유</button><button type="button" data-cws="r" aria-pressed="${res}">예약</button></div><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
 const openCardSheet=id=>{const m=CDIDX&&CDIDX.get(id);if(!m)return toast('카드 정보를 찾지 못했어요');S.csheet=id;const sh=$('sheet');sh.innerHTML=cardSheetHTML(m.c,m.st);if(!sh.open)sh.showModal();sh.scrollTop=0};
 const toggleCardWish=id=>{if(!id)return;const on=!!(M[id]&&M[id].s=='w');if(put(id,{s:on?'':'w'},on?'카드 위시에서 뺐어요':'카드 위시에 넣었어요')){if($('sheet').open&&S.csheet===id)openCardSheet(id)}};
+const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
+ if(own){const rest=Object.keys(cur).filter(k=>k!=='s'&&k!=='u');if(rest.length)put(id,{s:''},'카드 보유에서 뺐어요');else del(id,true)}
+ else put(id,{s:'o'},'카드를 보유에 넣었어요');
+ if($('sheet').open&&S.csheet===id)openCardSheet(id)};
 // ==== V6: 대표 캐릭터 턴테이블 ====
 const heroFigure=()=>F.get(HERO)||F.get(HERO_DEFAULT_ID)||{id:HERO_DEFAULT_ID,w:'c',n:'레제',m:'반프레스토',s:'Figuno',d:'2026-07'};
 const heroImg=f=>{if(f&&/^[\w-]+$/.test(f.ph||''))return'/_blob/'+f.ph;if(f&&ART[f.w]&&(String(f.n||'').includes(REP[f.w])||f.id===HERO_DEFAULT_ID))return`assets/figure-3d/${ART[f.w]}.jpg`;if(f&&/^(https:\/\/|assets\/)/.test(f.img||''))return f.img;return f&&f.w?`assets/posters/${f.w}.webp`:''};
@@ -809,21 +867,24 @@ const impCalc=()=>{if(!$('o_total'))return;const g=id=>{const v=parseFloat(Strin
 const jpy=g('i_jpy'),rate=g('i_rate'),ship=g('i_ship'),duty=g('i_duty')/100,vat=g('i_vat')/100,goods=Math.round(jpy*rate),base=goods+ship,d=Math.round(base*duty),v=Math.round((base+d)*vat),total=Math.round(base*(1+duty)*(1+vat));
 $('o_goods').textContent=goods.toLocaleString()+'원';$('o_ship').textContent=Math.round(ship).toLocaleString()+'원';$('o_duty').textContent=d.toLocaleString()+'원';$('o_vat').textContent=v.toLocaleString()+'원';$('o_total').textContent=total.toLocaleString()+'원';};
 const openImp=()=>{const d=$('imp');if(!d.open){impCalc();d.showModal();d.scrollTop=0}};
-const wishV=()=>{const l=mine().filter(f=>f.s=='w'),fig=l.filter(f=>!isBox(f)),bx=l.filter(f=>isBox(f));const fg=fig.length?`<div class="cpills" role="group" aria-label="상태">${C.map((c,i)=>`<button data-c="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="grid">${fig.map(f=>card(f,wline(f))).join('')}</div>`:'';const bsec=bx.length?`<section class="sec wsec" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${bx.length}</span></div><div class="wlist">${bx.map(wishRow).join('')}</div></section>`:'';return`<div class="shead"><h1>위시</h1><span class="pill-n num">${l.length}</span></div>${l.length?fg+bsec:`<div class="empty"><p>아직 위시가 없어요.<br>갖고 싶은 피규어의 하트를 눌러 보세요.</p><button class="go" data-go="3">피규어 찾기</button></div>`}`};
+const wishV=()=>{const l=mine().filter(f=>f.s=='w'),fig=l.filter(f=>!isBox(f)),bx=l.filter(f=>isBox(f));const fg=fig.length?`<div class="cpills" role="group" aria-label="상태">${C.map((c,i)=>`<button data-c="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="grid">${fig.map(f=>card(f,wline(f))).join('')}</div>`:'';const bsec=bx.length?`<section class="sec wsec" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${bx.length}</span></div><div class="wlist">${bx.map(wishRow).join('')}</div></section>`:'';return`<div class="shead"><h1>위시</h1><span class="pill-n num">${l.length}</span></div>${l.length?fg+bsec:`<div class="empty"><p>아직 위시가 없어요.<br>갖고 싶은 피규어의 하트를 눌러 보세요.</p><button class="go" data-go="3">피규어 찾기</button></div>`}${resSection()}`};
 const slotHTML=f=>{const v=best(f),lab=v?won(v):f.t?'목표 '+won(f.t):(f.d?f.d.replace('-','.'):'보유');return`<button class="slot" data-f="${f.id}" aria-label="${esc(f.n)}">${pic(f)}<span class="slab num">${lab}</span></button>`};
 const shelfV=()=>{const m=mine(),own=m.filter(f=>f.s=='o').length,total=m.length,wo=Object.keys(W),keys=wo.filter(k=>k[0]!='y'||(k==='y0'&&m.some(f=>f.w==='y0'||f.w==='y1')));
 const owned=m.filter(f=>f.s=='o'&&(!S.sw||f.w==S.sw||(S.sw==='y0'&&f.w==='y1'))).sort((a,b)=>wo.indexOf(a.w)-wo.indexOf(b.w)||(a.d||'').localeCompare(b.d||'')||String(a.n).localeCompare(String(b.n)));
 const chips=[['','전체'],...keys.map(k=>[k,W[k][0]])];
 const plus=owned.length?((4-owned.length%4)%4)+4:8,cells=owned.map(slotHTML).concat(Array.from({length:plus},()=>`<button class="slot plus" data-addwork="${esc(S.sw)}" aria-label="피규어 추가">${icPlus}</button>`));
 let rows='';for(let i=0;i<cells.length;i+=4)rows+=`<div class="shrow">${cells.slice(i,i+4).join('')}</div><div class="ledge" aria-hidden="true"></div>`;
-return`${ttHTML()}<div class="shead"><h1>내 진열장</h1><span class="shead-r"><span class="pill-g num">${own} / ${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><div class="chips" role="group" aria-label="작품 고르기">${chips.map(([k,n])=>`<button data-sw="${k}" aria-pressed="${(S.sw||'')===k}">${esc(n)}</button>`).join('')}</div><div class="shshelf"><div class="cabinet" role="group" aria-label="진열장 선반">${rows}</div></div>${own?'':'<p class="dim" style="padding:2px 2px 0">빈자리의 + 를 누르면 갖고 싶은 피규어를 찾아 넣을 수 있어요.</p>'}`};
+return`${ttHTML()}<div class="shead"><h1>내 진열장</h1><span class="shead-r"><span class="pill-g num">${own} / ${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><div class="chips" role="group" aria-label="작품 고르기">${chips.map(([k,n])=>`<button data-sw="${k}" aria-pressed="${(S.sw||'')===k}">${esc(n)}</button>`).join('')}</div><div class="shshelf"><div class="cabinet" role="group" aria-label="진열장 선반">${rows}</div></div>${own?'':'<p class="dim" style="padding:2px 2px 0">빈자리의 + 를 누르면 갖고 싶은 피규어를 찾아 넣을 수 있어요.</p>'}${resSection()}`};
 const findV=()=>{const n=searchCount();return`<div class="shead"><h1>피규어</h1><span class="shead-r"><button class="pill-b" type="button" data-sched>${icCal}<span>발매 일정</span></button><span class="pill-n num" id="resn">${n}</span></span></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="캐릭터, 작품, 시리즈" aria-label="피규어 찾기"></div><div class="chips" style="margin-top:12px" role="group" aria-label="작품">${workKeys().map(k=>`<button data-k="${k}" aria-pressed="${!S.q.trim()&&(S.w||'')===k}">${esc(W[k][0])}</button>`).join('')}</div><div class="chips qf" role="group" aria-label="빠른 필터">${FIL.map(([v,l])=>`<button data-fl="${v}" aria-pressed="${(S.f||'')==v}">${l}</button>`).join('')}</div><div id="res">${res()}</div><details class="addbox" id="add"><summary>목록에 없어요, 직접 추가</summary><form class="f" id="af"><label for="a_n">캐릭터 이름<input id="a_n" required maxlength="60"></label><label for="a_w">작품<select id="a_w">${Object.keys(W).filter(k=>k[0]!='y'||k==='y0').map(k=>`<option value="${k}">${W[k][0]}</option>`).join('')}</select></label><label for="a_s">제조사와 시리즈<input id="a_s" maxlength="80" placeholder="세가 Luminasta"></label><label for="a_img">사진 주소 (선택)<input id="a_img" type="url" maxlength="300" inputmode="url" placeholder="https://..."></label><div class="two"><label for="a_d">발매월<input id="a_d" type="month"></label><label for="a_p">모양<select id="a_p"><option value="0">서 있는</option><option value="1">달리는</option><option value="2">앉은</option><option value="3">인형</option></select></label></div><button class="go wide">추가하기</button></form></details>`};
 const calcAdvice=f=>{const a=val(f,S.c),c=S.calc[f.id]||{},p=+c.pr||0,t=+c.tr||1000;if(!p)return'매장 가격을 넣으면 뽑기 횟수를 알려드려요';if(!a)return'거래가를 기록하면 더 정확히 알려드려요';const lim=Math.min(p,a),k=t?Math.floor(lim/t):0;return k?`${k}번까지만 뽑으세요. 그 뒤로는 사는 게 싸요.`:'한 번 값이 더 비싸요. 사는 게 나아요.'};
-const detailHTML=f=>{const own=f.s=='o',a=val(f,S.c),t=f.t||0,mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000),pct=Math.max(0,Math.min(100,t/mx*100)),ok=a&&t&&t>=a,isHero=f.id===heroFigure().id;
+const detailHTML=f=>{const own=f.s=='o',res=f.s=='r',a=val(f,S.c),t=f.t||0,mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000),pct=Math.max(0,Math.min(100,t/mx*100)),ok=a&&t&&t>=a,isHero=f.id===heroFigure().id;
 return`<div class="dwrap"><div class="dhead"><button class="icbtn" data-dclose aria-label="뒤로">${icBack}</button><div class="dhead-r"><button class="icbtn" data-sheet="links" aria-label="구매 링크">${icShare}</button>${own?'':`<button class="icbtn wishbtn" id="dwish" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="위시">${icBookmark}</button>`}</div></div>
+<div class="dvarow">${own?'<span class="own-badge" id="downw">이미 보유 중</span>':''}${res?'<span class="chip-res" id="dresw">예약</span>':''}${f.dupIds?'<span class="oksoft">이전 기록 합침</span>':''}</div>
+${f.dupIds?'<div class="bknote" style="margin-top:2px">이전 중복 항목에 저장된 기록(상태·메모·시세)을 합쳐 보여 드려요. 원본 기록은 지우지 않고 그대로 보관돼요.</div>':''}
 <div class="dhero">${pic(f,WS[f.w]||W[f.w][0])}</div>
 <div class="dtitle"><h1>${esc(f.n)} <span class="oksoft" id="dok"${ok?'':' hidden'}>목표가 이하</span></h1><p>${isBox(f)?`${esc(W[f.w][0])} · 미개봉 박스${f.d?' · '+esc(mon(f)):''}${f.j?' · '+esc(f.j):''}`:`${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'} · ${mon(f)}${soon(f)?` (${soon(f)})`:''}`}</p></div>
-<div class="cpills" role="group" aria-label="상태" style="margin-top:12px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div>
+<div class="cpills" role="group" aria-label="소장 상태" style="margin-top:12px"><button type="button" data-sv="w" aria-pressed="${f.s=='w'}">위시</button><button type="button" data-sv="o" aria-pressed="${own}">보유</button><button type="button" data-sv="r" aria-pressed="${res}">예약</button></div>
+<div class="cpills" role="group" aria-label="상태" style="margin-top:8px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div>
 <div class="pblock"><div class="prow"><span class="plab">거래가 <i>/</i> 목표가</span><span class="pread"><b class="num" id="dcur">${a?won(a):'—'}</b><span class="dtg num"> / <span id="dtt">${t?won(t):'목표 없음'}</span></span></span></div><input id="go" type="range" min="0" max="${mx}" step="1000" value="${t}" style="--p:${pct}%" aria-label="내 목표가"></div>
 <div class="tiles"><button class="tile" data-sheet="price">${icTrend}<span>거래 시세</span></button><button class="tile" data-sheet="links">${icLink}<span>구매 링크</span></button><button class="tile" data-sheet="memo">${icEdit}<span>메모</span></button></div>
 <button class="calcrow ttpick" id="dpick" type="button" aria-pressed="${isHero}"><span class="calcic">${icSpin}</span><span class="calct"><b>대표로 세우기</b><small>${isHero?'지금 진열장 턴테이블에 서 있어요':'진열장 턴테이블 주인공으로 세워요'}</small></span><span class="chev">${icChev}</span></button>
@@ -842,9 +903,9 @@ let tt;const toast=(m,undo)=>{const t=$('toast');clearTimeout(tt);t.innerHTML=`<
 const Q={};const put=(id,p,msg)=>{if(!ready){toast('아직 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요');return false}
 const old=M[id]?{...M[id]}:null;M[id]={...M[id],...p};merge();draw();send(id);if(msg)toast(msg,()=>{const back=old||{s:''};if(!old&&M[id]?.own){del(id);return}M[id]=back;merge();draw();send(id);if(S.open==id&&$('dlg').open)openDetail(id,true)});return true};
 const send=id=>{if(M[id])M[id].u=Date.now();saveLocal();if(db){Q[id]=(Q[id]||Promise.resolve()).then(()=>M[id]&&db.doc('items/'+id).set(JSON.parse(JSON.stringify(M[id])))).catch(e=>toast(e?.code=='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 인터넷을 확인해 주세요'));return}cloudPut(id)};
-const del=id=>{const had=!!M[id];delete M[id];if(had){try{const tb=readTomb();tb[id]=Date.now();writeTomb(tb)}catch{}}merge();if($('sheet').open)$('sheet').close();if($('dlg').open)$('dlg').close();draw();if(db){db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));return}saveLocal();cloudDel(id)};
+const del=(id,keepOpen)=>{const had=!!M[id];delete M[id];if(had){try{const tb=readTomb();tb[id]=Date.now();writeTomb(tb)}catch{}}merge();if(!keepOpen){if($('sheet').open)$('sheet').close();if($('dlg').open)$('dlg').close()}draw();if(db){db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));return}saveLocal();cloudDel(id)};
 const shrink=async b=>{const i=await createImageBitmap(b),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.86))};
-const refreshDetail=()=>{const f=F.get(S.open);if(!f||!$('dlg').open)return;const a=val(f,S.c),t=f.t||0;if($('dcur'))$('dcur').textContent=a?won(a):'—';if($('dok'))$('dok').hidden=!(a&&t&&t>=a);if($('go')){const mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000);$('go').max=mx;$('go').style.setProperty('--p',Math.min(100,t/mx*100)+'%')}if($('dcalc'))$('dcalc').textContent=calcAdvice(f);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));if(S.sheet==='price'&&$('sheet').open)j()};
+const refreshDetail=()=>{const f=F.get(S.open);if(!f||!$('dlg').open)return;const a=val(f,S.c),t=f.t||0;if($('dcur'))$('dcur').textContent=a?won(a):'—';if($('dok'))$('dok').hidden=!(a&&t&&t>=a);if($('go')){const mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000);$('go').max=mx;$('go').style.setProperty('--p',Math.min(100,t/mx*100)+'%')}if($('dcalc'))$('dcalc').textContent=calcAdvice(f);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));document.querySelectorAll('#dlg [data-sv]').forEach(b=>b.setAttribute('aria-pressed',String((f.s||'')===b.dataset.sv)));if(S.sheet==='price'&&$('sheet').open)j()};
 const setCond=()=>{document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));refreshDetail()};
 const bindDetail=f=>{
  if($('dpick'))$('dpick').onclick=()=>{if(HERO===f.id)return toast('이미 대표로 서 있어요');if(setHero(f.id)){draw();toast('대표로 세웠어요');openDetail(f.id,true)}};
@@ -852,6 +913,7 @@ const bindDetail=f=>{
  $('go').onchange=e=>{const v=+e.target.value;if(put(f.id,{t:v}))openDetail(f.id,true)};
  $('ao').onclick=()=>{const own=f.s=='o';const go=()=>{$('dlg').close();S.tab=2;S.sw=f.w;keep();draw();scrollTo(0,0);requestAnimationFrame(()=>{const el=document.querySelector(`.slot[data-f="${f.id}"]`);el&&el.scrollIntoView({block:'center'})})};if(own){go();return}if(put(f.id,{s:'o'},'진열장에 넣었어요'))go()};
  if($('aw'))$('aw').onclick=()=>{if(put(f.id,{s:f.s=='w'?'':'w'},f.s=='w'?'위시에서 뺐어요':'위시에 넣었어요'))openDetail(f.id,true)};
+ document.querySelectorAll('#dlg [data-sv]').forEach(b=>b.onclick=()=>{const v=b.dataset.sv,cur=f.s||'',next=cur===v?'':v,msg=next==='o'?'보유로 표시했어요':next==='r'?'예약으로 표시했어요':next==='w'?'위시에 넣었어요':v==='o'?'보유에서 뺐어요':v==='r'?'예약을 풀었어요':'위시에서 뺐어요';if(put(f.id,{s:next},msg))openDetail(f.id,true)});
  if($('aoff'))$('aoff').onclick=()=>{if(put(f.id,{s:''},'진열장에서 뺐어요'))openDetail(f.id,true)};
  if($('dx'))$('dx').onclick=e=>{if(e.target.dataset.y)del(f.id);else{e.target.dataset.y=1;e.target.textContent='정말 지울까요? 한 번 더 누르세요'}};
 };
@@ -931,14 +993,9 @@ const cloudDel=id=>{
  };
  SYNC.chain=SYNC.chain.then(run,run);
 };
-const syncStart=async user=>{
- if(!SYNC.mods||!SYNC.fdb)return;
+const syncReconcile=async qs=>{
  const fsm=SYNC.mods.fs;
- syncSet('syncing');
- let snap;
- try{snap=await fsm.getDocs(fsm.collection(SYNC.fdb,'shelf'))}
- catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('동기화를 시작하지 못했어요. 이 기기에만 저장할게요');return}
- const remote=new Map();snap.forEach(d=>{const v=d.data();if(isPlain(v))remote.set(d.id,{data:v,u:uMs(v.u)})});
+ const remote=new Map();qs.forEach(d=>{if(d.metadata&&d.metadata.hasPendingWrites)return;const v=d.data();if(isPlain(v))remote.set(d.id,{data:v,u:uMs(v.u)})});
  const tomb=readTomb();
  const ids=new Set([...Object.keys(M),...Object.keys(tomb),...remote.keys()]);
  const ups=[],dels=[];let changed=false;
@@ -985,9 +1042,21 @@ const syncStart=async user=>{
   }catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('기록을 올리지 못했어요. 이 기기에는 남아 있어요')}
  }
  saveLocal();if(changed){merge();safeDraw()}
+};
+const syncStart=async user=>{
+ if(!SYNC.mods||!SYNC.fdb)return;
+ const fsm=SYNC.mods.fs;
+ syncSet('syncing');
  stopSnap();
+ let first=true;
  SYNC.unsub=fsm.onSnapshot(fsm.collection(SYNC.fdb,'shelf'),qs=>{
   if(!SYNC.user)return;
+  if(first){
+   if(qs.metadata&&qs.metadata.fromCache)return;
+   first=false;
+   syncReconcile(qs).then(()=>{if(SYNC.user)syncSet('synced')}).catch(e=>{if(syncFail(e))return;syncSet('error','동기화 오류');toast('기록을 합치지 못했어요. 이 기기에는 남아 있어요')});
+   return;
+  }
   const tb=readTomb();let ch=false,uCh=false;
   qs.forEach(d=>{
    if(d.metadata&&d.metadata.hasPendingWrites)return;
@@ -1010,8 +1079,8 @@ const syncStart=async user=>{
   if(ch){merge();safeDraw()}
   syncSet('synced');
  },err=>{if(syncFail(err))return;syncSet('error','동기화 오류')});
- syncSet('synced');
 };
+
 const toggleGLogin=async()=>{
  if(!SYNC.auth||!SYNC.mods){toast('지금은 로그인을 쓸 수 없어요');return}
  if(SYNC.user){stopSnap();try{await SYNC.mods.auth.signOut(SYNC.auth)}catch{}SYNC.user=null;SYNC.uid='';syncBtn();syncSet('local');return}
@@ -1073,6 +1142,9 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  if(b=g('goboxq')){S.tab=4;S.ctab='box';S.bq=S.q;S.q='';S.w='';S.f='';keep();draw();scrollTo(0,0);return}
  if(b=g('goboxw')){const k=b.dataset.goboxw||'';S.tab=4;S.ctab='box';S.bq='';S.bser={};if(k)S.bser[k]=1;S.q='';S.w='';S.f='';keep();draw();scrollTo(0,0);return}
  if(b=g('cg')){S.cg=b.dataset.cg||CDG[0];S.cq='';draw();return}
+ if(b=g('co')){toggleCardOwn(b.dataset.co);return}
+ if(b=g('cu')){S.cu=!S.cu;draw();return}
+ if(b=g('cws')){const id=S.csheet;if(!id)return;const v=b.dataset.cws,cur=(M[id]&&M[id].s)||'',next=cur===v?'':v;if(!next){const rest=Object.keys(M[id]||{}).filter(k=>k!=='s'&&k!=='u');if(rest.length)put(id,{s:''},v==='o'?'카드 보유에서 뺐어요':'예약을 풀었어요');else del(id,true)}else put(id,{s:next},v==='o'?'카드를 보유에 넣었어요':'카드를 예약으로 표시했어요');if($('sheet').open&&S.csheet===id)openCardSheet(id);return}
  if(b=g('cw')){toggleCardWish(b.dataset.cw);return}
  if(b=g('cd')){openCardSheet(b.dataset.cd);return}
  if(b=g('cdretry')){CDERR=false;loadCards().then(()=>{if(S.tab==0||S.tab==4)draw()}).catch(()=>{if(S.tab==0||S.tab==4)draw()});return}
@@ -1094,7 +1166,7 @@ const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||
 try{HERO=localStorage.getItem('case-hero')||''}catch{}
 const[rc,rs,rp]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null)]);
 try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(Object.entries(o.items).filter(([,v])=>Array.isArray(v)&&v[1]>0&&v[2]>0));PSRC=o.src||PSRC}}catch{PR={}}
-CAT=(await rc.json()).map(f=>({...f,s0:f.s,s:''}));try{SCH=rs&&rs.ok?await rs.json():[]}catch{SCH=[]}if(!Array.isArray(SCH))SCH=[];parseSched();
+CAT=(await rc.json()).map(f=>({...f,s0:f.s,s:''}));DUP=Object.fromEntries(CAT.filter(f=>f.dup).map(f=>[f.id,f.dup]));try{SCH=rs&&rs.ok?await rs.json():[]}catch{SCH=[]}if(!Array.isArray(SCH))SCH=[];parseSched();
 merge();draw();if(re){openDetail(re);S.v=rv;vals()}
 const slow=setTimeout(()=>{if(!ready)toast('저장한 내용을 아직 못 불러왔어요. 인터넷을 확인해 주세요')},10000);
 db=null;if(!db){clearTimeout(slow);try{M=JSON.parse(localStorage.getItem('case-local')||'{}')}catch{}if(!isPlain(M))M={};ready=true;merge();draw();initFirebase().then(u=>{if(!u)toast('체험판이라 이 기기에만 저장돼요. 사진 넣기는 빠져 있어요')});return}
