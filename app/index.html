@@ -58,6 +58,7 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 nav button svg{width:23px;height:23px}
 nav [aria-current=page]{color:var(--navy);font-weight:800}
 nav [aria-current=page] .nf{fill:currentColor}
+nav #n2{display:none}
 /* 사진 타일 */
 .pic{position:relative;display:block;overflow:hidden;background:var(--tile)}
 .pic img{display:block}
@@ -331,7 +332,7 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp{position:fixed;inset:0;margin:aut
 .tt-3d{position:absolute;left:0;right:0;bottom:50px;height:168px;display:flex;justify-content:center;align-items:flex-end;perspective:760px;pointer-events:none;z-index:2;mix-blend-mode:multiply}
 .tt-fig{display:block;height:168px;max-width:64%;width:auto;object-fit:contain;transform-origin:50% 82%;transform:rotateY(0deg);will-change:transform;-webkit-user-drag:none}
 .tt-fig.tt-spr{height:168px;width:auto;max-width:none;aspect-ratio:269/620;background:url(assets/figure-3d/reze-360.webp) 0 50%/2400% 100% no-repeat;mix-blend-mode:multiply;transform:none;will-change:auto;-webkit-user-drag:none}
-.tt-fig.tt-spr.tt-spr-rgba{aspect-ratio:204/456;background-image:url(assets/figure-3d/toga-360.webp);background-size:800% 100%;mix-blend-mode:normal}
+.tt-fig.tt-spr.tt-spr-rgba{aspect-ratio:224/456;background-image:url(assets/figure-3d/toga-360.webp);background-size:2400% 100%;mix-blend-mode:normal}
 .tt-3d.tt-cut{mix-blend-mode:normal}
 .tt-fig.tt-cut{height:170px;filter:drop-shadow(0 9px 9px rgba(24,34,56,.20))}
 .tt-mon{display:grid;place-items:center;width:104px;height:104px;margin-bottom:26px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#efede7);box-shadow:inset 0 0 0 1px #e5e2db,0 8px 16px -8px rgba(24,34,56,.3);font-size:30px;font-weight:800;color:#9a978f;letter-spacing:-.04em}
@@ -577,7 +578,7 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp{position:fixed;inset:0;margin:aut
 <button id="n1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="nf" d="M12 20S4 15 4 9a4 4 0 0 1 8-1.5A4 4 0 0 1 20 9c0 6-8 11-8 11Z"/></svg>위시</button>
 <button id="n3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="nf" cx="12" cy="7" r="3.2"/><path class="nf" d="M5.5 20.5c.8-4 3.2-6 6.5-6s5.7 2 6.5 6z"/></svg>피규어</button>
 <button id="n4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="nf" x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M7.5 10h5M7.5 13.5h8"/></svg>카드</button>
-<button id="n2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect class="nf" x="4" y="5" width="16" height="6" rx="2"/><rect class="nf" x="4" y="14" width="16" height="6" rx="2"/></svg>진열장</button>
+<button id="n2" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect class="nf" x="4" y="5" width="16" height="6" rx="2"/><rect class="nf" x="4" y="14" width="16" height="6" rx="2"/></svg>진열장</button>
 </div></nav>
 <dialog id="dlg" aria-label="피규어 자세히"></dialog>
 <dialog id="sheet" aria-label="작업"></dialog>
@@ -692,7 +693,7 @@ const fbody=n?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class=
 let cbody;if(!cw.length)cbody=`<div class="empty card-empty"><p>아직 위시한 카드가 없어요.<br>카드에서 하트를 눌러 담아 보세요.</p><button class="go" data-go="4">카드 보기</button></div>`;else if(!CD)cbody=`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`;else cbody=`<div class="wlist">${cw.map(cardWishRow).join('')}</div>`;
 const bsec=bw.length?`<section class="sec wsec" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${bw.length}</span></div><div class="wlist">${bw.map(wishRow).join('')}</div></section>`:'';
 const total=n+bw.length+cw.length;
-return `<div class="shead"><h1>위시 시세</h1><span class="pill-n num">${total}</span></div><p class="hsub">${total?`${esc(PSRC)} 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p><section class="sec wsec" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${n}</span></div>${fbody}</section>${bsec}<section class="sec wsec" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${cw.length}</span></div>${cbody}</section>${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
+return `${ttHTML()}<div class="shead"><h1>위시 시세</h1><span class="shead-r"><span class="pill-n num">${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><p class="hsub">${total?`${esc(PSRC)} 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p><section class="sec wsec" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${n}</span></div>${fbody}</section>${bsec}<section class="sec wsec" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${cw.length}</span></div>${cbody}</section>${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
 const workKeys=()=>Object.keys(W).filter(k=>k[0]!='y');
 const seriesOf=f=>f.s0||'기타';
 const passF=f=>{const fl=S.f||'';return fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>0:fl=='res'?f.s=='r':fl=='no'?f.s!='o':true};
@@ -805,8 +806,8 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
 const HERO_ART={shu57:'toga-lastone'};
 // 360° 턴테이블 스프라이트 시트 설정: src(대표 이미지 경로)로 찾고, 프레임 수·속도·드래그 감도·클래스(RGB/multiply ↔ RGBA/normal)를 캐릭터별로 다르게 둔다
 const TT360={
- reze:{src:'assets/figure-3d/reze.jpg',frames:24,dur:8500,sens:0.055,rgba:false,figCls:'tt-fig tt-spr'},
- toga:{src:'assets/figure-3d/toga-lastone.webp',frames:8,dur:5200,sens:0.05,rgba:true,figCls:'tt-fig tt-spr tt-spr-rgba tt-cut'}
+ reze:{src:'assets/figure-3d/reze.jpg',frames:24,dur:8500,sens:0.055,rgba:false,figCls:'tt-fig tt-spr',ar:'269/620'},
+ toga:{src:'assets/figure-3d/toga-lastone.webp',frames:24,dur:8500,sens:0.055,rgba:true,figCls:'tt-fig tt-spr tt-spr-rgba tt-cut',ar:'224/456'}
 };
 const tt360Of=src=>{for(const k in TT360)if(TT360[k].src===src)return TT360[k];return null};
 const heroFigure=()=>F.get(HERO)||F.get(HERO_DEFAULT_ID)||{id:HERO_DEFAULT_ID,w:'c',n:'레제',m:'반프레스토',s:'Figuno',d:'2026-07'};
@@ -838,6 +839,7 @@ const s360Step=now=>{S360.raf=0;if(!S360.el)return;const dt=S360.t?Math.min(64,M
 const s360Run=()=>{if(S360.raf||!S360.el||!S360.vis)return;if(S360.reduced&&!S360.drag)return;S360.t=0;S360.raf=requestAnimationFrame(s360Step)};
 const initTT360=st=>{const cfg=tt360Of(heroImg(heroFigure()))||TT360.reze;S360.n=cfg.frames;S360.dur=cfg.dur;S360.sens=cfg.sens;
  S360.fig=$('ttFig');S360.sheen=$('ttSheen');S360.drag=null;S360.vel=0;S360.pos=0;S360.idx=-1;S360.t=0;S360.vis=false;
+ if(S360.fig){S360.fig.style.backgroundSize=(S360.n*100)+'% 100%';if(cfg.ar)S360.fig.style.aspectRatio=cfg.ar}
  S360.reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);s360Apply();
  S360.io=new IntersectionObserver(es=>{S360.vis=!!es[0].isIntersecting;if(S360.vis){if(!S360.reduced)s360Run()}else s360Stop()},{threshold:.05});S360.io.observe(st);
  if(!S360.reduced)s360Run();
@@ -1131,7 +1133,7 @@ const draw=()=>{$('find').setAttribute('aria-pressed',String(S.tab==3));[0,1,2,3
  if(S.tab==3&&$('q')){$('res').innerHTML=res();if($('resn'))$('resn').textContent=searchCount();document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(!S.q.trim()&&(b.dataset.k||'')===(S.w||''))));document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fl===(S.f||''))));return}
  $('view').innerHTML=[homeV,wishV,shelfV,findV,cardsV][S.tab]();
  if(S.tab==4&&$('cq')){$('cq').value=S.ctab==='box'?S.bq:S.cq;$('cq').oninput=e=>{if(S.ctab==='box'){S.bq=e.target.value;boxRefresh()}else{S.cq=e.target.value;cresRefresh()}}}
- if(S.tab==2)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null;s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}S360.el=null;S360.fig=null;S360.sheen=null}
+ if(S.tab==2||S.tab==0)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null;s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}S360.el=null;S360.fig=null;S360.sheen=null}
  if(S.tab==3){$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;resOnly()};if(['a_n','a_s'].some(i=>S.v[i]))$('add').open=true;vals();$('af').onsubmit=e=>{e.preventDefault();const id='own-'+Date.now().toString(36),n=$('a_n').value.trim();if(!n)return;const im=$('a_img').value.trim();if(put(id,{own:1,n,w:$('a_w').value,m:'',s0:$('a_s').value.trim(),d:$('a_d').value||'',p:+$('a_p').value,img:/^https:\/\//.test(im)?im:'',s:'w'},'추가했어요')){S.v={};$('af').reset();$('add').open=false;openDetail(id)}}}};
 const nav=i=>{S.tab=i;keep();draw();scrollTo(0,0)};
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
@@ -1173,7 +1175,7 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  else if(b=g('addwork')){S.tab=3;S.w=b.dataset.addwork||'';S.f='no';S.q='';S.more.find=0;keep();draw();scrollTo(0,0)}});
 $('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet='';S.csheet=''};$('bk').onclose=()=>{bkState.imp=null};
 [0,1,2,3,4].forEach(i=>$('n'+i).onclick=()=>nav(i));$('find').onclick=()=>{if(S.tab==4){if($('cq'))$('cq').focus();scrollTo(0,0);return}nav(3);requestAnimationFrame(()=>{const el=$('q');if(el)el.focus()})};
-const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||'{}');if(sv&&typeof sv=='object')Object.assign(S,sv)}catch{}if(![0,1,2,3,4].includes(S.tab))S.tab=0;if(d&&d.v)S={...S,...d};const re=S.open,rv=S.v;S.open='';
+const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||'{}');if(sv&&typeof sv=='object')Object.assign(S,sv)}catch{}if(![0,1,2,3,4].includes(S.tab)||S.tab==2)S.tab=0;if(d&&d.v)S={...S,...d};const re=S.open,rv=S.v;S.open='';
 try{HERO=localStorage.getItem('case-hero')||''}catch{}
 const[rc,rs,rp]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null)]);
 try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(Object.entries(o.items).filter(([,v])=>Array.isArray(v)&&v[1]>0&&v[2]>0));PSRC=o.src||PSRC}}catch{PR={}}
