@@ -113,6 +113,14 @@ if sync_playwright:
             if not g.locator('#dlg[open]').count(): er.append('상세 화면이 열리지 않아요')
             g.click('#dlg [data-sheet="price"] >> nth=0'); g.wait_for_timeout(300)
             if '메루카리' not in g.inner_text('#why') or '아직 없음' in g.inner_text('#pp'): er.append('상세 거래 시세 시트에 메루카리 시세가 없어요')
+            # V13: 시트 상단 메루카리 범위·날짜 강조, 상태 탭과 상관없이 참고 범위 표시
+            if '메루카리 시세' not in g.inner_text('#mpbox') or '12/' not in g.inner_text('#mpbox') or '~' not in g.inner_text('#mpbox'): er.append('거래 시세 시트 상단에 메루카리 범위·기준 날짜가 없어요')
+            g.click('#sheet [data-s="1"]'); g.wait_for_timeout(300)
+            if '참고 시세' not in g.inner_text('#mpbox') or '미개봉 기준' not in g.inner_text('#mpbox') or '~' not in g.inner_text('#mpbox'): er.append('개봉 탭에 미개봉 기준 메루카리 참고 시세가 없어요')
+            if '아직 없음' in g.inner_text('#sheet'): er.append('개봉 탭에 아직 없음이 남아 있어요')
+            g.click('#sheet [data-s="2"]'); g.wait_for_timeout(300)
+            if '참고 시세' not in g.inner_text('#mpbox') or '~' not in g.inner_text('#mpbox'): er.append('박스없음 탭에 메루카리 참고 시세가 없어요')
+            g.click('#sheet [data-s="0"]'); g.wait_for_timeout(200)
             g.click('#sheet [data-sheetclose]'); g.wait_for_timeout(150)
             g.click('#dlg [data-dclose]'); g.wait_for_timeout(200)
             # 시세 없는 상품 → 거래가 기록 → 목표가 → 목표 도달 강조 (홈)
@@ -122,6 +130,13 @@ if sync_playwright:
             g.locator('.ser.open .fbtn').first.click(); g.wait_for_timeout(400)
             if '시세 없음' not in g.inner_text('.ser.open'): er.append('시세 없는 상품이 시세 없음으로 안 나와요')
             g.click('#dlg [data-sheet="price"] >> nth=0'); g.wait_for_timeout(300)
+            # V13: 시세 없는 상품 — 시세 없음 표시 + 메루카리 검색 바로가기
+            if '시세 없음' not in g.inner_text('#mpbox'): er.append('시세 없는 상품 거래 시세 시트에 시세 없음이 없어요')
+            mlf = g.locator('#mpbox a.mpsearch')
+            if not mlf.count(): er.append('시세 없는 상품 거래 시세 시트에 메루카리 검색 버튼이 없어요')
+            else:
+                mh = mlf.first.get_attribute('href') or ''; mr = mlf.first.get_attribute('rel') or ''; mt = mlf.first.get_attribute('target') or ''
+                if not mh.startswith('https://jp.mercari.com/search?keyword=') or 'noopener' not in mr or 'noreferrer' not in mr or mt != '_blank': er.append('거래 시세 시트 메루카리 검색 버튼 링크가 달라요: ' + mh)
             g.fill('#p_v', '15000'); g.click('#pf button'); g.wait_for_timeout(300)
             if '15,000' not in g.inner_text('#log'): er.append('시세 기록이 안 남아요')
             g.click('#sheet [data-sheetclose]'); g.wait_for_timeout(200)
