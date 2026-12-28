@@ -16,6 +16,8 @@ for old, new in CHANGES:
 (R / 'trial').mkdir(exist_ok=True)
 (R / 'trial/index.html').write_text(s, encoding='utf-8')
 shutil.copy(R / 'app/catalog.json', R / 'trial/catalog.json')
+if (R / 'app/firebase-config.js').is_file():
+    shutil.copy(R / 'app/firebase-config.js', R / 'trial/firebase-config.js')
 if (R / 'app/cards.json').is_file():
     shutil.copy(R / 'app/cards.json', R / 'trial/cards.json')
 if (R / 'app/card-thumbs.json').is_file():
