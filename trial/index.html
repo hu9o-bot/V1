@@ -2,6 +2,11 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>棚 체험판</title>
 <meta name="theme-color" content="#f8f7f4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="棚">
 <meta name="claude:search" content="경품 피규어 수집을 돕는 앱. 갖고 싶은 피규어의 거래가와 목표가, 발매월을 보고, 산 것은 밝은 진열장에 채운다. 매장 가격을 넣으면 살지 뽑을지 알려 준다. 피규어 도감, 위시리스트, 컬렉션 관리 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -34,6 +39,18 @@ input,select,textarea{font:inherit;color:inherit}
 .icbtn svg{width:22px;height:22px}
 #find{justify-self:end}
 #find[aria-pressed=true]{background:#e9e7e2}
+.ab-r{display:flex;align-items:center;gap:4px;min-width:0}
+.syncbadge{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;border-radius:999px;background:rgba(24,34,56,.05);font-size:10.5px;font-weight:700;color:#5c6270;white-space:nowrap;letter-spacing:-.01em}
+.syncbadge i{width:7px;height:7px;border-radius:50%;background:#a6a9b3;flex:none}
+.syncbadge[data-st=syncing] i{background:#e0a421;animation:sbp 1s ease-in-out infinite alternate}
+.syncbadge[data-st=synced]{background:var(--acc-soft);color:#0d7a54}
+.syncbadge[data-st=synced] i{background:var(--acc)}
+.syncbadge[data-st=error]{background:#fdecec;color:#b3383c}
+.syncbadge[data-st=error] i{background:var(--coral)}
+.gbtn{height:30px;padding:0 9px;border-radius:999px;background:var(--navy);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+@keyframes sbp{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.syncbadge[data-st=syncing] i{animation:none}}
+@media (max-width:349px){.syncbadge>#syncTxt{display:none}}
 main{max-width:480px;margin:0 auto;padding:6px 16px 104px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid rgba(24,34,56,.06);padding-bottom:env(safe-area-inset-bottom,0px)}
 .nv-in{max-width:480px;margin:0 auto;display:flex;height:60px}
@@ -529,7 +546,7 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp{position:fixed;inset:0;margin:aut
 </style>
 <header class="appbar"><div class="ab-in">
 <button class="brand" data-go="0" aria-label="棚, 홈"><b>棚</b><span class="brand-sub">TANA</span></button>
-<button id="find" class="icbtn" aria-label="검색" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+<div class="ab-r"><span id="syncBadge" class="syncbadge" data-st="local" role="status" aria-label="동기화 상태: 이 기기에만 저장"><i aria-hidden="true"></i><span id="syncTxt">이 기기에만 저장</span></span><button id="gbtn" class="gbtn" type="button" data-glogin hidden>구글 로그인</button><button id="find" class="icbtn" aria-label="검색" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
 </div></header>
 <main><section id="view"><p class="dim" style="padding:40px 0">여는 중…</p></section></main>
 <nav aria-label="화면"><div class="nv-in">
@@ -824,8 +841,8 @@ const keep=()=>{try{localStorage.setItem('case-nav',JSON.stringify({who:S.who,ta
 let tt;const toast=(m,undo)=>{const t=$('toast');clearTimeout(tt);t.innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':'<span style="width:8px"></span>'}`;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidePopover()};if(t.matches(':popover-open'))t.hidePopover();t.showPopover();tt=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),undo?6000:3500)};
 const Q={};const put=(id,p,msg)=>{if(!ready){toast('아직 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요');return false}
 const old=M[id]?{...M[id]}:null;M[id]={...M[id],...p};merge();draw();send(id);if(msg)toast(msg,()=>{const back=old||{s:''};if(!old&&M[id]?.own){del(id);return}M[id]=back;merge();draw();send(id);if(S.open==id&&$('dlg').open)openDetail(id,true)});return true};
-const send=id=>{if(!db){try{localStorage.setItem('case-local',JSON.stringify(M))}catch{}return}Q[id]=(Q[id]||Promise.resolve()).then(()=>M[id]&&db.doc('items/'+id).set(JSON.parse(JSON.stringify(M[id])))).catch(e=>toast(e?.code=='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 인터넷을 확인해 주세요'))};
-const del=id=>{delete M[id];merge();if($('sheet').open)$('sheet').close();if($('dlg').open)$('dlg').close();draw();if(db)db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));else send(id)};
+const send=id=>{if(M[id])M[id].u=Date.now();saveLocal();if(db){Q[id]=(Q[id]||Promise.resolve()).then(()=>M[id]&&db.doc('items/'+id).set(JSON.parse(JSON.stringify(M[id])))).catch(e=>toast(e?.code=='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 인터넷을 확인해 주세요'));return}cloudPut(id)};
+const del=id=>{const had=!!M[id];delete M[id];if(had){try{const tb=readTomb();tb[id]=Date.now();writeTomb(tb)}catch{}}merge();if($('sheet').open)$('sheet').close();if($('dlg').open)$('dlg').close();draw();if(db){db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));return}saveLocal();cloudDel(id)};
 const shrink=async b=>{const i=await createImageBitmap(b),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.86))};
 const refreshDetail=()=>{const f=F.get(S.open);if(!f||!$('dlg').open)return;const a=val(f,S.c),t=f.t||0;if($('dcur'))$('dcur').textContent=a?won(a):'—';if($('dok'))$('dok').hidden=!(a&&t&&t>=a);if($('go')){const mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000);$('go').max=mx;$('go').style.setProperty('--p',Math.min(100,t/mx*100)+'%')}if($('dcalc'))$('dcalc').textContent=calcAdvice(f);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));if(S.sheet==='price'&&$('sheet').open)j()};
 const setCond=()=>{document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));refreshDetail()};
@@ -871,9 +888,164 @@ const mergeRec=(a,b)=>{const r={...b};for(const[k,v]of Object.entries(a)){if(k==
 const bkLocal=()=>{try{const o=JSON.parse(localStorage.getItem('case-local')||'{}');if(isPlain(o))return o}catch{}return null};
 const bkHTML=()=>`<div class="shbar"><b>내 기록 관리</b><button class="icbtn" id="bkclose" type="button" aria-label="닫기">${icX}</button></div><div class="shbody"><div class="bknote">${icShield}<span>파일은 이 기기에서만 읽고, 인터넷이나 깃허브로 전송하지 않아요.</span></div><button class="bkact" id="bx" type="button"><span class="lic">${icShare}</span><span class="lt"><b>내 기록 내보내기</b><small>지금 이 기기에 저장된 기록을 JSON 파일로 받아요</small></span><span class="chev">${icChev}</span></button><label class="bkact" for="bfile"><span class="lic">${icIn}</span><span class="lt"><b>내 기록 가져오기</b><small>내보낸 JSON 파일을 골라서 합쳐요</small></span><span class="chev">${icChev}</span><input class="bkfile" id="bfile" type="file" accept=".json,application/json"></label><div id="bkmsg" aria-live="polite"></div></div>`;
 const exportBackup=()=>{let o=bkLocal();if(!o||!Object.keys(o).length)o=isPlain(M)?M:{};const txt=JSON.stringify(isPlain(o)?o:{},null,2),name=`tana-backup-${today()}.json`;try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);toast('내 기록 파일을 받았어요')}catch{toast('파일을 만들지 못했어요. 다시 눌러 주세요')}};
-const applyBackup=()=>{const imp=bkState.imp,msg=$('bkmsg');if(!isPlain(imp))return;const local=bkLocal(),out={...(isPlain(M)?M:{}),...(local||{})},ids=[];for(const[k,v]of Object.entries(imp)){if(!isPlain(v))continue;out[k]=isPlain(out[k])?mergeRec(out[k],v):(Array.isArray(v.px)?{...v,px:mergePx([],v.px)}:{...v});ids.push(k)}M=out;try{localStorage.setItem('case-local',JSON.stringify(M))}catch{msg.innerHTML='<div class="bkerr">이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.</div>';return}merge();if(db)for(const id of ids)send(id);bkState.imp=null;$('bk').close();draw();if(S.open&&$('dlg').open)openDetail(S.open,true);toast('기록을 합쳤어요')};
+const applyBackup=()=>{const imp=bkState.imp,msg=$('bkmsg');if(!isPlain(imp))return;const local=bkLocal(),out={...(isPlain(M)?M:{}),...(local||{})},ids=[];for(const[k,v]of Object.entries(imp)){if(!isPlain(v))continue;out[k]=isPlain(out[k])?mergeRec(out[k],v):(Array.isArray(v.px)?{...v,px:mergePx([],v.px)}:{...v});ids.push(k)}M=out;try{localStorage.setItem('case-local',JSON.stringify(M))}catch{msg.innerHTML='<div class="bkerr">이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.</div>';return}merge();for(const id of ids)send(id);bkState.imp=null;$('bk').close();draw();if(S.open&&$('dlg').open)openDetail(S.open,true);toast('기록을 합쳤어요')};
 const readBackup=async e=>{const file=e.target.files&&e.target.files[0],msg=$('bkmsg');if(!file)return;let obj=null;try{obj=JSON.parse(await file.text())}catch{obj=null}bkState.imp=null;e.target.value='';if(!isPlain(obj)){msg.innerHTML='<div class="bkerr">이 파일은 棚 기록 파일이 아니에요. JSON 파일인지 확인해 주세요.</div>';return}const keys=Object.keys(obj).filter(k=>isPlain(obj[k]));if(!keys.length){msg.innerHTML='<div class="bkerr">불러올 기록이 없어요. 棚에서 내보낸 파일을 골라 주세요.</div>';return}bkState.imp=obj;const m=Object.keys(isPlain(M)?M:{}).filter(k=>isPlain(M[k])).length;msg.innerHTML=`<div class="bksum"><b>불러올 항목 <span class="num">${keys.length}</span>건 · 현재 기록 <span class="num">${m}</span>건</b><p>이미 있는 기록은 지우지 않고 합쳐요. 내 메모·사진·위시는 그대로 두고, 새 항목과 새 시세 기록만 더해요.</p><div class="bkbtns"><button class="cancel" id="bcancel" type="button">취소</button><button class="merge" id="bmerge" type="button">합치기 (추천)</button></div></div>`;$('bcancel').onclick=()=>{bkState.imp=null;msg.innerHTML=''};$('bmerge').onclick=applyBackup};
 const openBk=()=>{bkState.imp=null;$('bk').innerHTML=bkHTML();$('bk').showModal();$('bk').scrollTop=0;$('bkclose').onclick=()=>$('bk').close();$('bx').onclick=exportBackup;$('bfile').onchange=readBackup;};
+// ==== V15: Firebase 실시간 동기화 (shelf) · PWA ====
+const FB_VER='11.6.0';
+const SYNC={app:null,auth:null,fdb:null,mods:null,user:null,unsub:null,status:'local',denied:false,chain:Promise.resolve(),uid:''};
+const syncLabels={local:'이 기기에만 저장',syncing:'동기화 중',synced:'동기화됨',error:'로그인 오류'};
+const syncSet=(st,txt)=>{SYNC.status=st;const b=$('syncBadge');if(!b)return;b.dataset.st=st;const t=txt||syncLabels[st]||syncLabels.local;b.setAttribute('aria-label','동기화 상태: '+t);if($('syncTxt'))$('syncTxt').textContent=t};
+const syncBtn=()=>{const b=$('gbtn');if(!b)return;if(!SYNC.auth){b.hidden=true;return}b.hidden=false;b.textContent=SYNC.user?'로그아웃':'구글 로그인';b.setAttribute('aria-label',SYNC.user?'구글 로그아웃':'구글 로그인')};
+const readTomb=()=>{try{const o=JSON.parse(localStorage.getItem('case-tomb')||'{}');return isPlain(o)?o:{}}catch{return {}}};
+const writeTomb=o=>{try{if(Object.keys(o).length)localStorage.setItem('case-tomb',JSON.stringify(o));else localStorage.removeItem('case-tomb')}catch{}};
+const saveLocal=()=>{try{localStorage.setItem('case-local',JSON.stringify(M))}catch{}};
+const cleanCloud=r=>{const o={...r};delete o.ph;delete o.u;return o};
+const recSig=r=>JSON.stringify(Object.keys(r||{}).sort().map(k=>[k,r[k]]));
+const uMs=u=>{try{if(typeof u==='number')return u;if(u&&typeof u.toMillis==='function')return u.toMillis();if(u&&typeof u.seconds==='number')return u.seconds*1000}catch{}return 0};
+const stopSnap=()=>{if(SYNC.unsub){try{SYNC.unsub()}catch{};SYNC.unsub=null}};
+const safeDraw=()=>{const a=document.activeElement;if(a&&(a.id==='q'||a.id==='cq'||(a.closest&&a.closest('#af'))))return;draw()};
+const syncDenied=async()=>{SYNC.denied=true;stopSnap();try{await SYNC.mods.auth.signOut(SYNC.auth)}catch{}SYNC.user=null;SYNC.uid='';syncBtn();syncSet('error');toast('허용된 계정이 아니에요')};
+const syncFail=e=>{const c=(e&&e.code)||'';if(c==='permission-denied'){syncDenied();return true}return false};
+const cloudPut=id=>{
+ if(!SYNC.user||!SYNC.fdb||!SYNC.mods||!isPlain(M[id]))return;
+ if(!Object.keys(cleanCloud(M[id])).length)return;
+ const fsm=SYNC.mods.fs;
+ const run=async()=>{
+  const cur=M[id];if(!SYNC.user||!isPlain(cur))return;
+  const cc=cleanCloud(cur);if(!Object.keys(cc).length)return;
+  syncSet('syncing');
+  try{await fsm.setDoc(fsm.doc(SYNC.fdb,'shelf',id),{...cc,u:fsm.serverTimestamp()});syncSet('synced')}
+  catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('동기화하지 못했어요. 이 기기에는 남아 있어요')}
+ };
+ SYNC.chain=SYNC.chain.then(run,run);
+};
+const cloudDel=id=>{
+ if(!SYNC.user||!SYNC.fdb||!SYNC.mods)return;
+ const fsm=SYNC.mods.fs;
+ const run=async()=>{
+  if(!SYNC.user)return;
+  syncSet('syncing');
+  try{await fsm.setDoc(fsm.doc(SYNC.fdb,'shelf',id),{s:null,u:fsm.serverTimestamp()});syncSet('synced');const tb=readTomb();if(tb[id]){delete tb[id];writeTomb(tb)}}
+  catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('동기화하지 못했어요. 이 기기에서는 지워졌어요')}
+ };
+ SYNC.chain=SYNC.chain.then(run,run);
+};
+const syncStart=async user=>{
+ if(!SYNC.mods||!SYNC.fdb)return;
+ const fsm=SYNC.mods.fs;
+ syncSet('syncing');
+ let snap;
+ try{snap=await fsm.getDocs(fsm.collection(SYNC.fdb,'shelf'))}
+ catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('동기화를 시작하지 못했어요. 이 기기에만 저장할게요');return}
+ const remote=new Map();snap.forEach(d=>{const v=d.data();if(isPlain(v))remote.set(d.id,{data:v,u:uMs(v.u)})});
+ const tomb=readTomb();
+ const ids=new Set([...Object.keys(M),...Object.keys(tomb),...remote.keys()]);
+ const ups=[],dels=[];let changed=false;
+ for(const id of ids){
+  const lRec=isPlain(M[id])?M[id]:null,lT=+tomb[id]||0;
+  const r=remote.get(id)||null,rU=r?r.u:0,rTomb=!!r&&r.data.s===null;
+  let lKind='none',lU=0;
+  if(lRec&&lT){if((+lRec.u||0)>=lT){lKind='rec';lU=+lRec.u||0}else{lKind='tomb';lU=lT}}
+  else if(lRec){lKind='rec';lU=+lRec.u||0}
+  else if(lT){lKind='tomb';lU=lT}
+  if(!r){
+   if(lKind==='rec'){if(Object.keys(cleanCloud(lRec)).length)ups.push(id)}
+   else if(lKind==='tomb'){delete tomb[id];changed=true}
+   continue;
+  }
+  if(lKind==='none'){
+   if(!rTomb){M[id]={...cleanCloud(r.data),u:rU};changed=true}
+   continue;
+  }
+  const takeRemote=()=>{
+   if(rTomb){if(M[id]){delete M[id];changed=true}}
+   else{const ph=lRec&&lRec.ph;const rec={...cleanCloud(r.data),u:rU};if(ph)rec.ph=ph;if(!M[id]||recSig(cleanCloud(M[id]))!==recSig(cleanCloud(rec))||(M[id].ph||'')!==(rec.ph||''))changed=true;M[id]=rec}
+  };
+  if(lKind==='rec'){
+   if(!lU)takeRemote();
+   else if(lU>rU){if(Object.keys(cleanCloud(lRec)).length)ups.push(id);else takeRemote()}
+   else takeRemote();
+  }else{
+   if(lU>rU)dels.push(id);
+   else{delete tomb[id];changed=true;if(!rTomb){const ph=M[id]&&M[id].ph;const rec={...cleanCloud(r.data),u:rU};if(ph)rec.ph=ph;M[id]=rec}}
+  }
+ }
+ if(ups.length||dels.length){
+  try{
+   const n=Math.max(ups.length,dels.length);
+   for(let i=0;i<n;i+=400){
+    const wb=fsm.writeBatch(SYNC.fdb);
+    for(const id of ups.slice(i,i+400)){const cc=cleanCloud(M[id]||{});if(Object.keys(cc).length)wb.set(fsm.doc(SYNC.fdb,'shelf',id),{...cc,u:fsm.serverTimestamp()})}
+    for(const id of dels.slice(i,i+400))wb.set(fsm.doc(SYNC.fdb,'shelf',id),{s:null,u:fsm.serverTimestamp()});
+    await wb.commit();
+   }
+   const now=Date.now();for(const id of ups)if(M[id])M[id].u=now;for(const id of dels)delete tomb[id];
+   writeTomb(tomb);changed=true;
+  }catch(e){if(syncFail(e))return;syncSet('error','동기화 오류');toast('기록을 올리지 못했어요. 이 기기에는 남아 있어요')}
+ }
+ saveLocal();if(changed){merge();safeDraw()}
+ stopSnap();
+ SYNC.unsub=fsm.onSnapshot(fsm.collection(SYNC.fdb,'shelf'),qs=>{
+  if(!SYNC.user)return;
+  const tb=readTomb();let ch=false,uCh=false;
+  qs.forEach(d=>{
+   if(d.metadata&&d.metadata.hasPendingWrites)return;
+   const data=d.data();if(!isPlain(data))return;
+   const rU=uMs(data.u)||0;
+   if(data.s===null){
+    const lT=+tb[d.id]||0,cur=M[d.id];
+    if(cur&&(cur.u||0)<=rU){delete M[d.id];ch=true}
+    if(lT&&rU>=lT){delete tb[d.id];writeTomb(tb)}
+    return;
+   }
+   const cur=M[d.id],ph=cur&&cur.ph;
+   const rec={...cleanCloud(data),u:rU||Date.now()};
+   if(ph)rec.ph=ph;
+   if(cur&&cur.u&&rU&&cur.u>rU&&recSig(cleanCloud(cur))!==recSig(cleanCloud(rec)))return;
+   if(cur&&recSig(cleanCloud(cur))===recSig(cleanCloud(rec))&&(cur.ph||'')===(rec.ph||'')){if(cur.u!==rec.u){cur.u=rec.u;uCh=true}return}
+   M[d.id]=rec;ch=true;
+  });
+  if(ch||uCh)saveLocal();
+  if(ch){merge();safeDraw()}
+  syncSet('synced');
+ },err=>{if(syncFail(err))return;syncSet('error','동기화 오류')});
+ syncSet('synced');
+};
+const toggleGLogin=async()=>{
+ if(!SYNC.auth||!SYNC.mods){toast('지금은 로그인을 쓸 수 없어요');return}
+ if(SYNC.user){stopSnap();try{await SYNC.mods.auth.signOut(SYNC.auth)}catch{}SYNC.user=null;SYNC.uid='';syncBtn();syncSet('local');return}
+ SYNC.denied=false;
+ try{await SYNC.mods.auth.signInWithPopup(SYNC.auth,new SYNC.mods.auth.GoogleAuthProvider())}
+ catch(e){const c=(e&&e.code)||'';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return;
+  syncSet('error');toast(c==='auth/popup-blocked'?'팝업이 막혔어요. 브라우저에서 팝업을 허용해 주세요':'로그인하지 못했어요. 잠시 뒤에 다시 해 보세요');
+ }
+};
+const initFirebase=async()=>{
+ try{
+  const cfgM=await import('./firebase-config.js');
+  const conf=cfgM&&cfgM.firebaseConfig;
+  if(!conf||!conf.apiKey||!conf.projectId)throw new Error('no config');
+  const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+  const [appM,auM,fsM]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const app=appM.initializeApp(conf);
+  const auth=auM.getAuth(app);
+  SYNC.app=app;SYNC.auth=auth;SYNC.fdb=fsM.getFirestore(app);SYNC.mods={auth:auM,fs:fsM};
+  let firstRes;const first=new Promise(r=>{firstRes=r});let got=false;
+  auM.onAuthStateChanged(auth,u=>{
+   if(!got){got=true;firstRes(u)}
+   if(u){
+    if(SYNC.user&&SYNC.user.uid===u.uid)return;
+    SYNC.user=u;SYNC.uid=u.uid;SYNC.denied=false;syncBtn();syncStart(u);
+   }else{
+    stopSnap();SYNC.user=null;SYNC.uid='';syncBtn();if(!SYNC.denied)syncSet('local');
+   }
+  });
+  syncBtn();
+  return await Promise.race([first,new Promise(r=>setTimeout(()=>r(SYNC.user),1800))]);
+ }catch(e){SYNC.app=null;SYNC.auth=null;SYNC.mods=null;syncBtn();syncSet('local');return null}
+};
 const draw=()=>{$('find').setAttribute('aria-pressed',String(S.tab==3));[0,1,2,3,4].forEach(i=>{const n=$('n'+i);if(n){S.tab==i?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')}});
  wantCards();
  if(S.tab==3&&$('q')){$('res').innerHTML=res();if($('resn'))$('resn').textContent=searchCount();document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(!S.q.trim()&&(b.dataset.k||'')===(S.w||''))));document.querySelectorAll('[data-fl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fl===(S.f||''))));return}
@@ -890,6 +1062,7 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  if(b=g('schpast')){S.schPast=!S.schPast;renderSched(true);return}
  if(b=g('impreset')){$('i_jpy').value='';$('i_rate').value='9.3';$('i_ship').value='25000';$('i_duty').value='8';$('i_vat').value='10';impCalc();return}
  if(b=g('sched'))return openSched();
+ if(b=g('glogin'))return toggleGLogin();
  if(b=g('imp'))return openImp();
  if(b=g('bk'))return openBk();
  if(b=g('ser')){const k=b.dataset.ser||'';if(S.ser[k])delete S.ser[k];else S.ser[k]=1;resOnly();return}
@@ -924,7 +1097,7 @@ try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(
 CAT=(await rc.json()).map(f=>({...f,s0:f.s,s:''}));try{SCH=rs&&rs.ok?await rs.json():[]}catch{SCH=[]}if(!Array.isArray(SCH))SCH=[];parseSched();
 merge();draw();if(re){openDetail(re);S.v=rv;vals()}
 const slow=setTimeout(()=>{if(!ready)toast('저장한 내용을 아직 못 불러왔어요. 인터넷을 확인해 주세요')},10000);
-db=null;if(!db){clearTimeout(slow);try{M=JSON.parse(localStorage.getItem('case-local')||'{}')}catch{}ready=true;merge();draw();toast('체험판이라 이 기기에만 저장돼요. 사진 넣기는 빠져 있어요');return}
+db=null;if(!db){clearTimeout(slow);try{M=JSON.parse(localStorage.getItem('case-local')||'{}')}catch{}if(!isPlain(M))M={};ready=true;merge();draw();initFirebase().then(u=>{if(!u)toast('체험판이라 이 기기에만 저장돼요. 사진 넣기는 빠져 있어요')});return}
 
 db.collection('items').limit(1000).onSnapshot(q=>{const n={};q.docs.forEach(d=>n[d.id]=d.data());M=n;if(!q.metadata.fromCache){ready=true;clearTimeout(slow)}merge();if(!(document.activeElement?.closest('#af')))draw()},e=>{clearTimeout(slow);toast('저장한 내용을 불러오지 못했어요. 앱을 다시 열어 주세요')})};
 window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

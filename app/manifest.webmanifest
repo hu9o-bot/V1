@@ -1,0 +1,17 @@
+{
+  "name": "棚 (TANA)",
+  "short_name": "棚",
+  "description": "경품·쿠지 피규어의 시세와 목표를 적고, 산 것은 밝은 진열장에 채우는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f8f7f4",
+  "background_color": "#f8f7f4",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

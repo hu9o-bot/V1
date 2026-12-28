@@ -18,6 +18,8 @@ for old, new in CHANGES:
 shutil.copy(R / 'app/catalog.json', R / 'trial/catalog.json')
 if (R / 'app/firebase-config.js').is_file():
     shutil.copy(R / 'app/firebase-config.js', R / 'trial/firebase-config.js')
+if (R / 'app/manifest.webmanifest').is_file():
+    shutil.copy(R / 'app/manifest.webmanifest', R / 'trial/manifest.webmanifest')
 if (R / 'app/cards.json').is_file():
     shutil.copy(R / 'app/cards.json', R / 'trial/cards.json')
 if (R / 'app/card-thumbs.json').is_file():
