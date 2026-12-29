@@ -105,6 +105,7 @@ if sync_playwright:
             photorow.click(); g.wait_for_timeout(350)
             if not g.locator('#schprev[open] .schhero img').count(): er.append('사진 있는 일정 미리보기에 큰 사진이 없어요')
             if not g.evaluate("(()=>{const i=document.querySelector('#schprev .schhero img');return !!(i&&i.naturalWidth)})") : er.append('미리보기 큰 사진이 불러와지지 않았어요')
+            if 'assets/sched' in (g.locator('#schprev .schhero img').first.get_attribute('src') or ''): er.append('정확 매칭 일정 미리보기 사진이 img 칸으로 바뀌었어요')
             al = g.locator('#schprev a.lrow', has_text='공식 사이트 열기')
             if not al.count(): er.append('미리보기에 공식 사이트 열기 버튼이 없어요')
             else:
@@ -127,15 +128,30 @@ if sync_playwright:
             g.evaluate("(()=>{const t=document.getElementById('toast');if(t&&t.matches(':popover-open'))t.hidePopover()})()")
             g.keyboard.press('Escape'); g.wait_for_timeout(250)
             if g.locator('#schprev[open]').count() or not g.locator('#sched[open]').count(): er.append('Escape 로 미리보기만 닫히지 않아요')
-            # V17 피드백: 정확 매칭이 아닌 일정은 큰 사진 대신 사진 없음 안내(엉뚱한 상품 사진 방지)
-            wrong = g.locator('#sched .sc-item', has_text='S.H.Figuarts 미도리야 이즈쿠 -변속-').first
-            if not wrong.count(): er.append('정확 매칭 점검용 일정(S.H.Figuarts 미도리야 이즈쿠 -변속-)을 찾을 수 없어요')
+            # V17 피드백: 정확 매칭도 img 칸도 없는 일정은 사진 없음 안내(엉뚱한 상품 사진 방지)
+            wrong = g.locator('#sched .sc-item', has_text='F:NEX 키타가와 마린 니트ver. 1/6').first
+            if not wrong.count(): er.append('정확 매칭 점검용 일정(F:NEX 키타가와 마린 니트ver. 1/6)을 찾을 수 없어요')
             else:
                 wrong.scroll_into_view_if_needed(); g.wait_for_timeout(200)
                 wrong.click(); g.wait_for_timeout(350)
-                if not g.locator('#schprev[open] .schhero.miss .schph', has_text='등록된 사진이 없어요').count(): er.append('정확 매칭이 아닌 일정 미리보기에 사진 없음 안내가 없어요')
-                if g.locator('#schprev[open] .schhero img').count(): er.append('정확 매칭이 아닌 일정 미리보기에 다른 상품 사진이 떠요')
+                if not g.locator('#schprev[open] .schhero.miss .schph', has_text='등록된 사진이 없어요').count(): er.append('정확 매칭도 img 칸도 없는 일정 미리보기에 사진 없음 안내가 없어요')
+                if g.locator('#schprev[open] .schhero img').count(): er.append('정확 매칭도 img 칸도 없는 일정 미리보기에 다른 상품 사진이 떠요')
                 if g.locator('#schprev [data-schpw], #schprev [data-schpr]').count(): er.append('정확 매칭이 아닌 일정 미리보기에 위시·예약 버튼이 있어요')
+                g.keyboard.press('Escape'); g.wait_for_timeout(200)
+            # PR 2: schedule.json img 칸(공식 사진)이 정확 매칭보다 먼저 쓰이고, 정확 매칭이 없으면 위시·예약 버튼은 만들지 않는다
+            imgrow = g.locator('#sched .sc-item', has_text='S.H.Figuarts 미도리야 이즈쿠 -변속-').first
+            if not imgrow.count(): er.append('img 칸 점검용 일정(S.H.Figuarts 미도리야 이즈쿠 -변속-)을 찾을 수 없어요')
+            else:
+                imgrow.scroll_into_view_if_needed(); g.wait_for_timeout(250)
+                th = imgrow.locator('.sc-thumb img')
+                if not th.count(): er.append('img 칸이 있는 일정 목록에 썸네일 사진이 없어요')
+                elif 'assets/sched/sched-109.webp' not in (th.first.get_attribute('src') or ''): er.append('일정 목록 썸네일이 schedule.json img 칸을 쓰지 않아요')
+                elif not g.evaluate("(()=>{const i=document.querySelector('#sched .sc-item .sc-thumb img[src*=\"sched-109.webp\"]');return !!(i&&i.complete&&i.naturalWidth)})"): er.append('일정 목록 img 칸 썸네일이 불러와지지 않았어요')
+                imgrow.click(); g.wait_for_timeout(350)
+                if not g.locator('#schprev[open] .schhero img').count(): er.append('img 칸이 있는 일정 미리보기에 큰 사진이 없어요')
+                elif 'sched-109.webp' not in (g.locator('#schprev .schhero img').first.get_attribute('src') or ''): er.append('미리보기 큰 사진이 schedule.json img 칸을 쓰지 않아요')
+                elif not g.evaluate("(()=>{const i=document.querySelector('#schprev .schhero img');return !!(i&&i.naturalWidth)})"): er.append('img 칸 미리보기 큰 사진이 불러와지지 않았어요')
+                if g.locator('#schprev [data-schpw], #schprev [data-schpr]').count(): er.append('정확 매칭이 아닌 img 칸 일정에 위시·예약 버튼이 생겼어요')
                 g.keyboard.press('Escape'); g.wait_for_timeout(200)
             # V17 피드백: 보유 중(s:'o')이면 이미 보유 중 표시만 하고 위시·예약 버튼을 숨기며 상태를 덮어쓰지 않는다
             ownrow = g.locator('#sched .sc-item', has_text='UPM 레제/봄 1/4 (프라임1)').first
