@@ -953,8 +953,9 @@ if(mm){y=+mm[1];m=+mm[2]||0;day=+mm[3]||0;if(day){kind='day';ts=Date.UTC(y,m-1,d
 return {...x,i,kind,y,m,day,ts,past,dd};}).sort((a,b)=>{const an=a.kind==='none',bn=b.kind==='none';if(an!==bn)return an?1:-1;return (a.ts-b.ts)||String(a.t).localeCompare(String(b.t))});const uc={};for(const x of SCH){if(x.u)uc[x.u]=(uc[x.u]||0)+1}SCHU=uc;};
 const scIdx=()=>{if(!IMGIDX){IMGIDX={};for(const f of CAT)if(/^(https:\/\/|assets\/)/.test(f.img||''))(IMGIDX[f.w]=IMGIDX[f.w]||[]).push(f);for(const k in IMGIDX)IMGIDX[k].sort((a,b)=>b.n.length-a.n.length)}};
 const scCand=x=>{scIdx();return (IMGIDX[x.w]||[]).find(f=>f.n&&f.n.length>=2&&String(x.t||'').includes(f.n))||null};
-const scThumb=x=>{const cand=scLinkCand(x),badge=`<span class="sc-wk" style="--wc:${SWC[x.w]||'#5c6170'}">${esc(SCHW[x.w]||'기타')}</span>`;
-return cand?`<span class="sc-thumb">${badge}<img src="${esc(cand.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>`:`<span class="sc-thumb">${badge}</span>`;};
+const scImgUrl=v=>/^(https:\/\/|assets\/)/.test(v||'')?v:'';
+const scThumb=x=>{const direct=scImgUrl(x.img),cand=direct?null:scLinkCand(x),img=direct||(cand?scImgUrl(cand.img):''),badge=`<span class="sc-wk" style="--wc:${SWC[x.w]||'#5c6170'}">${esc(SCHW[x.w]||'기타')}</span>`;
+return img?`<span class="sc-thumb">${badge}<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>`:`<span class="sc-thumb">${badge}</span>`;};
 const scDate=x=>{if(x.kind==='day'){const d=new Date(x.ts);if(!x.past)return`<span class="sc-date"><b class="${x.dd<=30?'hot':''}">${x.dd===0?'오늘':'D-'+x.dd}</b><small>${d.getUTCMonth()+1}월 ${d.getUTCDate()}일</small></span>`;return`<span class="sc-date"><b>${d.getUTCMonth()+1}.${d.getUTCDate()}</b><small>${d.getUTCFullYear()}</small></span>`}
 if(x.kind==='month')return x.past?`<span class="sc-date"><b>${x.m}월</b><small>${x.y}</small></span>`:`<span class="sc-date"><b>${x.m}월 중</b><small>${x.y}</small></span>`;
 if(x.kind==='year')return`<span class="sc-date"><b>${x.y}년</b><small>${x.past?'':'예정'}</small></span>`;
@@ -974,10 +975,10 @@ const openSched=()=>{const d=$('sched');S.schF='';S.schPast=false;renderSched(fa
 let SCHP=-1;
 const scLinkCand=x=>{const c=scCand(x);if(!c||!/[가-힣]/.test(c.n||''))return null;const t=String(x.t||''),n=c.n,isWord=ch=>!!ch&&/[가-힣A-Za-z0-9]/.test(ch);for(let p=t.indexOf(n);p>=0;p=t.indexOf(n,p+1)){if(!isWord(t[p-1])&&!isWord(t[p+n.length]))return c}return null;};
 const scWhen=x=>{if(x.kind==='day'){const t=`${x.y}년 ${x.m}월 ${x.day}일`;return x.past?t:t+(x.dd===0?' · 오늘':` · D-${x.dd}`)}if(x.kind==='month')return`${x.y}년 ${x.m}월 중`;if(x.kind==='year')return`${x.y}년${x.past?'':' 예정'}`;return'미정 · 발표 대기';};
-const schPrevHTML=x=>{const cand=scLinkCand(x),match=mappedId(x),id=match?match.id:'',st=id?((M[id]&&M[id].s)||''):'',img=cand&&/^(https:\/\/|assets\/)/.test(cand.img||'')?cand.img:'',wk=SCHW[x.w]||'기타',wc=SWC[x.w]||'#5c6170';
+const schPrevHTML=x=>{const cand=scLinkCand(x),match=mappedId(x),id=match?match.id:'',st=id?((M[id]&&M[id].s)||''):'',img=scImgUrl(x.img)||(cand?scImgUrl(cand.img):''),alt=(cand&&cand.n)||x.t||'',wk=SCHW[x.w]||'기타',wc=SWC[x.w]||'#5c6170';
 const ph=`<div class="schph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10.5" r="1.5"/><path d="m5 17 4.5-4 3.5 3 2.5-2 3.5 3"/></svg><b>등록된 사진이 없어요</b><small>공식 사이트에서 사진을 확인해 보세요</small></div>`;
 const dd=x.kind==='day'&&!x.past?`<span class="schdday${x.dd<=30?' hot':''}">${x.dd===0?'오늘':'D-'+x.dd}</span>`:'';
-const hero=`<div class="schhero${img?'':' miss'}"><span class="schwk" style="--wc:${wc}">${esc(wk)}</span>${dd}${img?`<img src="${esc(img)}" alt="${esc(cand.n||x.t||'')}" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.schhero').classList.add('miss');this.remove()">`:''}${ph}</div>`;
+const hero=`<div class="schhero${img?'':' miss'}"><span class="schwk" style="--wc:${wc}">${esc(wk)}</span>${dd}${img?`<img src="${esc(img)}" alt="${esc(alt)}" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.schhero').classList.add('miss');this.remove()">`:''}${ph}</div>`;
 const rows=[['발매일',`<span class="num">${esc(scWhen(x))}</span>`],['작품',`${esc(W[x.w]?W[x.w][0]:(x.w||'기타'))} · ${esc(x.k||'일정')}`]];
 if(match){rows.push(['도감 항목',`${esc(match.n)}${match.j?`<small>${esc(match.j)}</small>`:''}`]);if(match.s)rows.push(['시리즈',esc(match.s)]);if(match.m)rows.push(['제조사',esc(match.m)]);}
 if(x.n)rows.push(['안내',esc(x.n)]);
