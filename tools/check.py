@@ -20,6 +20,32 @@ except ImportError:
     sync_playwright = None; print('playwright 가 없어 화면 점검은 건너뛰었어요')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+MOCK_FB = {
+    'firebase-app.js': "export const initializeApp = () => ({});",
+    'firebase-auth.js': """
+export const getAuth = () => ({});
+export class GoogleAuthProvider {}
+export const onAuthStateChanged = (auth, cb) => { setTimeout(() => cb({ uid: 'mock-uid' }), 0); return () => {}; };
+export const signInWithPopup = async () => {};
+export const signOut = async () => {};
+""",
+    'firebase-firestore.js': """
+const store = { docs: new Map(), listeners: new Set(), writes: [] };
+const clone = v => JSON.parse(JSON.stringify(v));
+const mksnap = () => ({ metadata: { fromCache: false }, forEach(fn) { for (const [id, v] of store.docs) fn({ id, metadata: { hasPendingWrites: false }, data: () => clone(v) }); } });
+const emit = () => { const s = mksnap(); for (const cb of [...store.listeners]) cb(s); };
+const save = (id, data) => { store.writes.push({ id, data: clone(data) }); if (data && data.s === null) store.docs.delete(id); else store.docs.set(id, { ...clone(data), u: typeof data.u === 'number' ? data.u : Date.now() }); };
+store.hero = (id, u) => { save('__hero', { id, u }); emit(); };
+window.__mockFb = store;
+export const getFirestore = () => ({});
+export const collection = (db, name) => ({ name });
+export const doc = (db, col, id) => ({ col: typeof col === 'string' ? col : col.name, id });
+export const serverTimestamp = () => Date.now();
+export const setDoc = async (ref, data) => { save(ref.id, data); emit(); };
+export const writeBatch = () => { const ops = []; return { set(ref, data) { ops.push([ref, data]); }, async commit() { for (const [ref, data] of ops) save(ref.id, data); emit(); } }; };
+export const onSnapshot = (col, cb) => { store.listeners.add(cb); setTimeout(() => cb(mksnap()), 5); return () => store.listeners.delete(cb); };
+"""
+}
 if sync_playwright:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -55,6 +81,47 @@ if sync_playwright:
             if g.locator('#sched .sc-link').count() >= g.locator('#sched .sc-item').count(): er.append('전용 링크 일정까지 전체 페이지 라벨이 붙었어요')
             sh = g.locator('#sched .sc-item', has_text='쿠지/시리즈 전체 페이지').first
             if not sh.count() or sh.get_attribute('href') != 'https://mediadogs.jp/2026/12/19/kagurabachi-figure-figuarts-zero/': er.append('공유 URL 일정 링크가 달라요')
+            # V17: 일정 줄을 누르면 외부로 바로 나가지 않고 사진 먼저 보이는 미리보기 시트가 열린다
+            if sh.get_attribute('target') is not None: er.append('일정 줄 링크에 target=_blank 가 남아 있어요')
+            nophoto = g.locator('#sched .sc-item', has_text='S.H.Figuarts 치히로').first
+            nophoto.scroll_into_view_if_needed(); g.wait_for_timeout(200)
+            top_before = g.evaluate("document.getElementById('sched').scrollTop")
+            nophoto.click(); g.wait_for_timeout(350)
+            if not g.locator('#schprev[open]').count(): er.append('일정 줄을 눌러도 미리보기 시트가 열리지 않아요')
+            if g.evaluate('location.href') != f'http://127.0.0.1:{sv.server_port}/': er.append('일정 줄을 누르면 외부로 나가요')
+            if not g.locator('#schprev .schhero.miss .schph', has_text='등록된 사진이 없어요').count(): er.append('사진 없는 일정 미리보기에 등록된 사진이 없어요 안내가 없어요')
+            if g.locator('#schprev .schhero img').count(): er.append('사진 없는 일정 미리보기에 깨진 이미지가 남아 있어요')
+            g.locator('#schprev .line.wide[data-schpclose]').click(); g.wait_for_timeout(250)
+            if g.locator('#schprev[open]').count(): er.append('미리보기 닫기 버튼이 시트를 닫지 않아요')
+            if not g.locator('#sched[open]').count(): er.append('미리보기를 닫으면 일정 목록까지 닫혀요')
+            if abs(g.evaluate("document.getElementById('sched').scrollTop") - top_before) > 2: er.append('미리보기를 닫으면 일정 스크롤 위치가 달라져요')
+            photorow = g.locator('#sched .sc-item', has_text='회상록 이타도리 유지').first
+            photorow.scroll_into_view_if_needed(); g.wait_for_timeout(200)
+            photorow.click(); g.wait_for_timeout(350)
+            if not g.locator('#schprev[open] .schhero img').count(): er.append('사진 있는 일정 미리보기에 큰 사진이 없어요')
+            if not g.evaluate("(()=>{const i=document.querySelector('#schprev .schhero img');return !!(i&&i.naturalWidth)})") : er.append('미리보기 큰 사진이 불러와지지 않았어요')
+            al = g.locator('#schprev a.lrow', has_text='공식 사이트 열기')
+            if not al.count(): er.append('미리보기에 공식 사이트 열기 버튼이 없어요')
+            else:
+                ah = al.first.get_attribute('href') or ''; ar = al.first.get_attribute('rel') or ''; at = al.first.get_attribute('target') or ''
+                if not ah.startswith('https://') or at != '_blank' or 'noopener' not in ar or 'noreferrer' not in ar: er.append('미리보기 공식 사이트 링크 설정이 달라요')
+            wb = g.locator('#schprev [data-schpw]')
+            if not wb.count(): er.append('도감에 이어지는 일정 미리보기에 위시 버튼이 없어요')
+            else:
+                wid = wb.get_attribute('data-schpw')
+                wb.click(); g.wait_for_timeout(350)
+                st = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+                if st.get(wid, {}).get('s') != 'w': er.append('미리보기 위시 버튼이 위시로 저장되지 않아요')
+                if wb.get_attribute('aria-pressed') != 'true': er.append('미리보기 위시 버튼 상태가 안 바뀌어요')
+                g.locator('#schprev [data-schpr]').click(); g.wait_for_timeout(350)
+                st = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+                if st.get(wid, {}).get('s') != 'r': er.append('미리보기 예약 버튼이 예약으로 저장되지 않아요')
+                g.locator('#schprev [data-schpr]').click(); g.wait_for_timeout(350)
+                st = g.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+                if st.get(wid, {}).get('s') not in ('', None): er.append('미리보기 예약 버튼이 해제되지 않아요')
+            g.evaluate("(()=>{const t=document.getElementById('toast');if(t&&t.matches(':popover-open'))t.hidePopover()})()")
+            g.keyboard.press('Escape'); g.wait_for_timeout(250)
+            if g.locator('#schprev[open]').count() or not g.locator('#sched[open]').count(): er.append('Escape 로 미리보기만 닫히지 않아요')
             g.click('#sched [data-schclose]'); g.wait_for_timeout(200)
             g.click('#view [data-imp]'); g.wait_for_timeout(200)
             g.fill('#i_jpy', '10000'); g.wait_for_timeout(200)
@@ -247,6 +314,54 @@ if sync_playwright:
                 if len(card_req) != nreq: er.append('카드 탭을 다시 열 때 cards.json 을 또 불러왔어요')
                 if g.evaluate('document.documentElement.scrollWidth') > 390: er.append('카드 화면이 옆으로 넘쳐요')
             bad += [f'{d}: {e}' for e in er]; sv.shutdown()
+        # V17: 대표 캐릭터(case-hero) 동기화 모의 점검 — Firebase 모듈을 가짜로 바꿔 끼워 실제 onSnapshot 경로를 확인
+        hsv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / 'app')))
+        threading.Thread(target=hsv.serve_forever, daemon=True).start()
+        hctx = b.new_context(viewport={'width': 390, 'height': 844})
+        hg = hctx.new_page(); her = []
+        hg.on('pageerror', lambda e: her.append('pageerror: ' + str(e)))
+        hg.route('https://www.gstatic.com/firebasejs/**', lambda route: route.fulfill(status=200, headers={'Content-Type': 'application/javascript', 'Access-Control-Allow-Origin': '*'}, body=MOCK_FB.get(route.request.url.rsplit('/', 1)[-1], 'export {};')))
+        hg.add_init_script("localStorage.setItem('case-local', JSON.stringify({'shu2':{s:'w',u:1}})); localStorage.setItem('case-hero','shu225');")
+        hg.goto(f'http://127.0.0.1:{hsv.server_port}/'); hg.wait_for_timeout(1500)
+        try:
+            hg.wait_for_function("window.__mockFb && window.__mockFb.writes.some(w=>w.id==='__hero')", timeout=5000)
+        except Exception:
+            her.append('__hero 문서를 Firestore 로 올리지 않아요')
+        her += hg.evaluate("""async () => {
+            const out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+            const w = window.__mockFb.writes;
+            let hw = w.find(x => x.id === '__hero');
+            if (!hw || hw.data.id !== 'shu225' || !(hw.data.u > 0)) out.push('로컬 case-hero 가 __hero 로 올라가지 않아요');
+            let loc = JSON.parse(localStorage.getItem('case-local') || '{}');
+            if (Object.prototype.hasOwnProperty.call(loc, '__hero')) out.push('case-local 에 __hero 가 섞여요');
+            if (Object.keys(loc).length !== 1 || !loc.shu2 || loc.shu2.s !== 'w') out.push('초기 기록이 오염돼요: ' + Object.keys(loc).join(','));
+            if (!(+localStorage.getItem('case-hero-u') > 0)) out.push('로컬 case-hero 시각이 기록되지 않아요');
+            window.__mockFb.hero('shu57', Date.now() + 60000);
+            await wait(400);
+            if (localStorage.getItem('case-hero') !== 'shu57') out.push('원격 __hero 가 실시간으로 적용되지 않아요: ' + localStorage.getItem('case-hero'));
+            const pill = (document.querySelector('.tt-pill') || {}).innerText || '';
+            if (pill.indexOf('토가') < 0) out.push('턴테이블이 바로 바뀌지 않아요: ' + pill);
+            if (document.querySelectorAll('#view .wrow').length !== 1) out.push('위시 줄 수가 오염돼요: ' + document.querySelectorAll('#view .wrow').length);
+            loc = JSON.parse(localStorage.getItem('case-local') || '{}');
+            if (Object.prototype.hasOwnProperty.call(loc, '__hero')) out.push('실시간 반영 뒤 case-local 에 __hero 가 섞여요');
+            return out;
+        }""")
+        hg.locator('#view .wrow .wbtn').first.click(); hg.wait_for_timeout(400)
+        if not hg.locator('#dlg[open] #dpick').count(): her.append('위시 상세에 대표로 세우기 버튼이 없어요')
+        else:
+            hg.locator('#dlg #dpick').click(); hg.wait_for_timeout(600)
+            hw2 = hg.evaluate("(()=>{const w=window.__mockFb.writes.filter(x=>x.id==='__hero');return w.length?w[w.length-1].data:null})()")
+            if not hw2 or hw2.get('id') != 'shu2': her.append('대표로 세우기가 __hero 로 올라가지 않아요: ' + str(hw2))
+            if hg.evaluate("localStorage.getItem('case-hero')") != 'shu2': her.append('대표로 세우기가 case-hero 를 바꾸지 않아요')
+            hg.evaluate("window.__mockFb.hero('shu57', 1000)"); hg.wait_for_timeout(250)
+            if hg.evaluate("localStorage.getItem('case-hero')") != 'shu2': her.append('오래된 원격 __hero 가 로컬 대표를 덮어써요')
+            hloc = hg.evaluate("JSON.parse(localStorage.getItem('case-local')||'{}')")
+            if '__hero' in hloc or list(hloc.keys()) != ['shu2']: her.append('대표 동기화 뒤 기록이 오염돼요: ' + ','.join(hloc.keys()))
+        if hg.locator('#dlg[open]').count(): hg.locator('#dlg [data-dclose]').first.click(); hg.wait_for_timeout(200)
+        hg.click('#n0'); hg.wait_for_timeout(400)
+        if hg.evaluate('document.documentElement.scrollWidth') > 390: her.append('대표 동기화 뒤 화면이 옆으로 넘쳐요')
+        hctx.close(); hsv.shutdown()
+        bad += ['hero-sync: ' + e for e in her]
 if cd:
     seen = set()
     for st in cd.get('sets', []):
