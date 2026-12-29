@@ -10,7 +10,8 @@ for x in c:
     if x.get('d') and not re.fullmatch(r'\d{4}-\d{2}', x['d']): bad.append(f"발매월(d)은 2027-01 꼴이어야 해요: {x['n']} {x['d']}")
     if x.get('u') and not x['u'].startswith('https://'): bad.append(f"링크(u)는 https 여야 해요: {x['n']}")
 # V9: 예전 who 0(프리렌)·who 1(치이카와) 보유 기록 두 개가 한 진열장에 합쳐져 보이는지 확인용
-seed = {next(x['id'] for x in c if x['w'] == 'f'): {'s': 'o'}, next(x['id'] for x in c if x['w'] == 'z'): {'s': 'o'}}
+own_sched_id = next(x['id'] for x in c if x.get('n') == 'UPM 레제/봄 1/4 (프라임1)')
+seed = {next(x['id'] for x in c if x['w'] == 'f'): {'s': 'o'}, next(x['id'] for x in c if x['w'] == 'z'): {'s': 'o'}, own_sched_id: {'s': 'o'}}
 cdp = R / 'app/cards.json'
 cd = json.loads(cdp.read_text(encoding='utf-8')) if cdp.is_file() else None
 subprocess.run([sys.executable, R / 'tools/make_trial.py'], check=True)
@@ -122,6 +123,33 @@ if sync_playwright:
             g.evaluate("(()=>{const t=document.getElementById('toast');if(t&&t.matches(':popover-open'))t.hidePopover()})()")
             g.keyboard.press('Escape'); g.wait_for_timeout(250)
             if g.locator('#schprev[open]').count() or not g.locator('#sched[open]').count(): er.append('Escape 로 미리보기만 닫히지 않아요')
+            # V17 피드백: 정확 매칭이 아닌 일정은 큰 사진 대신 사진 없음 안내(엉뚱한 상품 사진 방지)
+            wrong = g.locator('#sched .sc-item', has_text='S.H.Figuarts 미도리야 이즈쿠 -변속-').first
+            if not wrong.count(): er.append('정확 매칭 점검용 일정(S.H.Figuarts 미도리야 이즈쿠 -변속-)을 찾을 수 없어요')
+            else:
+                wrong.scroll_into_view_if_needed(); g.wait_for_timeout(200)
+                wrong.click(); g.wait_for_timeout(350)
+                if not g.locator('#schprev[open] .schhero.miss .schph', has_text='등록된 사진이 없어요').count(): er.append('정확 매칭이 아닌 일정 미리보기에 사진 없음 안내가 없어요')
+                if g.locator('#schprev[open] .schhero img').count(): er.append('정확 매칭이 아닌 일정 미리보기에 다른 상품 사진이 떠요')
+                if g.locator('#schprev [data-schpw], #schprev [data-schpr]').count(): er.append('정확 매칭이 아닌 일정 미리보기에 위시·예약 버튼이 있어요')
+                g.keyboard.press('Escape'); g.wait_for_timeout(200)
+            # V17 피드백: 보유 중(s:'o')이면 이미 보유 중 표시만 하고 위시·예약 버튼을 숨기며 상태를 덮어쓰지 않는다
+            ownrow = g.locator('#sched .sc-item', has_text='UPM 레제/봄 1/4 (프라임1)').first
+            if not ownrow.count(): er.append('보유 중 일정 점검용 일정(UPM 레제/봄 1/4 (프라임1))을 찾을 수 없어요')
+            else:
+                ownrow.scroll_into_view_if_needed(); g.wait_for_timeout(200)
+                ownrow.click(); g.wait_for_timeout(350)
+                if not g.locator('#schprev[open] .schsub .own-badge', has_text='이미 보유 중').count(): er.append('보유 중 일정 미리보기에 이미 보유 중 표시가 없어요')
+                if g.locator('#schprev [data-schpw], #schprev [data-schpr]').count(): er.append('보유 중 일정 미리보기에 위시·예약 버튼이 남아 있어요')
+                op = json.dumps(own_sched_id)
+                g.evaluate("(()=>{const b=document.querySelector('#schprev .shbody');const x=document.createElement('button');x.type='button';x.id='schPWNope';x.textContent='x';x.dataset.schpw=" + op + ";b.appendChild(x);const y=document.createElement('button');y.type='button';y.id='schPRNope';y.textContent='y';y.dataset.schpr=" + op + ";b.appendChild(y)})()")
+                g.click('#schPWNope'); g.wait_for_timeout(250)
+                if g.evaluate("(JSON.parse(localStorage.getItem('case-local')||'{}')[" + op + "]||{}).s") != 'o': er.append('보유 중 일정 미리보기에서 위시 버튼이 보유 상태를 덮어써요')
+                g.click('#schPRNope'); g.wait_for_timeout(250)
+                if g.evaluate("(JSON.parse(localStorage.getItem('case-local')||'{}')[" + op + "]||{}).s") != 'o': er.append('보유 중 일정 미리보기에서 예약 버튼이 보유 상태를 덮어써요')
+                g.evaluate("(()=>{const t=document.getElementById('toast');if(t&&t.matches(':popover-open'))t.hidePopover()})()")
+                g.keyboard.press('Escape'); g.wait_for_timeout(200)
+                if g.locator('#schprev[open]').count(): er.append('보유 중 일정 미리보기가 Escape 로 닫히지 않아요')
             g.click('#sched [data-schclose]'); g.wait_for_timeout(200)
             g.click('#view [data-imp]'); g.wait_for_timeout(200)
             g.fill('#i_jpy', '10000'); g.wait_for_timeout(200)
