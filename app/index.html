@@ -162,6 +162,13 @@ nav #n2{display:none}
 .chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #e8e6e1;font-size:13px;font-weight:700;color:#6d7280;letter-spacing:-.01em}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(24,34,56,.18)}
 .chips.qf{margin-top:2px}
+@media (pointer:fine){
+.chips{scrollbar-width:thin;scrollbar-color:#d3d1ca transparent;padding-bottom:7px;cursor:grab}
+.chips::-webkit-scrollbar{display:block;height:6px}
+.chips::-webkit-scrollbar-thumb{background:#d3d1ca;border-radius:999px}
+.chips::-webkit-scrollbar-track{background:transparent}
+.chips.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+}
 .shshelf{margin-top:10px}
 .cabinet{position:relative;border:2px solid #dfddd6;border-radius:22px;padding:12px 10px 6px;background:linear-gradient(180deg,#fbfaf7 0%,#f5f3ee 55%,#efede7 100%);box-shadow:inset 0 2px 12px rgba(24,34,56,.07),inset 0 1px 0 #fff,0 16px 32px -18px rgba(24,34,56,.28),0 1px 2px rgba(24,34,56,.05);overflow:hidden}
 .cabinet::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.16) 15%,rgba(255,255,255,.04) 27%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 58%,rgba(255,255,255,.1) 71%,rgba(255,255,255,.015) 80%,rgba(255,255,255,0) 88%)}
@@ -600,7 +607,11 @@ dialog#schprev .shbody{padding-top:2px}
 .obtn[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.28)}
 .hrt-sp{width:38px;height:38px;flex:none}
 /* V18: 홈 위시 종류별 탭 + 정렬 (턴테이블 바로 아래 · 스크롤 고정) */
-.hstick{position:sticky;top:var(--hh);z-index:20;display:flex;gap:8px;align-items:stretch;margin:10px -16px 0;padding:8px 16px;background:rgba(248,247,244,.92);-webkit-backdrop-filter:saturate(1.5) blur(18px);backdrop-filter:saturate(1.5) blur(18px)}
+.hstick{position:sticky;top:var(--hh);z-index:20;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:stretch;margin:10px -16px 0;padding:7px 16px 6px;background:rgba(248,247,244,.92);-webkit-backdrop-filter:saturate(1.5) blur(18px);backdrop-filter:saturate(1.5) blur(18px)}
+.hstick .hwork{flex:0 0 auto;width:calc(100% + 32px);margin:0 -16px;padding:0 16px 2px;gap:6px}
+.hstick .hwork button{min-height:32px;padding:0 12px;font-size:12.5px}
+.hstick .hwork button .num{font-size:11.5px;opacity:.55}
+.hstick .hwork button[aria-pressed=true] .num{opacity:.75}
 .htabs{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:#eceae4;border-radius:14px}
 .htabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:40px;border-radius:11px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:#6d7280;padding:0 2px;white-space:nowrap;overflow:hidden}
 .htabs button .num{font-size:12px;font-weight:700;opacity:.6}
@@ -667,7 +678,7 @@ const W={k:['카구라바치',0],c:['체인소맨',0],j:['주술회전',0],d:['�
 const WJ={k:'カグラバチ',c:'チェンソーマン',j:'呪術廻戦',d:'ドラゴンボール',g:'鬼滅の刃',h:'僕のヒーローアカデミア',z:'ちいかわ',f:'葬送のフリーレン',b:'その着せ替え人形は恋をする',q:'ポケモン'};
 const C=['미개봉','개봉','박스없음'],SRC=['번개장터','메루카리','KREAM','매장','그 밖'];
 const FIL=[['','전체'],['ok','목표가 이하'],['soon','발매 임박'],['res','예약'],['no','안 가진 것만 보기']];
-let CAT=[],SCH=[],SCHD=[],IMGIDX=null,M={},F=new Map(),db,assets,ready=false,bkState={imp:null},S={who:0,tab:0,q:'',w:'',c:0,more:{},ser:{},open:'',v:{},f:'',sw:'',sheet:'',calc:{},schF:'',schPast:false,cg:'',cq:'',cser:{},csheet:'',ctab:'card',bq:'',bser:{},cu:0,htab:'fig',hsort:'goal'};
+let CAT=[],SCH=[],SCHD=[],IMGIDX=null,M={},F=new Map(),db,assets,ready=false,bkState={imp:null},S={who:0,tab:0,q:'',w:'',c:0,more:{},ser:{},open:'',v:{},f:'',sw:'',sheet:'',calc:{},schF:'',schPast:false,cg:'',cq:'',cser:{},csheet:'',ctab:'card',bq:'',bser:{},cu:0,htab:'fig',hsort:'goal',hwork:'all'};
 const HERO_DEFAULT_ID='cf4adbb0';let HERO='';
 const now=new Date(),ym=now.getFullYear()*12+now.getMonth(),pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const gap=f=>{const[y,m]=(f.d||'').split('-');return y?y*12+ +m-1-ym:-999},mon=f=>f.dl||(f.d?`${f.d.slice(0,4)}년 ${+f.d.slice(5)}월`:'발매일 모름'),soon=f=>gap(f)>1?`${gap(f)}달 뒤`:gap(f)==1?'다음 달':gap(f)==0?'이번 달':'';
@@ -747,6 +758,7 @@ const HSORT=[['goal','목표가 가까운 순','목표가순'],['low','가격 �
 const HTAB=[['fig','피규어'],['box','박스'],['card','카드']];
 const hsortOf=()=>HSORT.some(x=>x[0]===S.hsort)?S.hsort:'goal';
 const htabOf=()=>HTAB.some(x=>x[0]===S.htab)?S.htab:'fig';
+const hworkOf=()=>{const k=typeof S.hwork==='string'?S.hwork:'all';return k||'all'};
 // base 는 지금 순서(목표가 가까운 순) 그대로. 가격 정렬에서 시세 없는 건 어느 방향이든 맨 아래.
 const hSorted=(list,price,workKey,uOf)=>{const mode=hsortOf();if(mode==='goal')return list;
  const ix=new Map(list.map((x,i)=>[x,i])),tie=(a,b)=>ix.get(a)-ix.get(b);
@@ -758,15 +770,23 @@ const cardPrice=id=>{const m=CDIDX&&CDIDX.get(id);return m&&+m.c.y>0?cdKrw(+m.c.
 const cardWorkKey=id=>{const m=CDIDX&&CDIDX.get(id);return m?`${m.st.g}|${m.st.s}|${m.c.no||''}|${m.c.n||''}`:'~'};
 const homeV=()=>{const fig=wishSorted(),bw=boxWishSorted(),cw=cardWishIds();
 const counts={fig:fig.length,box:bw.length,card:cw.length},total=counts.fig+counts.box+counts.card,tab=htabOf(),sort=hsortOf(),sortLab=HSORT.find(x=>x[0]===sort);
-const tabs=`<div class="hstick"><div class="htabs" role="group" aria-label="위시 종류">${HTAB.map(([k,lab])=>`<button type="button" data-htab="${k}" aria-pressed="${tab===k}">${lab} <span class="num">${counts[k]}</span></button>`).join('')}</div><details class="hsort"><summary aria-label="정렬: ${sortLab[1]}"><span class="hsort-lab">${sortLab[2]}</span><span class="hsort-mini">정렬</span><span class="chev">${icChev}</span></summary><div class="hsort-menu" role="group" aria-label="위시 정렬">${HSORT.map(([k,lab])=>`<button type="button" data-hsort="${k}" aria-pressed="${sort===k}"><span>${lab}</span>${icCheck}</button>`).join('')}</div></details></div>`;
+let hw=hworkOf();
+const wof=tab==='card'?(id=>{const m=CDIDX&&CDIDX.get(id);return m&&m.st?m.st.w:''}):(f=>f.w);
+const base=tab==='fig'?fig:tab==='box'?bw:cw,wcnt=new Map();
+base.forEach(x=>{const k=wof(x);if(k&&W[k])wcnt.set(k,(wcnt.get(k)||0)+1)});
+const works=workKeys().filter(k=>wcnt.has(k));
+if(base.length&&hw!=='all'&&!works.includes(hw)){hw='all';S.hwork='all';try{keep()}catch{}}
+const hbar=base.length&&works.length?`<div class="chips hwork" role="group" aria-label="작품 고르기"><button type="button" data-hwork="all" aria-pressed="${hw==='all'}">전체 <span class="num">${base.length}</span></button>${works.map(k=>`<button type="button" data-hwork="${k}" aria-pressed="${hw===k}">${esc(W[k][0])} <span class="num">${wcnt.get(k)}</span></button>`).join('')}</div>`:'';
+const pick=list=>hw==='all'?list:list.filter(x=>wof(x)===hw);
+const tabs=`<div class="hstick"><div class="htabs" role="group" aria-label="위시 종류">${HTAB.map(([k,lab])=>`<button type="button" data-htab="${k}" aria-pressed="${tab===k}">${lab} <span class="num">${counts[k]}</span></button>`).join('')}</div><details class="hsort"><summary aria-label="정렬: ${sortLab[1]}"><span class="hsort-lab">${sortLab[2]}</span><span class="hsort-mini">정렬</span><span class="chev">${icChev}</span></summary><div class="hsort-menu" role="group" aria-label="위시 정렬">${HSORT.map(([k,lab])=>`<button type="button" data-hsort="${k}" aria-pressed="${sort===k}"><span>${lab}</span>${icCheck}</button>`).join('')}</div></details>${hbar}</div>`;
 let panel='';
-if(tab==='fig'){const l=hSorted(fig,f=>best(f),figWorkKey,f=>f.u);
+if(tab==='fig'){const l=hSorted(pick(fig),f=>best(f),figWorkKey,f=>f.u);
  panel=`<section class="sec wsec hpanel" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${l.length}</span></div>${l.length?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class="empty home-empty"><p>아직 위시한 피규어가 없어요.<br>피규어에서 하트를 눌러 담아 보세요.</p><div class="hgo"><button class="go" data-go="3">피규어 보기</button><button class="hgo-alt" type="button" data-gobox>박스 보기</button></div></div>`}</section>`}
-else if(tab==='box'){const l=hSorted(bw,f=>best(f),figWorkKey,f=>f.u);
+else if(tab==='box'){const l=hSorted(pick(bw),f=>best(f),figWorkKey,f=>f.u);
  panel=`<section class="sec wsec hpanel" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${l.length}</span></div>${l.length?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class="empty home-empty"><p>아직 위시한 박스가 없어요.<br>카드 → 박스에서 하트를 눌러 담아 보세요.</p><button class="go" type="button" data-gobox>박스 보기</button></div>`}</section>`}
-else{const l=hSorted(cw,cardPrice,cardWorkKey,id=>M[id]&&M[id].u);
+else{const l=hSorted(pick(cw),cardPrice,cardWorkKey,id=>M[id]&&M[id].u);
  const cbody=!cw.length?`<div class="empty card-empty"><p>아직 위시한 카드가 없어요.<br>카드에서 하트를 눌러 담아 보세요.</p><button class="go" type="button" data-go="4">카드 보기</button></div>`:!CD?`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`:`<div class="wlist">${l.map(cardWishRow).join('')}</div>`;
- panel=`<section class="sec wsec hpanel" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${cw.length}</span></div>${cbody}</section>`}
+ panel=`<section class="sec wsec hpanel" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${l.length}</span></div>${cbody}</section>`}
 return `${ttHTML()}${tabs}<div class="shead"><h1>위시 시세</h1><span class="shead-r"><span class="pill-n num">${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><p class="hsub">${total?`${esc(PSRC)} 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p>${panel}${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
 const workKeys=()=>Object.keys(W).filter(k=>k[0]!='y');
 const seriesOf=f=>f.s0||'기타';
@@ -1005,7 +1025,7 @@ const sheetHTML=(f,kind)=>{
  if(kind==='memo')return`<div class="shbar"><b>메모</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><div class="field" style="margin-top:14px"><span>상태</span><div class="cpills sm" role="group" aria-label="상태">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div></div><label class="field" style="margin-top:12px"><span>메모</span><textarea id="memo" maxlength="300" placeholder="박스 상태, 받은 곳, 찾는 버전 같은 메모">${esc(f.memo||'')}</textarea></label><button class="go wide" id="msave" type="button">메모 저장</button><div class="memo-sec"><b>사진</b><p class="dim">내 사진은 이 기기에 저장돼요.</p>${assets?`<label class="line wide filelbl"><span>${f.ph?'사진 바꾸기':'사진 넣기'}</span><input id="ph" type="file" accept="image/*"></label>`:''}${f.ph?'<button class="line wide" id="px" type="button">사진 빼기</button>':''}<label class="field" style="margin-top:10px"><span>사진 주소 (선택)</span><input id="imgurl" type="url" inputmode="url" maxlength="300" placeholder="https://..." value="${esc(f.img||'')}"></label><button class="line wide" id="imgsave" type="button">사진 주소 저장</button>${assets?'':'<p class="dim" style="margin-top:8px">여기서는 내 사진 넣기가 빠져 있어요. 사진 주소는 넣을 수 있어요.</p>'}</div></div>`;
  return`<div class="shbar"><b>거래 시세</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><div class="cpills sm" role="group" aria-label="상태" style="margin-top:12px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="statcard" id="pstat"><div class="mpbox" id="mpbox" aria-label="메루카리 시세"></div><div class="sc-top" id="sctop"><small>보통 거래가</small><b id="pp" class="num"></b><span id="ok"></span></div><p class="dim" id="why"></p></div><form class="f" id="pf"><div class="two"><label for="p_v"><span id="p_u">본 가격 (원)</span><input id="p_v" inputmode="numeric" required placeholder="실제로 팔린 값"></label><label for="p_s">어디서<select id="p_s">${SRC.map(s=>`<option>${s}</option>`).join('')}</select></label></div><label for="p_r" id="yb" hidden>100엔은 몇 원<input id="p_r" inputmode="decimal"></label><p class="dim" id="yt" aria-live="polite" hidden></p><button class="line wide">거래가 기록</button></form><ul class="log" id="log"></ul><div class="buybox"><b class="buyttl">살까, 뽑을까</b><b id="cnt" class="num"></b><p id="say2" class="dim"></p><p id="say" aria-live="polite"></p><div class="two"><label for="pr">매장 가격 (원)<input id="pr" inputmode="numeric" placeholder="예: 15000"></label><label for="tr">뽑기 한 번 (원)<input id="tr" inputmode="numeric" value="1000"></label></div></div><button class="calcrow" type="button" data-imp><span class="calcic">${icCalc}</span><span class="calct"><b>직구 총액 예상 계산기</b><small>엔 가격에 환율·배송비·관세·부가세 더하기</small></span><span class="chev">${icChev}</span></button></div>`};
 const vals=()=>{for(const[i,v]of Object.entries(S.v))if($(i)&&$(i).type!='file')$(i).value=v};
-const keep=()=>{try{localStorage.setItem('case-nav',JSON.stringify({who:S.who,tab:S.tab,ctab:S.ctab||'card',htab:htabOf(),hsort:hsortOf()}))}catch{}};
+const keep=()=>{try{localStorage.setItem('case-nav',JSON.stringify({who:S.who,tab:S.tab,ctab:S.ctab||'card',htab:htabOf(),hsort:hsortOf(),hwork:hworkOf()}))}catch{}};
 let tt;const toast=(m,undo)=>{const t=$('toast');clearTimeout(tt);t.innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':'<span style="width:8px"></span>'}`;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidePopover()};if(t.matches(':popover-open'))t.hidePopover();t.showPopover();tt=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),undo?6000:3500)};
 const Q={};const put=(id,p,msg)=>{if(!ready){toast('아직 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요');return false}
 const old=M[id]?{...M[id]}:null;M[id]={...M[id],...p};merge();draw();send(id);if(msg)toast(msg,()=>{const back=old||{s:''};if(!old&&M[id]?.own){del(id);return}M[id]=back;merge();draw();send(id);if(S.open==id&&$('dlg').open)openDetail(id,true);renderSchPrev()});return true};
@@ -1263,6 +1283,7 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  if(b=g('cs')){const k=b.dataset.cs||'';if(S.cser[k])delete S.cser[k];else S.cser[k]=1;cresRefresh();return}
  if(b=g('htab')){const k=b.dataset.htab;if(HTAB.some(x=>x[0]===k)&&S.htab!==k){S.htab=k;keep();draw();const tt=document.querySelector('.tt');if(tt)scrollTo(0,Math.max(0,tt.offsetTop+tt.offsetHeight-56))}return}
  if(b=g('hsort')){const k=b.dataset.hsort;if(HSORT.some(x=>x[0]===k)){S.hsort=k;keep();draw()}return}
+ if(b=g('hwork')){const k=b.dataset.hwork||'all',cur=hworkOf();S.hwork=(k==='all'||k===cur)?'all':k;keep();draw();return}
  if(!t.closest('.hsort'))document.querySelectorAll('details.hsort[open]').forEach(d=>d.removeAttribute('open'));
  if(b=g('ct')){const m=b.dataset.ct==='box'?'box':'card';if(S.ctab!==m){S.ctab=m;keep();draw();scrollTo(0,0)}return}
  if(b=g('bs')){const k=b.dataset.bs||'',q=S.bq.trim(),key=q?('q|'+k):k;if(S.bser[key])delete S.bser[key];else S.bser[key]=1;boxRefresh();return}
@@ -1290,7 +1311,45 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  else if(b=g('addwork')){S.tab=3;S.w=b.dataset.addwork||'';S.f='no';S.q='';S.more.find=0;keep();draw();scrollTo(0,0)}});
 $('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet='';S.csheet=''};$('bk').onclose=()=>{bkState.imp=null};
 [0,1,2,3,4].forEach(i=>$('n'+i).onclick=()=>nav(i));$('find').onclick=()=>{if(S.tab==4){if($('cq'))$('cq').focus();scrollTo(0,0);return}nav(3);requestAnimationFrame(()=>{const el=$('q');if(el)el.focus()})};
-const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||'{}');if(sv&&typeof sv=='object')Object.assign(S,sv)}catch{}if(![0,1,2,3,4].includes(S.tab)||S.tab==2)S.tab=0;S.htab=htabOf();S.hsort=hsortOf();if(d&&d.v)S={...S,...d};const re=S.open,rv=S.v;S.open='';
+// ==== PC: 가로 칩 바(.chips) — 마우스 세로 휠을 가로 스크롤로 · 마우스로 잡고 끌기 ====
+(()=>{
+ const barOf=t=>t&&t.closest?t.closest('.chips'):null;
+ const scrollable=el=>!!el&&el.scrollWidth>el.clientWidth+1;
+ const anims=new WeakMap();
+ document.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.defaultPrevented)return;
+  const el=barOf(e.target);if(!scrollable(el))return;
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const max=el.scrollWidth-el.clientWidth,st=anims.get(el)||{target:el.scrollLeft,raf:0};
+  const next=Math.max(0,Math.min(max,st.target+e.deltaY));
+  if(next===st.target)return;
+  e.preventDefault();
+  st.target=next;anims.set(el,st);
+  if(st.raf)return;
+  const step=()=>{const s=anims.get(el);if(!s)return;const d=s.target-el.scrollLeft;if(Math.abs(d)<.5){el.scrollLeft=s.target;s.raf=0;return}el.scrollLeft+=d*.35;s.raf=requestAnimationFrame(step)};
+  st.raf=requestAnimationFrame(step);
+ },{passive:false});
+ let drag=null,suppress=false,supT=0;
+ document.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  const el=barOf(e.target);if(!scrollable(el))return;
+  const a=anims.get(el);if(a&&a.raf){cancelAnimationFrame(a.raf);anims.delete(el)}
+  drag={el,id:e.pointerId,x:e.clientX,left:el.scrollLeft,moved:false};
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)<=5)return;
+  if(!drag.moved){drag.moved=true;drag.el.classList.add('dragging');suppress=true;clearTimeout(supT)}
+  e.preventDefault();
+  drag.el.scrollLeft=drag.left-dx;
+ },{passive:false});
+ const endDrag=()=>{if(!drag)return;if(drag.moved){drag.el.classList.remove('dragging');supT=setTimeout(()=>{suppress=false},80)}drag=null};
+ document.addEventListener('pointerup',endDrag);
+ document.addEventListener('pointercancel',endDrag);
+ document.addEventListener('click',e=>{if(!suppress)return;suppress=false;e.preventDefault();e.stopPropagation()},true);
+})();
+const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||'{}');if(sv&&typeof sv=='object')Object.assign(S,sv)}catch{}if(![0,1,2,3,4].includes(S.tab)||S.tab==2)S.tab=0;S.htab=htabOf();S.hsort=hsortOf();if(d&&d.v)S={...S,...d};S.hwork=hworkOf();const re=S.open,rv=S.v;S.open='';
 try{HERO=localStorage.getItem('case-hero')||''}catch{}
 const[rc,rs,rp]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null)]);
 try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(Object.entries(o.items).filter(([,v])=>Array.isArray(v)&&v[1]>0&&v[2]>0));PSRC=o.src||PSRC}}catch{PR={}}
