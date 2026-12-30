@@ -761,6 +761,35 @@ dialog#schprev .shbody{padding-top:2px}
 .scagain{margin-top:8px}
 .scagain:disabled{opacity:.55}
 .scrhint{margin-top:6px;font-size:11px;line-height:1.45}
+/* PR #58: 자동 읽기 · 라이브 카메라 카드 틀/번호 자리 ROI · 세트 구분 · 비슷한 후보 분리 */
+.sclivebtn{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin-top:8px;padding:8px 10px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm);text-align:left;cursor:pointer}
+.sclivebtn .sci{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f3f2ee;font-size:17px;line-height:1;flex:none}
+.sclivebtn .scl{min-width:0;display:flex;flex-direction:column}
+.sclivebtn b{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.3;white-space:nowrap}
+.sclivebtn small{display:block;font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sclivebtn .chev{margin-left:auto}
+.sclive{margin-top:10px;padding:10px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm)}
+.sclive[hidden],.scrng[hidden],.sclive-msg[hidden]{display:none!important}
+.sclive-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sclive-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.sclive-h .num{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+.scview{position:relative;overflow:hidden;border-radius:12px;background:#1b1f27;aspect-ratio:3/4}
+.scview video{display:block;width:100%;height:100%;object-fit:cover;background:#1b1f27}
+.scguide{position:absolute;inset:0;pointer-events:none}
+.scframe{position:absolute;left:0;top:0;width:0;height:0;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(10,14,22,.48)}
+.scframetag{position:absolute;left:0;top:-19px;font-size:10px;font-weight:800;color:#fff;background:rgba(10,14,22,.55);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.scbandguide{position:absolute;left:-2px;right:-2px;top:80%;height:18%;border:2px dashed #7fe3b4;border-radius:0 0 8px 8px;background:rgba(34,197,139,.16);display:flex;align-items:flex-start;justify-content:flex-end}
+.scbandguide span{font-size:9.5px;font-weight:800;color:#063e29;background:#7fe3b4;padding:0 5px;border-radius:0 0 0 6px;white-space:nowrap}
+.sclive-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sclive-act button{min-width:0;white-space:nowrap}
+.sclive-msg{margin-top:8px;padding:9px 11px;background:#fff6e8;border:1px solid #f3dfbd;border-radius:12px;font-size:11.5px;font-weight:700;color:#7a4d00;line-height:1.5;overflow-wrap:anywhere}
+.scset{flex:none;display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:6px;background:#e7effc;color:#1f4f9a;white-space:nowrap}
+.scnoexact{margin:2px 0 8px;padding:10px 12px;background:#fff6e8;border:1px solid #f3dfbd;border-radius:14px}
+.scnoexact b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:#7a4d00;line-height:1.4}
+.scnoexact p{margin-top:3px;font-size:11.5px;color:#8a6230;line-height:1.5;overflow-wrap:anywhere}
+.scnoexact .num{font-weight:800}
+.sclist.fuzzy .scrow{border-style:dashed;border-color:#e6d9bf;background:#fffdf8;box-shadow:none}
+.scnear{flex:none;display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:#f3efe4;color:#7a6230;white-space:nowrap}
 .mkcond{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap;vertical-align:1px;margin-right:2px}
 </style>
 <header class="appbar"><div class="ab-in">
@@ -1041,6 +1070,7 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
  if($('sheet').open&&S.csheet===id)openCardSheet(id)};
 // ==== PR #56: 카드 번호 인식 1단계 — 촬영·사진 선택 → 번호 OCR → 후보 카드 ====
 // ==== PR #57: 번호 띠 크롭 미리보기·위치 슬라이더·Otsu/적응형 이진화 재시도·일본판 기준 참고가 배지 ====
+// ==== PR #58: 사진 선택 즉시 자동 읽기 · 라이브 카메라 카드 틀/번호 자리 ROI · 포켓몬 숫자/숫자 엄격 추출+분모 화이트리스트 · 세트 기호 우선 · 정확/비슷한 후보 분리 ====
 // 사진은 100% 기기 안에서만 읽는다: 외부 전송·저장 0. Tesseract.js(CDN)는 시트를 열었을 때만 동적으로 불러온다
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const SC_KO_NOTE='한글판 시세는 아직 별도 미연동이에요';
@@ -1048,19 +1078,47 @@ const SC_JP_BADGE='일본판 기준 참고가';
 const scIsKo=st=>!!st&&(st.w==='q'||st.g==='포켓몬 카드');
 const jpRefBadge=()=>`<span class="jpref">${SC_JP_BADGE}</span>`;
 const SC_BAND_H=13,SC_TOP_DEF=82,SC_TOP_MIN=40,SC_TOP_MAX=87;
-let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false;
+// PR #58: 라이브 카메라 카드 틀(63×88) · 틀 안 하단 번호 자리(80~98%)
+const CAM_FH=0.78,CAM_AR=63/88,CAM_BAND_TOP=0.80,CAM_BAND_H=0.18;
+let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false,SCSTREAM=null,SCCAM=false,SCKBD=null;
 const scLoadTess=()=>{if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!TSP)TSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.async=true;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tesseract'));s.onerror=()=>{TSP=null;rej(new Error('tesseract-load'))};document.head.appendChild(s)});return TSP};
 const scProgress=p=>{const e=$('scprog');if(e)e.textContent=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
 const scGetWorker=()=>{if(SCW)return Promise.resolve(SCW);if(SCWP)return SCWP;SCWP=scLoadTess().then(T=>T.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')scProgress(m.progress||0)}})).then(async w=>{if(!SC_OPEN){try{w.terminate()}catch{};SCWP=null;throw new Error('closed')}await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/. +'});SCW=w;SCWP=null;return w}).catch(e=>{SCWP=null;throw e});return SCWP};
 const scKillWorker=()=>{const w=SCW;SCW=null;SCWP=null;if(w)try{w.terminate()}catch{}};
 // cards.json 의 실제 no 문자열로 색인 — 읽기 전용 대조만 한다
-let SCIDX=null;
+let SCIDX=null,SCPK=null;
 const scFold=s=>String(s||'').toUpperCase().replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/G/g,'6');
 const scKey=s=>scFold(s).replace(/[^A-Z0-9]/g,'');
 const scCore=no=>{const p=String(no||'').split('/');return p.length===2&&/^[A-Za-z]+$/.test(p[0])&&/\d/.test(p[1])?p[1]:String(no||'')};
 const scBuildIdx=()=>{if(SCIDX)return SCIDX;SCIDX=[];const byNo=new Map();
- for(const st of CD.sets)for(const c of st.c||[]){if(!c.no||c.no==='-')continue;let g=byNo.get(c.no);if(!g){g={no:c.no,key:scKey(c.no),core:scCore(c.no),coreKey:scKey(scCore(c.no)),cards:[]};byNo.set(c.no,g);SCIDX.push(g)}g.cards.push({c,st})}
+ for(const st of CD.sets)for(const c of st.c||[]){if(!c.no||c.no==='-')continue;let g=byNo.get(c.no);if(!g){g={no:c.no,key:scKey(c.no),core:scCore(c.no),coreKey:scKey(scCore(c.no)),pk:false,cards:[]};byNo.set(c.no,g);SCIDX.push(g)}g.cards.push({c,st});if(st.g==='포켓몬 카드')g.pk=true}
  return SCIDX};
+// PR #58: 포켓몬은 도감(cards.json)에 실제로 있는 분모(뒷자리)와 세트 기호(M2·M3·M1L…)를 런타임에 계산한다
+const scPkCode=st=>{const m=String(st&&st.s||'').match(/^\s*\[([^\]]+)\]/);return m?m[1].trim():''};
+const scPkBuild=()=>{if(SCPK)return SCPK;const dens=new Set(),byKey=new Map(),codes=new Set();
+ for(const st of CD.sets){if(st.g!=='포켓몬 카드')continue;const code=scPkCode(st);if(code)codes.add(code);
+  const per=new Map();
+  for(const c of st.c||[]){const m=String(c.no||'').match(/^\s*(\d{2,3})\s*\/\s*(\d{2,3})\s*$/);if(!m)continue;const den3=m[2].padStart(3,'0');dens.add(den3);const key=(+m[1])+'/'+(+m[2]);if(!per.has(key))per.set(key,[]);per.get(key).push({c,st})}
+  for(const [key,cards] of per){if(!byKey.has(key))byKey.set(key,[]);byKey.get(key).push({code,st,cards})}
+ }
+ SCPK={dens,byKey,codes:[...codes].sort((a,b)=>b.length-a.length||a.localeCompare(b))};return SCPK};
+// 세트 기호 OCR 오인(O/0 · I/1 · L/I · S/5 · B/8 · Z/2 · G/6 · A/4) 허용 매칭
+const SC_CHCLS={'0':'[0OQ]','1':'[1IL]','2':'[2Z]','3':'3','4':'4','5':'[5S]','6':'[6G]','7':'7','8':'[8B]','9':'9','A':'[A4]','B':'[B8]','G':'[G6]','I':'[I1L]','L':'[L1I]','M':'M','O':'[O0Q]','S':'[S5]','V':'[VY]','Z':'[Z2]'};
+const scPkCodes=txt=>{const P=scPkBuild(),up=String(txt||'').toUpperCase(),hit=new Set();
+ for(const code of P.codes){let pat='';for(const ch of code.toUpperCase())pat+=SC_CHCLS[ch]||ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  let re;try{re=new RegExp('(^|[^A-Z0-9])'+pat+'(?![A-Z0-9])','g')}catch{continue}
+  let m;while((m=re.exec(up))){hit.add(code);if(!m[0].length)re.lastIndex++}
+ }
+ return [...hit]};
+// PR #58: 포켓몬 번호는 '숫자/숫자' 모양만 엄격히 추출 → O/0·I/1·S/5·B/8 보정 후 재검사 → 도감 분모 화이트리스트만 인정
+const scPkFold=s=>String(s||'').toUpperCase().replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/G/g,'6');
+const scPkPairs=txt=>{const P=scPkBuild(),src=String(txt||''),out=[],seen=new Set();
+ const add=(a,b,raw)=>{if(!/^\d{2,3}$/.test(a)||!/^\d{2,3}$/.test(b))return;const den3=b.padStart(3,'0'),valid=P.dens.has(den3),key=(+a)+'/'+(+b),id=key+'|'+den3+'|'+(valid?'1':'0');if(seen.has(id))return;seen.add(id);out.push({raw:raw.replace(/\s+/g,'').trim(),num:a,den:b,den3,key,valid})};
+ let m;const strict=/(^|[^A-Za-z0-9])(\d{2,3})\s*[/|\\]\s*(\d{2,3})(?![A-Za-z0-9])/g;
+ while((m=strict.exec(src)))add(m[2],m[3],m[2]+'/'+m[3]);
+ const loose=/(^|[^A-Za-z0-9])([0-9OQILSBZG]{2,3})\s*[/|\\]\s*([0-9OQILSBZG]{2,3})(?![A-Za-z0-9])/g;
+ while((m=loose.exec(src)))add(scPkFold(m[2]),scPkFold(m[3]),m[2]+'/'+m[3]);
+ return out};
 const scLev=(a,b)=>{const n=a.length,m=b.length;if(!n)return m;if(!m)return n;let prev=new Array(m+1);for(let j=0;j<=m;j++)prev[j]=j;for(let i=1;i<=n;i++){let cur=[i];for(let j=1;j<=m;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[m]};
 const scSim=(a,b)=>{if(!a||!b)return 0;if(a===b)return 1;
  const la=a.length,lb=b.length,mn=Math.min(la,lb),mx=Math.max(la,lb);
@@ -1075,18 +1133,40 @@ const scProbes=txt=>{const out=new Set(),add=s=>{const k=scKey(s);if(k.length>=3
   add(line.replace(/\s+/g,''));
  }
  return [...out]};
-const scMatch=txt=>{const idx=scBuildIdx(),probes=scProbes(txt);if(!probes.length)return[];
+// PR #58: 정확 일치(exact)와 비슷할 뿐인 후보(fuzzy)를 분리한다 — exact 가 없으면 fuzzy 만 돌려주고 일치 배지를 달지 않는다
+const scMatch=txt=>{const idx=scBuildIdx(),P=scPkBuild(),src=String(txt||'');const out=[];
+ const pairs=scPkPairs(src),codes=scPkCodes(src),used=new Set();
+ const bad=pairs.filter(p=>!p.valid||!P.byKey.get(p.key)).map(p=>p.raw);
+ // 1) 포켓몬: 숫자/숫자 모양 + 도감 분모 화이트리스트 + 실제 도감 번호가 있을 때만 정확 일치
+ const exactPk=[];
+ for(const p of pairs){if(!p.valid)continue;const sets=P.byKey.get(p.key);if(!sets||!sets.length)continue;
+  const ordered=[...sets].sort((a,b)=>(codes.includes(b.code)?1:0)-(codes.includes(a.code)?1:0));
+  let added=0;
+  for(let i=0;i<8&&added<3;i++)for(const s of ordered){if(added>=3)break;const it=s.cards[i];if(!it||used.has(it.c.id))continue;used.add(it.c.id);exactPk.push({id:it.c.id,c:it.c,st:it.st,score:1,exact:true,pk:true,setCode:s.code,setMatched:codes.includes(s.code)});added++}
+ }
+ if(exactPk.length){out.push(...exactPk.slice(0,3));out.bad=bad;return out}
+ // 2) 비포켓몬 정확 일치: 읽은 토큰/줄이 카드 번호 전체와 같은 경우
+ const probes=scProbes(src),exact=[];
+ for(const p of probes){if(exact.length>=3)break;for(const g of idx){if(exact.length>=3)break;if(g.pk||g.key!==p)continue;for(const m of g.cards){if(exact.length>=3)break;if(used.has(m.c.id))continue;used.add(m.c.id);exact.push({id:m.c.id,c:m.c,st:m.st,score:1,exact:true})}}}
+ if(exact.length){out.push(...exact.slice(0,3));out.bad=[];return out}
+ // 3) 비슷한 번호(fuzzy) — 완전 일치가 없을 때만. 점수가 높아도 exact 로 표시하지 않는다
+ if(!probes.length){out.bad=bad;return out}
  const best=new Map();
  for(const g of idx){let s=0;for(const p of probes){const a=scSim(p,g.key);if(a>s)s=a;if(g.coreKey!==g.key){const b=scSim(p,g.coreKey);if(b>s-0.03)s=Math.max(s,b*0.97)}}if(s>=0.70){const cur=best.get(g.no);if(!cur||s>cur.score)best.set(g.no,{g,score:s})}}
- const ranked=[...best.values()].sort((a,b)=>b.score-a.score||a.g.no.localeCompare(b.g.no));const out=[];
- for(const r of ranked){for(const m of r.g.cards){out.push({id:m.c.id,c:m.c,st:m.st,score:r.score});if(out.length>=3)return out}}
- return out};
+ const ranked=[...best.values()].sort((a,b)=>b.score-a.score||a.g.no.localeCompare(b.g.no));
+ const pushGroup=(g,score)=>{if(!g.pk){for(const m of g.cards){if(out.length>=3)return;out.push({id:m.c.id,c:m.c,st:m.st,score,exact:false,pk:false})}return}
+  const bySt=new Map();for(const m of g.cards){const k=m.st.id||m.st.s;if(!bySt.has(k))bySt.set(k,[]);bySt.get(k).push(m)}
+  const groups=[...bySt.values()];for(let i=0;out.length<3;i++){let any=false;for(const arr of groups){if(out.length>=3)break;if(arr[i]){const m=arr[i];any=true;out.push({id:m.c.id,c:m.c,st:m.st,score,exact:false,pk:true,setCode:scPkCode(m.st)})}}if(!any)break}
+ };
+ for(const r of ranked)pushGroup(r.g,r.score);
+ out.bad=bad;return out};
+
 // PR #57: 사진 → 캔버스 전처리. SCBAND(상단 %)부터 SC_BAND_H% 높이의 '번호 띠'만 좁게 잘라 확대한다
 // mode: 'g' 그레이스케일 대비 강화 · 'b' Otsu 이진화 · 'a' 국소 평균 적응형 이진화 · 'f' 전체 사진 대비 강화
 const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
- const full=mode==='f',top=full?0:Math.max(0,Math.min(SC_TOP_MAX,SCBAND)),bh=full?100:SC_BAND_H;
+ const roi=!!img.__scFull,full=mode==='f'||roi,top=full?0:Math.max(0,Math.min(SC_TOP_MAX,SCBAND)),bh=full?100:SC_BAND_H;
  const sx=0,sw=W,sy=Math.round(H*top/100),sh=full?H:Math.max(1,Math.round(H*(top+bh)/100)-sy);
- const tw=full?1300:Math.min(3200,Math.round(1500*Math.max(1,0.25/(bh/100)))),maxS=full?3.4:4.2,scale=Math.max(1,Math.min(maxS,tw/sw));
+ const tw=roi?99999:(full?1300:Math.min(3200,Math.round(1500*Math.max(1,0.25/(bh/100))))),maxS=roi?1:(full?3.4:4.2),scale=Math.max(1,Math.min(maxS,tw/sw));
  const cw=Math.max(1,Math.round(sw*scale)),ch=Math.max(1,Math.round(sh*scale));
  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d',{willReadFrequently:true});
  g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
@@ -1119,72 +1199,93 @@ const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalH
  g.putImageData(im,0,0);return cv};
 const scRecogPass=async(w,img,mode,deg)=>{const cv=scPrep(img,mode,deg);const r=await w.recognize(cv);cv.width=0;cv.height=0;return String(r&&r.data&&r.data.text||'')};
 const scReadImage=async(img,token)=>{const w=await scGetWorker();if(token!==SCGEN)return{list:[],raw:''};
- // 1차 그레이스케일 대비 강화 → 실패/저신뢰도(점수<0.93)면 Otsu 이진화·적응형 이진화·회전·전체 사진 순으로 자동 재시도
+ // 1차 그레이스케일 대비 강화 → 정확 일치(exact)가 아니면 Otsu 이진화·적응형 이진화·회전·전체 사진 순으로 자동 재시도
  const passes=[['g',0],['b',0],['a',0],['g',4],['g',-4],['b',-4],['f',0]];let all='',best=[],raw='';
  for(const [mode,deg] of passes){
   if(token!==SCGEN)return{list:[],raw:''};
   const txt=await scRecogPass(w,img,mode,deg);all+=('\n'+txt);
   const m=scMatch(all);if(m.length&&(!best.length||m[0].score>best[0].score)){best=m;raw=txt}
-  if(best.length&&best[0].score>=0.93)break;
+  if(best.some(x=>x.exact))break;
  }
  return{list:best,raw:(raw||all).replace(/\s+/g,' ').trim().slice(0,120)}};
 // ---- 인식 시트 ----
 const scanBar=()=>`<button class="scanbar" type="button" data-scan aria-label="카드 번호 인식"><span class="scic" aria-hidden="true">📷</span><span class="scl"><b>카드 번호</b><small>카드 사진을 찍어 번호로 찾아요</small></span><span class="chev">${icChev}</span></button>`;
-const scanCandHTML=list=>{const top=list[0]?list[0].score:0,par=list.length>1&&list.some(x=>scCore(x.c.no)===scCore(list[0].c.no));
- if(!list.length)return `<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060</p></div>`;
- const note=par?'같은 번호에 패러럴·레어도가 여러 장 있어요. 직접 골라 주세요.':top>=0.95?'번호와 딱 맞는 카드예요. 눌러서 자세히 보세요.':'가장 비슷한 번호의 카드예요. 눌러서 자세히 보세요.';
- return `<p class="dim scnote">${note}</p><div class="sclist">${list.map(m=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
+const scanCandHTML=list=>{
+ const exacts=list.filter(x=>x.exact),fuzzies=list.filter(x=>!x.exact);
+ if(!list.length)return `<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060, 116/080</p></div>`;
+ const rowHTML=(m,near)=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
   const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>${jpRefBadge()}`:'<b class="none">시세 없음</b>';
-  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span><span class="scr">${esc(c.r||'-')}</span>${m.score>=0.95?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}</span></button>`}).join('')}</div>`};
+  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span>${m.setCode?`<span class="scset">${esc(m.setCode)}</span>`:''}<span class="scr">${esc(c.r||'-')}</span>${near?'<span class="scnear">비슷한 번호</span>':m.exact?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}</span></button>`};
+ if(exacts.length){
+  const setsN=new Set(exacts.map(x=>(x.st&&x.st.s)||''));
+  const multiSet=setsN.size>1&&exacts.some(x=>x.pk);
+  const par=exacts.length>1&&exacts.some(x=>scCore(x.c.no)===scCore(exacts[0].c.no));
+  const note=multiSet?'같은 번호가 여러 세트에 있어요. 세트 기호를 확인하고 직접 골라 주세요.':par?'같은 번호에 패러럴·레어도가 여러 장 있어요. 직접 골라 주세요.':'번호와 딱 맞는 카드예요. 눌러서 자세히 보세요.';
+  return `<p class="dim scnote">${note}</p><div class="sclist">${exacts.map(m=>rowHTML(m,false)).join('')}</div>`};
+ const bad=(list.bad||[]).filter(Boolean);
+ const badLine=bad.length?`<p>읽힌 번호 <b class="num">${esc(bad[0])}</b> 는 도감에 없는 번호예요.</p>`:'';
+ if(fuzzies.length)return `<div class="scnoexact" role="note"><b>일치하는 카드가 없어요 — 비슷한 번호 후보</b>${badLine}<p>아래는 번호가 비슷할 뿐, 정확히 맞는 카드가 아니에요. 눌러서 확인하거나 번호를 직접 고쳐 주세요.</p></div><div class="sclist fuzzy">${fuzzies.map(m=>rowHTML(m,true)).join('')}</div>`;
+ return `<div class="scnoexact" role="note"><b>일치하는 카드가 없어요</b>${badLine}<p>비슷한 번호의 카드도 찾지 못했어요. 아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060, 116/080</p></div>`};
+
 const scanSheetHTML=()=>`<div class="shbar"><b>카드 번호 인식</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody scbody">
  <p class="scintro">카드 사진을 찍거나 골라서 <b>카드 번호</b>를 읽어 찾아요. 사진은 <b>이 기기 안에서만</b> 읽고 어디에도 저장·전송하지 않아요.</p>
  <div class="scpick"><label class="scbtn pri"><input id="scCam" type="file" accept="image/*" capture="environment"><span class="sci" aria-hidden="true">📷</span><span><b>카메라로 찍기</b><small>하단 번호가 잘 보이게</small></span></label><label class="scbtn"><input id="scFile" type="file" accept="image/*"><span class="sci" aria-hidden="true">🖼️</span><span><b>사진 고르기</b><small>앨범에서 고르기</small></span></label></div>
- <div class="scrop" id="scrop" hidden><div class="scrop-h"><b>번호 띠 미리보기</b><span class="num" id="scband">하단 ${SC_TOP_DEF}~${SC_TOP_DEF+SC_BAND_H}%</span></div><div class="scprevwrap"><canvas id="scPrev" class="scprev" aria-label="번호 띠 크롭 미리보기"></canvas></div><label class="scrng" for="scPos"><span>띠 위치</span><input id="scPos" type="range" min="${SC_TOP_MIN}" max="${SC_TOP_MAX}" step="1" value="${SC_TOP_DEF}" aria-label="번호 띠 상하 위치"></label><button class="go wide scagain" type="button" id="scAgain" data-scagain>다시 읽기</button><p class="dim scrhint">미리보기를 좌우로 밀어 번호를 확인하고, 번호가 띠 안에 오게 위치를 맞춘 뒤 <b>다시 읽기</b>를 눌러 주세요.</p></div>
+ <button class="sclivebtn" type="button" id="scLiveBtn" aria-controls="sclive"><span class="sci" aria-hidden="true">🎥</span><span class="scl"><b>실시간 카메라로 맞추기</b><small>카드 틀에 맞추고 하단 번호 자리만 읽어요</small></span><span class="chev">${icChev}</span></button>
+ <div class="sclive" id="sclive" hidden><div class="sclive-h"><b>실시간 카메라</b><span class="num">카드 틀 63×88</span></div><div class="scview" id="scview"><video id="scVid" playsinline muted autoplay></video><div class="scguide" aria-hidden="true"><div class="scframe" id="scframe"><span class="scframetag">카드 틀</span><span class="scbandguide"><span>번호 자리</span></span></div></div></div><div class="sclive-act"><button class="go wide" type="button" id="scShoot">촬영·읽기</button><button class="line wide" type="button" id="scLiveStop">카메라 끄기</button></div><p class="dim scrhint">카드를 틀에 맞추고 <b>촬영·읽기</b>를 눌러 주세요. 틀 안 하단 번호 자리만 잘라 2~3배로 확대해 읽어요.</p></div>
+ <p class="sclive-msg" id="sclivemsg" role="alert" hidden></p>
+ <div class="scrop" id="scrop" hidden><div class="scrop-h"><b id="scropTtl">번호 띠 미리보기</b><span class="num" id="scband">하단 ${SC_TOP_DEF}~${SC_TOP_DEF+SC_BAND_H}%</span></div><div class="scprevwrap"><canvas id="scPrev" class="scprev" aria-label="번호 띠 크롭 미리보기"></canvas></div><label class="scrng" for="scPos"><span>띠 위치</span><input id="scPos" type="range" min="${SC_TOP_MIN}" max="${SC_TOP_MAX}" step="1" value="${SC_TOP_DEF}" aria-label="번호 띠 상하 위치"></label><button class="go wide scagain" type="button" id="scAgain" data-scagain>다시 읽기</button><p class="dim scrhint">사진을 고르면 <b>바로 번호를 읽어요</b>. 번호가 띠 밖에 있으면 위치를 맞추고 <b>다시 읽기</b>를 눌러 주세요.</p></div>
  <div class="scstat" id="scstat" hidden><span class="scspin" aria-hidden="true"></span><span id="sctext">번호를 읽는 중…</span><span class="num" id="scprog">0%</span></div>
  <p class="scraw" id="scraw" aria-live="polite" hidden></p>
  <div class="scres" id="scres" aria-live="polite"></div>
- <div class="scmanual"><label class="field" for="scText"><span>번호 직접 입력</span><input id="scText" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: FB01-001, UA46BT/KGR-1-060"></label><p class="dim">못 읽었거나 다르게 읽었으면 여기서 고쳐 주세요. 바로 다시 찾아요.</p></div>
+ <div class="scmanual"><label class="field" for="scText"><span>번호 직접 입력</span><input id="scText" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: FB01-001, UA46BT/KGR-1-060, 116/080"></label><p class="dim">못 읽었거나 다르게 읽었으면 여기서 고쳐 주세요. 바로 다시 찾아요.</p></div>
 </div>`;
+
 // PR #57: 고른 사진의 번호 띠를 좁게 잘라 2~3배로 보여 주는 크롭 미리보기
 const scBandLabel=()=>`하단 ${SCBAND}~${Math.min(100,SCBAND+SC_BAND_H)}%`;
 const scDrawPreview=()=>{const cv=$('scPrev'),wrap=cv&&cv.parentElement;if(!cv||!SCIMG)return;const img=SCIMG,W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(!W||!H)return;
- const sy=Math.round(H*SCBAND/100),sh=Math.max(1,Math.round(H*Math.min(100,SCBAND+SC_BAND_H)/100)-sy);
+ const full=!!img.__scFull;
+ const sy=full?0:Math.round(H*SCBAND/100),sh=full?H:Math.max(1,Math.round(H*Math.min(100,SCBAND+SC_BAND_H)/100)-sy);
  const boxW=Math.max(200,Math.min((wrap&&wrap.clientWidth)||330,440));
- const dispH=Math.min(128,Math.max(64,Math.round(boxW*sh/W*2.8))),dispW=Math.max(boxW,Math.round(dispH*W/sh));
+ const dispH=full?Math.min(140,Math.max(56,Math.round(boxW*sh/W))):Math.min(128,Math.max(64,Math.round(boxW*sh/W*2.8))),dispW=full?boxW:Math.max(boxW,Math.round(dispH*W/sh));
  const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(dispW*dpr),ph=Math.round(dispH*dpr);
  if(cv.width!==pw)cv.width=pw;if(cv.height!==ph)cv.height=ph;cv.style.width=dispW+'px';cv.style.height=dispH+'px';
  const g=cv.getContext('2d');g.fillStyle='#e9e7e1';g.fillRect(0,0,pw,ph);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,sy,W,sh,0,0,pw,ph);
- const e=$('scband');if(e)e.textContent=scBandLabel();
+ const e=$('scband');if(e)e.textContent=full?'촬영한 번호 자리':scBandLabel();
+ const tt=$('scropTtl');if(tt)tt.textContent=full?'촬영한 번호 자리 미리보기':'번호 띠 미리보기';
 };
+
 const scShowRaw=t=>{const e=$('scraw');if(!e)return;e.hidden=false;e.textContent='읽은 텍스트: '+(t||'(글자를 찾지 못했어요)')};
 const scRenderResults=list=>{const el=$('scres');if(el)el.innerHTML=scanCandHTML(list)};
 const scManualSearch=()=>{const q=$('scText');if(!q)return;const v=q.value.trim();if(!v){if($('scres'))$('scres').innerHTML='';return}if(!CD)return;scRenderResults(scMatch(v))};
 const scSetStat=(on,txt)=>{const e=$('scstat');if(!e)return;e.hidden=!on;if(txt&&$('sctext'))$('sctext').textContent=txt;if(!on&&$('scprog'))$('scprog').textContent=''};
 const scClearImg=()=>{SCIMG=null;if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}};
 const scHandleFile=async file=>{if(!file)return;SCGEN++;SCRUN=false;const token=SCGEN;
- scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }scSetStat(false);
+ scStopCam();scLiveMsg('');
+ scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }if($('scText'))$('scText').value='';scSetStat(false);
  const url=URL.createObjectURL(file);SCURL=url;
  const img=new Image();img.decoding='async';
  try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('image'));img.src=url})}
  catch(e){if(token!==SCGEN)return;scClearImg();if($('scres'))$('scres').innerHTML='<div class="scnone"><b>사진을 열지 못했어요</b><p>다른 사진으로 다시 골라 주세요.</p></div>';return}
  if(token!==SCGEN)return;
  SCIMG=img;SCBAND=SC_TOP_DEF;
- const p=$('scrop');if(p)p.hidden=false;const sl=$('scPos');if(sl)sl.value=String(SC_TOP_DEF);
+ const p=$('scrop');if(p)p.hidden=false;const sl=$('scPos');if(sl){sl.value=String(SC_TOP_DEF);const rng=sl.closest('.scrng');if(rng)rng.hidden=false}
  scDrawPreview();
  if(p&&p.scrollIntoView)try{p.scrollIntoView({block:'nearest'})}catch{}
+ await scRunRead(); // PR #58: 사진을 고르면 바로 1회 자동으로 읽는다 — 이후 위치 조정·다시 읽기는 그대로
 };
+
 const scRunRead=async()=>{if(SCRUN||!SCIMG)return;SCRUN=true;const token=++SCGEN,img=SCIMG;
  if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }
  scSetStat(true,'번호를 읽는 중…');scProgress(0);const bt=$('scAgain');if(bt)bt.disabled=true;
  try{const r=await scReadImage(img,token);if(token!==SCGEN)return;
   if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
   scSetStat(false);SCRAW=r.raw||'';scShowRaw(SCRAW);
-  if(r.list.length&&$('scText'))$('scText').value=r.list[0].c.no;
+  if(r.list.length&&r.list[0].exact&&$('scText'))$('scText').value=r.list[0].c.no;
   scRenderResults(r.list);
  }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
  finally{if(token===SCGEN){SCRUN=false;const b=$('scAgain');if(b)b.disabled=false}}
 };
-const openScan=()=>{SCGEN++;SCRUN=false;SC_OPEN=true;scClearImg();SCRAW='';SCBAND=SC_TOP_DEF;const sh=$('sheet');sh.innerHTML=scanSheetHTML();if(!sh.open)sh.showModal();sh.scrollTop=0;
+const openScan=()=>{SCGEN++;SCRUN=false;SC_OPEN=true;scStopCam();scClearImg();SCRAW='';SCBAND=SC_TOP_DEF;scLiveMsg('');const sh=$('sheet');sh.innerHTML=scanSheetHTML();if(!sh.open)sh.showModal();sh.scrollTop=0;
  scLoadTess().then(()=>{if(SC_OPEN&&!SCW)scGetWorker().catch(()=>{})}).catch(()=>{});
  if(!CD)loadCards().then(()=>{if(SC_OPEN&&$('scText')&&$('scText').value.trim())scManualSearch()}).catch(()=>{});
  const cam=$('scCam'),fil=$('scFile');
@@ -1193,8 +1294,53 @@ const openScan=()=>{SCGEN++;SCRUN=false;SC_OPEN=true;scClearImg();SCRAW='';SCBAN
  $('scText').oninput=()=>scManualSearch();
  const p=$('scPos');if(p)p.oninput=()=>{const v=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,+p.value||SC_TOP_DEF));SCBAND=v;scDrawPreview()};
  const a=$('scAgain');if(a)a.onclick=()=>scRunRead();
+ const lb=$('scLiveBtn');if(lb)lb.onclick=()=>scLiveStart();
+ const ls=$('scLiveStop');if(ls)ls.onclick=()=>{scStopCam();scLiveMsg('')};
+ const ss=$('scShoot');if(ss)ss.onclick=()=>scCamShoot();
 };
-const closeScan=()=>{SC_OPEN=false;SCGEN++;SCRUN=false;scKillWorker();scClearImg();SCRAW=''};
+const closeScan=()=>{SC_OPEN=false;SCGEN++;SCRUN=false;scKillWorker();scStopCam();scClearImg();SCRAW='';scLiveMsg('')};
+// ==== PR #58: 라이브 카메라 — 카드 비율(63×88) 틀 + 하단 번호 자리만 잘라 2~3배 확대 OCR ====
+const scCamFrame=(vw,vh)=>{const fh0=vh*CAM_FH,fw=Math.max(1,Math.min(vw*0.92,Math.round(fh0*CAM_AR))),fh=Math.round(fw/CAM_AR);return {x:Math.round((vw-fw)/2),y:Math.round((vh-fh)/2),w:fw,h:fh}};
+const scCamLayout=()=>{const view=$('scview'),fr=$('scframe');if(!view||!fr)return null;const vw=view.clientWidth,vh=view.clientHeight;if(!vw||!vh)return null;const f=scCamFrame(vw,vh);fr.style.left=f.x+'px';fr.style.top=f.y+'px';fr.style.width=f.w+'px';fr.style.height=f.h+'px';return f};
+const scLiveMsg=msg=>{const e=$('sclivemsg');if(!e)return;e.hidden=!msg;e.textContent=msg||''};
+const scStopCam=()=>{const s=SCSTREAM;SCSTREAM=null;SCCAM=false;if(s){for(const t of s.getTracks())try{t.stop()}catch{}}
+ const v=$('scVid');if(v){try{v.pause()}catch{};try{v.srcObject=null}catch{}}
+ const l=$('sclive');if(l)l.hidden=true;if(SCKBD){window.removeEventListener('resize',SCKBD);SCKBD=null}
+};
+const scLiveStart=async()=>{if(!SC_OPEN)return;scLiveMsg('');
+ if(!window.isSecureContext||!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){scLiveMsg('이 환경에서는 실시간 카메라를 쓸 수 없어요. 위의 카메라로 찍기·사진 고르기와 번호 띠 위치 조절을 그대로 써 주세요.');return}
+ if(SCCAM)return;
+ const live=$('sclive');if(live)live.hidden=false;
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+ catch(e){if(live)live.hidden=true;scLiveMsg('카메라 권한이 없거나 카메라를 열지 못했어요. 위의 카메라로 찍기·사진 고르기로 사진을 고르면 번호 띠 위치를 맞춰 읽을 수 있어요.');return}
+ if(!SC_OPEN){for(const t of stream.getTracks())try{t.stop()}catch{};return}
+ SCSTREAM=stream;SCCAM=true;
+ const v=$('scVid');
+ if(v){try{v.srcObject=stream;await v.play()}catch{}}
+ const fit=()=>{if(!SCCAM||!v)return;const w=v.videoWidth||3,h=v.videoHeight||4;const view=$('scview');if(view)view.style.aspectRatio=w+'/'+h;scCamLayout()};
+ if(v){if(v.readyState>=1)fit();v.onloadedmetadata=fit}
+ scCamLayout();
+ if(SCKBD)window.removeEventListener('resize',SCKBD);SCKBD=()=>scCamLayout();window.addEventListener('resize',SCKBD);
+ setTimeout(()=>{if(SCCAM)scCamLayout()},250);
+};
+const scCamShoot=async()=>{if(SCRUN||!SCCAM)return;const v=$('scVid'),view=$('scview');if(!v||!view)return;
+ const vw=view.clientWidth,vh=view.clientHeight;if(!v.videoWidth||!vw||!vh){scLiveMsg('카메라 화면이 아직 준비되지 않았어요. 잠시 기다렸다 다시 눌러 주세요.');return}
+ const f=scCamFrame(vw,vh),roi={x:f.x,y:f.y+f.h*CAM_BAND_TOP,w:f.w,h:f.h*CAM_BAND_H};
+ const kx=v.videoWidth/vw,ky=v.videoHeight/vh;
+ const sx=Math.max(0,Math.round(roi.x*kx)),sy=Math.max(0,Math.round(roi.y*ky)),sw=Math.max(1,Math.min(v.videoWidth-sx,Math.round(roi.w*kx))),sh=Math.max(1,Math.min(v.videoHeight-sy,Math.round(roi.h*ky)));
+ const scale=Math.max(2,Math.min(3,2400/Math.max(1,sw)));
+ const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*scale));cv.height=Math.max(1,Math.round(sh*scale));cv.__scFull=true;
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ scStopCam(); // 촬영 직후 스트림 반드시 stop()
+ if(!SC_OPEN)return;
+ scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }if($('scText'))$('scText').value='';scSetStat(false);
+ SCIMG=cv;const sl=$('scPos');if(sl){const rng=sl.closest('.scrng');if(rng)rng.hidden=true}
+ const p=$('scrop');if(p){p.hidden=false;try{p.scrollIntoView({block:'nearest'})}catch{}}
+ scDrawPreview();
+ await scRunRead();
+};
+
 // ==== 대표 캐릭터 턴테이블 ====
 // 투명 배경(누끼) 대표 일러스트: 피규어 id → assets/figure-3d/{파일}.webp
 const HERO_ART={shu57:'toga-lastone'};
