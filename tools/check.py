@@ -86,6 +86,64 @@ if mk:
             if not str(krc.get('url') or '').startswith('https://'): bad.append(f'market.json {k} 국내샵 링크가 없어요')
 if mtp.is_file() and mkp.is_file() and mtp.read_bytes() != mkp.read_bytes():
     bad.append('trial/market.json 이 app/market.json 과 바이트가 달라요')
+# PR 52: history.json — 매일 10:00·16:00 실제로 모은 값만 (없는 날·보간·추정 없음). prices.json·catalog.json·market.json 은 그대로
+hsp = R / 'app/history.json'; htp = R / 'trial/history.json'
+HZ = None
+if not hsp.is_file():
+    bad.append('app/history.json 이 없어요')
+else:
+    try:
+        HZ = json.loads(hsp.read_text(encoding='utf-8'))
+    except Exception:
+        bad.append('app/history.json 을 읽지 못해요')
+if htp.is_file() and hsp.is_file() and htp.read_bytes() != hsp.read_bytes():
+    bad.append('trial/history.json 이 app/history.json 과 바이트가 달라요')
+h_over2, h_under2 = [], []
+if isinstance(HZ, dict):
+    hzi = HZ.get('items') if isinstance(HZ.get('items'), dict) else {}
+    cids_h = {x['id'] for x in c}
+    if not hzi: bad.append('history.json items 가 비었어요')
+    hpt = 0
+    for k, v in hzi.items():
+        if k not in cids_h: bad.append(f'history.json 항목이 catalog.json 에 없어요: {k}')
+        if not isinstance(v, list): bad.append(f'history.json {k} 형식이 이상해요'); continue
+        seen_h = set(); hsold = 0
+        for p in v:
+            if not isinstance(p, dict): bad.append(f'history.json {k} 포인트 형식이 이상해요'); continue
+            hpt += 1
+            for fld in ('date', 'time', 'src', 'kind', 'krw'):
+                if fld not in p: bad.append(f'history.json {k} 포인트에 {fld} 가 없어요: {p}')
+            if p.get('kind') not in ('sold', 'ask'): bad.append(f'history.json {k} kind 가 sold/ask 가 아니에요: {p.get("kind")}')
+            if p.get('src') not in ('메루카리', 'KREAM'): bad.append(f'history.json {k} src 가 이상해요: {p.get("src")}')
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(p.get('date'))): bad.append(f'history.json {k} date 형식이 이상해요: {p.get("date")}')
+            if p.get('time') not in ('10:00', '16:00'): bad.append(f'history.json {k} time 이 수집 회차(10:00/16:00)가 아니에요: {p.get("time")}')
+            if not (isinstance(p.get('krw'), int) and p['krw'] > 0): bad.append(f'history.json {k} krw 가 0 이하예요: {p}')
+            if p.get('src') == '메루카리' and not (isinstance(p.get('jpy'), int) and p['jpy'] > 0): bad.append(f'history.json {k} 메루카리 포인트에 jpy 가 없어요: {p}')
+            if p.get('kind') == 'sold': hsold += 1
+            pk = (p.get('date'), p.get('time'), p.get('src'), p.get('kind'))
+            if pk in seen_h: bad.append(f'history.json {k} 같은 시각 포인트가 겹쳐요: {pk}')
+            seen_h.add(pk)
+        if hsold < 2: h_under2.append(k)
+        else: h_over2.append(k)
+    if hpt < 100: bad.append(f'history.json 전체 포인트가 너무 적어요: {hpt}')
+    if not h_over2: bad.append('history.json 에 수집 포인트 2개 이상 항목이 없어요')
+    if not h_under2: bad.append('history.json 에 수집 포인트 2개 미만 항목이 없어요')
+    # 실제 기록 대조 (scheduled-actions 원자료 보고·기록값: 2026-12-29 16:00 회차 notes.md, 2026-12-30 10:00 회차 notes.md)
+    def hpoint(k, date, tm, src, kind):
+        return next((p for p in (hzi.get(k) or []) if p.get('date') == date and p.get('time') == tm and p.get('src') == src and p.get('kind') == kind), None)
+    for k, date, tm, src, kind, krw, jpy in (
+        ('shu720', '2026-12-29', '16:00', '메루카리', 'sold', 61628, 7500),
+        ('shu720', '2026-12-29', '16:00', '메루카리', 'ask', 59573, 7250),
+        ('shu720', '2026-12-30', '10:00', '메루카리', 'sold', 59793, 7300),
+        ('shu583', '2026-12-30', '10:00', '메루카리', 'sold', 352196, 42999),
+        ('shu718', '2026-12-30', '10:00', '메루카리', 'sold', 147434, 18000),
+        ('shu2', '2026-12-29', '16:00', '메루카리', 'sold', 387842, 47200),
+        ('shu2', '2026-12-30', '10:00', '메루카리', 'ask', 418640, 51111),
+        ('shu717', '2026-12-29', '16:00', 'KREAM', 'sold', 50000, None),
+    ):
+        hp1 = hpoint(k, date, tm, src, kind)
+        if not hp1: bad.append(f'history.json 실제 기록 대조 포인트가 없어요: {k} {date} {tm} {src} {kind}')
+        elif hp1.get('krw') != krw or (jpy is not None and hp1.get('jpy') != jpy): bad.append(f'history.json 실제 기록값과 달라요: {k} {date} {tm} {src} {kind} {hp1}')
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
@@ -345,7 +403,15 @@ if sync_playwright:
             if '15,000' not in g.inner_text('#log'): er.append('시세 기록이 안 남아요')
             g.click('#sheet [data-sheetclose]'); g.wait_for_timeout(200)
             if '1.5만' not in g.inner_text('#dcur'): er.append('상세 거래가 표시가 안 바뀌어요')
-            if not g.locator('#dlg .calcrow').count(): er.append('가격을 기록하면 살까, 뽑을까 줄이 나와야 해요')
+            # PR 52: 살까, 뽑을까 제거 — 상세·거래 시세 시트 어디에도 남지 않는다
+            if '살까, 뽑을까' in g.inner_text('#dlg'): er.append('상세 화면에 살까, 뽑을까가 남아 있어요')
+            if not g.locator('#dlg #pchartOpen').count(): er.append('상세 화면에 시세 그래프 자리(#pchartOpen)가 없어요')
+            if '시세를 모으는 중' not in g.inner_text('#pchartOpen'): er.append('시세 기록이 2개 미만인데 시세를 모으는 중 안내가 없어요')
+            if g.locator('#pchartOpen svg').count(): er.append('시세 기록이 2개 미만인데 빈 그래프가 그려졌어요')
+            if not g.locator('#dlg #tgtbox[hidden] #go').count(): er.append('목표가 슬라이더가 접힌 상태로 남아 있지 않아요')
+            g.click('#dlg #pchartOpen'); g.wait_for_timeout(250)
+            if not g.locator('#dlg #tgtbox:not([hidden]) #go').count(): er.append('시세 그래프를 눌러도 목표가 바꾸기 슬라이더가 열리지 않아요')
+            if g.get_attribute('#dlg #pchartOpen', 'aria-expanded') != 'true': er.append('시세 그래프를 누르면 aria-expanded 가 true 가 되어야 해요')
             g.eval_on_selector('#go', "el => { el.value = 20000; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); }"); g.wait_for_timeout(300)
             if '2.0만' not in g.inner_text('#dtt'): er.append('목표가 슬라이더 값이 표시되지 않아요')
             if g.locator('#dok[hidden]').count(): er.append('목표가 이하 배지가 보이지 않아요')
@@ -667,6 +733,67 @@ if sync_playwright:
                 mctx.close()
                 bad += [f'market({d}): ' + e for e in me + mpe]
                 msv.shutdown()
+        # PR 52: 시세 그래프(history.json) — 실제 수집 2개↑ 항목은 꺾은선+목표 점선, 2개 미만은 '시세를 모으는 중'
+        if isinstance(HZ, dict) and h_over2 and h_under2:
+            seedh = {'shu720': {'s': 'w', 'u': 1, 't': 60000, 'px': [{'d': '2026-12-28', 'v': 59000, 'c': 0, 'src': '메루카리'}]},
+                     'shu724': {'s': 'w', 'u': 2, 't': 110000}}
+            for d in ('app', 'trial'):
+                hsv2 = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
+                threading.Thread(target=hsv2.serve_forever, daemon=True).start()
+                hc = b.new_context(viewport={'width': 390, 'height': 844})
+                hg2 = hc.new_page(); he = []
+                hg2.on('pageerror', lambda e: he.append('pageerror: ' + str(e)))
+                hg2.add_init_script("localStorage.setItem('case-local', JSON.stringify(%s));" % json.dumps(seedh))
+                hg2.goto(f'http://127.0.0.1:{hsv2.server_port}/'); hg2.wait_for_timeout(1200)
+                hg2.click('#view [data-htab="box"]'); hg2.wait_for_timeout(450)
+                hg2.locator('.wrow .wbtn[data-f="shu720"]').click(); hg2.wait_for_timeout(500)
+                ch = hg2.inner_text('#pchartOpen')
+                if hg2.locator('#pchartOpen svg.hsvg').count() != 1: he.append('실제 수집 2개 이상 항목에 시세 그래프(svg)가 없어요')
+                if hg2.locator('#pchartOpen polyline').count() < 2: he.append('메루카리·KREAM 두 꺾은선이 다 그려지지 않아요')
+                if hg2.locator('#pchartOpen circle').count() < 10: he.append('시세 그래프에 수집 포인트 점이 부족해요')
+                if hg2.locator('#pchartOpen line[stroke-dasharray]').count() != 1: he.append('목표가 점선이 없어요')
+                if '목표 6.0만' not in ch: he.append('목표가 점선 라벨이 없어요: ' + ch[:80])
+                for lab in ('메루카리 판매완료', 'KREAM 판매완료', '내 기록', '목표가'):
+                    if lab not in ch: he.append('그래프 범례에 ' + lab + ' 가 없어요')
+                if hg2.locator('#pchartOpen circle[fill="#182238"]').count() != 1: he.append('내 거래 기록 점이 그래프에 1개로 안 찍혀요')
+                if '시세를 모으는 중' in ch: he.append('수집 포인트가 있는데 시세를 모으는 중이 보여요')
+                if not hg2.locator('#dlg #tgtbox[hidden] #go').count(): he.append('목표가 슬라이더가 처음부터 펼쳐져 있어요')
+                hg2.click('#dlg #pchartOpen'); hg2.wait_for_timeout(250)
+                if not hg2.locator('#dlg #tgtbox:not([hidden]) #go').count(): he.append('그래프를 눌러도 목표가 슬라이더가 안 열려요')
+                hg2.eval_on_selector('#go', "el => { el.value = 58000; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); }"); hg2.wait_for_timeout(400)
+                if '5.8만' not in hg2.inner_text('#dtt'): he.append('그래프에서 바꾼 목표가가 표시되지 않아요: ' + hg2.inner_text('#dtt'))
+                if hg2.evaluate("(JSON.parse(localStorage.getItem('case-local')||'{}').shu720||{}).t") != 58000: he.append('그래프에서 바꾼 목표가가 저장되지 않아요')
+                if '목표 5.8만' not in hg2.inner_text('#pchartOpen'): he.append('목표가를 바꾸면 점선 라벨도 바뀌어야 해요')
+                if '살까, 뽑을까' in hg2.inner_text('#dlg'): he.append('상세 화면에 살까, 뽑을까가 남아 있어요')
+                if not hg2.locator('#dlg [data-w]').count(): he.append('상세 화면 위시 버튼이 사라졌어요')
+                # 거래 시세 시트: 살까, 뽑을까 없음 · 거래가 기록·3곳 비교는 그대로 (PR 52 추가 요청)
+                hg2.locator('#dlg [data-sheet="price"]').first.click(); hg2.wait_for_timeout(450)
+                sh = hg2.inner_text('#sheet')
+                if '살까, 뽑을까' in sh or hg2.locator('#sheet .buybox, #sheet #cnt, #sheet #pr, #sheet #tr').count(): he.append('거래 시세 시트에 살까, 뽑을까가 남아 있어요')
+                if not hg2.locator('#sheet #pf #p_v').count(): he.append('거래 시세 시트에 거래가 기록 입력이 없어요')
+                if not hg2.locator('#sheet #mkcard').count(): he.append('거래 시세 시트에 3곳 가격 비교 카드가 없어요')
+                if not hg2.locator('#sheet #log').count(): he.append('거래 시세 시트에 거래 기록 목록이 없어요')
+                hg2.fill('#p_v', '61000'); hg2.click('#sheet #pf button'); hg2.wait_for_timeout(400)
+                if '61,000' not in hg2.inner_text('#log'): he.append('거래 시세 시트에서 거래가 기록이 안 돼요')
+                if hg2.locator('#pchartOpen circle[fill="#182238"]').count() < 1: he.append('새 거래가 기록이 그래프 점으로 안 보여요')
+                hg2.locator('#sheet [data-sheetclose]').click(); hg2.wait_for_timeout(200)
+                if '61,000' not in hg2.evaluate("[...document.querySelectorAll('#pchartOpen circle title')].map(t=>t.textContent).join(' | ')"): he.append('새 거래가 기록이 그래프 점 설명에 안 보여요')
+                hg2.set_viewport_size({'width': 320, 'height': 568}); hg2.wait_for_timeout(350)
+                if hg2.evaluate('document.documentElement.scrollWidth') > 320: he.append('320px 에서 상세 화면이 옆으로 넘쳐요')
+                if hg2.evaluate("document.getElementById('dlg').scrollWidth > document.getElementById('dlg').clientWidth + 1"): he.append('320px 에서 상세 창 안이 옆으로 넘쳐요')
+                if not hg2.evaluate("(()=>{const s=document.querySelector('#pchartOpen svg');return !!(s&&s.getBoundingClientRect().width>0)})()"): he.append('320px 에서 그래프가 그려지지 않아요')
+                hg2.set_viewport_size({'width': 390, 'height': 844}); hg2.wait_for_timeout(250)
+                hg2.locator('#dlg [data-dclose]').click(); hg2.wait_for_timeout(250)
+                # 수집 포인트 2개 미만 → '시세를 모으는 중', 빈 축·가짜 선 없음
+                hg2.locator('.wrow .wbtn[data-f="shu724"]').click(); hg2.wait_for_timeout(500)
+                ct = hg2.inner_text('#pchartOpen')
+                if '시세를 모으는 중' not in ct: he.append('수집 포인트 2개 미만 항목에 시세를 모으는 중이 없어요')
+                if hg2.locator('#pchartOpen svg, #pchartOpen polyline, #pchartOpen circle').count(): he.append('수집 포인트 2개 미만인데 빈 그래프 요소가 그려졌어요')
+                hg2.click('#dlg #pchartOpen'); hg2.wait_for_timeout(250)
+                if not hg2.locator('#dlg #tgtbox:not([hidden]) #go').count(): he.append('시세를 모으는 중 상태에서도 목표가를 바꿀 수 있어야 해요')
+                if hg2.evaluate('document.documentElement.scrollWidth') > 390: he.append('수집 중 화면이 옆으로 넘쳐요')
+                hc.close(); hsv2.shutdown()
+                bad += [f'history({d}): ' + e for e in he]
 if cd:
     seen = set()
     for st in cd.get('sets', []):

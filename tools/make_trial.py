@@ -28,6 +28,8 @@ if (R / 'app/prices.json').is_file():
     shutil.copy(R / 'app/prices.json', R / 'trial/prices.json')
 if (R / 'app/market.json').is_file():
     shutil.copy(R / 'app/market.json', R / 'trial/market.json')
+if (R / 'app/history.json').is_file():
+    shutil.copy(R / 'app/history.json', R / 'trial/history.json')
 if (R / 'app/schedule.json').is_file():
     shutil.copy(R / 'app/schedule.json', R / 'trial/schedule.json')
 if (R / 'app/assets').is_dir():

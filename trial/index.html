@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="棚">
-<meta name="claude:search" content="경품 피규어 수집을 돕는 앱. 갖고 싶은 피규어의 거래가와 목표가, 발매월을 보고, 산 것은 밝은 진열장에 채운다. 매장 가격을 넣으면 살지 뽑을지 알려 준다. 피규어 도감, 위시리스트, 컬렉션 관리 앱.">
+<meta name="claude:search" content="경품 피규어 수집을 돕는 앱. 갖고 싶은 피규어의 거래가와 목표가, 발매월을 보고, 산 것은 밝은 진열장에 채운다. 피규어 도감, 위시리스트, 컬렉션 관리 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/figure-3d/reze-360.webp">
@@ -237,6 +237,24 @@ dialog#dlg{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100d
 .pblock input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#ebe9e4}
 .pblock input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--acc)}
 .pblock input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 5px rgba(24,34,56,.3)}
+/* PR 52: 시세 그래프(history.json) — 목표가는 점선, 내 거래 기록은 점 */
+.pchart{display:block;width:100%;text-align:left;background:#fff;border:1px solid #eceae4;border-radius:16px;padding:10px 10px 4px;margin-top:10px;box-shadow:var(--sh-sm)}
+.pchart:active{background:#fbfbf9}
+.hleg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;font-weight:700;color:#5c6170;padding:0 2px 3px}
+.hleg>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hleg i{width:8px;height:8px;border-radius:50%;flex:none}
+.hleg i.tgt{width:14px;height:0;border-radius:0;border-top:2px dashed var(--coral);background:none}
+.hsvg{display:block;width:100%;height:auto;max-width:100%}
+.hsvg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.hsvg .hax{font-size:9.5px;font-weight:700;fill:#8b8f9a}
+.hsvg .htgt{font-size:10.5px;font-weight:800;fill:var(--coral);paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.hcollect{display:block;padding:5px 4px 2px;text-align:left}
+.hcollect b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.hcollect small{display:block;font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:2px}
+.phint{display:block;font-size:10.5px;font-weight:700;color:var(--mute);text-align:right;padding:1px 4px 4px}
+.tgtbox{margin-top:2px}
+.tgtbox .tgtrow{display:flex;align-items:center;gap:8px}
+.tgtlab{font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:80px;background:#fff;border:1px solid #e8e6e1;border-radius:16px;font-size:12.5px;font-weight:700;color:#3b4152;letter-spacing:-.01em;padding:10px 4px;box-shadow:0 1px 2px rgba(24,34,56,.03)}
 .tile svg{width:22px;height:22px}
@@ -305,14 +323,6 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp,dialog#schprev{position:fixed;ins
 .log li span{flex:1;min-width:0}
 .log li .dim{font-size:11.5px}
 .log button{color:var(--dim);font-size:12.5px;padding:0 6px;min-height:36px}
-.buybox{background:#fff;border-radius:18px;padding:14px 16px;margin-top:14px;border:1px solid #e8e6e1;box-shadow:var(--sh-sm)}
-.buyttl{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
-#cnt{font-size:30px;font-weight:800;letter-spacing:-.03em;display:block;margin-top:2px;line-height:1.15}
-#say2{font-size:13px;color:var(--dim)}
-#say{font-size:13.5px;font-weight:700;color:#0f7a58;margin-top:4px}
-.buybox label{display:block;font-size:12px;font-weight:600;color:var(--dim)}
-.buybox input{display:block;width:100%;margin-top:5px;background:#fff;box-shadow:inset 0 0 0 1px #e6e4de;padding:0 12px;border:0;border-radius:12px;min-height:44px;font-size:15px}
-.buybox .two{margin-top:10px}
 .lrows{display:flex;flex-direction:column}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;background:#fff;border:1px solid #e8e6e1;border-radius:16px;margin-top:9px;text-decoration:none;color:var(--ink);box-shadow:var(--sh-sm)}
 .lic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc-soft);color:#0d7a54;flex:none}
@@ -753,7 +763,7 @@ const isResId=id=>!!(M[id]&&M[id].s==='r');
 const icCheck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const mpKwRaw=f=>WJ[f.w]?[WJ[f.w],f.j,isBox(f)?'BOX':/^[A-Za-zぁ-ん]/.test(f.s0||'')?f.s0.split(' ')[0]:'フィギュア'].filter(Boolean).join(' '):[f.n,f.s0].filter(Boolean).join(' ');
 const mpKw=f=>encodeURIComponent(mpKwRaw(f));
-let PR={},PSRC='메루카리',DUP={},MK={items:{}};
+let PR={},PSRC='메루카리',DUP={},MK={items:{}},HIST={items:{}};
 const merge=()=>{F=new Map();
  for(const f of CAT){if(f.dup||isBundleName(f.n))continue;F.set(f.id,{...f,...M[f.id],mp:PR[f.id]})}
  for(const[i,m]of Object.entries(M))if(m.own&&W[m.w]&&!F.has(i))F.set(i,{p:0,...m,id:i});
@@ -1123,7 +1133,34 @@ const plus=owned.length?((4-owned.length%4)%4)+4:8,cells=owned.map(slotHTML).con
 let rows='';for(let i=0;i<cells.length;i+=4)rows+=`<div class="shrow">${cells.slice(i,i+4).join('')}</div><div class="ledge" aria-hidden="true"></div>`;
 return`${ttHTML()}<div class="shead"><h1>내 진열장</h1><span class="shead-r"><span class="pill-g num">${own} / ${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><div class="chips" role="group" aria-label="작품 고르기">${chips.map(([k,n])=>`<button data-sw="${k}" aria-pressed="${(S.sw||'')===k}">${esc(n)}</button>`).join('')}</div><div class="shshelf"><div class="cabinet" role="group" aria-label="진열장 선반">${rows}</div></div>${own?'':'<p class="dim" style="padding:2px 2px 0">빈자리의 + 를 누르면 갖고 싶은 피규어를 찾아 넣을 수 있어요.</p>'}${resSection()}`};
 const findV=()=>{const n=searchCount();return`<div class="shead"><h1>피규어</h1><span class="shead-r"><button class="pill-b" type="button" data-sched>${icCal}<span>발매 일정</span></button><span class="pill-n num" id="resn">${n}</span></span></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="캐릭터, 작품, 시리즈" aria-label="피규어 찾기"></div><div class="chips" style="margin-top:12px" role="group" aria-label="작품">${workKeys().map(k=>`<button data-k="${k}" aria-pressed="${!S.q.trim()&&(S.w||'')===k}">${esc(W[k][0])}</button>`).join('')}</div><div class="chips qf" role="group" aria-label="빠른 필터">${FIL.map(([v,l])=>`<button data-fl="${v}" aria-pressed="${(S.f||'')==v}">${l}</button>`).join('')}</div><div id="res">${res()}</div><details class="addbox" id="add"><summary>목록에 없어요, 직접 추가</summary><form class="f" id="af"><label for="a_n">캐릭터 이름<input id="a_n" required maxlength="60"></label><label for="a_w">작품<select id="a_w">${Object.keys(W).filter(k=>k[0]!='y'||k==='y0').map(k=>`<option value="${k}">${W[k][0]}</option>`).join('')}</select></label><label for="a_s">제조사와 시리즈<input id="a_s" maxlength="80" placeholder="세가 Luminasta"></label><label for="a_img">사진 주소 (선택)<input id="a_img" type="url" maxlength="300" inputmode="url" placeholder="https://..."></label><div class="two"><label for="a_d">발매월<input id="a_d" type="month"></label><label for="a_p">모양<select id="a_p"><option value="0">서 있는</option><option value="1">달리는</option><option value="2">앉은</option><option value="3">인형</option></select></label></div><button class="go wide">추가하기</button></form></details>`};
-const calcAdvice=f=>{const a=val(f,S.c),c=S.calc[f.id]||{},p=+c.pr||0,t=+c.tr||1000;if(!p)return'매장 가격을 넣으면 뽑기 횟수를 알려드려요';if(!a)return'거래가를 기록하면 더 정확히 알려드려요';const lim=Math.min(p,a),k=t?Math.floor(lim/t):0;return k?`${k}번까지만 뽑으세요. 그 뒤로는 사는 게 싸요.`:'한 번 값이 더 비싸요. 사는 게 나아요.'};
+// PR 52: 시세 그래프 — history.json 의 실제 수집값(판매완료·최근 거래가)만 꺾은선으로, 목표가는 점선, 내 거래 기록은 점으로
+const HCOL={'메루카리':'#18a874','KREAM':'#6c56c9'};
+const histSold=id=>((HIST.items&&HIST.items[id])||[]).filter(p=>p&&p.kind==='sold'&&+p.krw>0).map(p=>({...p,t:Date.parse(p.date+'T'+p.time+':00+09:00'),v:+p.krw})).filter(p=>!isNaN(p.t)).sort((a,b)=>a.t-b.t);
+const hwon=n=>n>=10000?(n/10000).toFixed(1)+'만':n.toLocaleString();
+const hDate=ms=>{const d=new Date(ms+9*3600000);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
+const priceChart=(f,t0,c=0)=>{
+ const hp=histSold(f.id),my=(f.px||[]).filter(p=>p.c==c&&+p.v>0).map(p=>({...p,t:Date.parse((p.d||'')+'T12:00:00+09:00'),v:+p.v})).filter(p=>!isNaN(p.t));
+ if(hp.length<2)return `<span class="hcollect"><b>시세를 모으는 중</b><small>매일 10시·4시에 모은 기록이 2개 이상 쌓이면 여기에 시세 그래프를 그려 드려요.</small></span><span class="phint">눌러서 목표가 바꾸기</span>`;
+ const W=320,HH=126,x0=46,x1=310,y0=12,y1=98;
+ const ts=hp.map(p=>p.t).concat(my.map(p=>p.t));
+ let tmin=Math.min(...ts),tmax=Math.max(...ts);if(tmin===tmax)tmax=tmin+21600000;
+ const vs=hp.map(p=>p.v).concat(my.map(p=>p.v));if(t0>0)vs.push(t0);
+ let vmin=Math.min(...vs),vmax=Math.max(...vs);
+ if(vmin===vmax){vmin=Math.max(0,vmin*0.94);vmax=vmax*1.06}else{const pad=(vmax-vmin)*0.14;vmin=Math.max(0,vmin-pad);vmax=vmax+pad}
+ const X=ms=>x0+(ms-tmin)/(tmax-tmin)*(x1-x0),Y=v=>y1-(v-vmin)/(vmax-vmin)*(y1-y0);
+ const srcs=[...new Set(hp.map(p=>p.src))].sort((a,b)=>(a==='메루카리'?0:1)-(b==='메루카리'?0:1));
+ let out=`<svg class="hsvg" viewBox="0 0 ${W} ${HH}" role="img" aria-label="시세 그래프">`;
+ out+=`<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#f1f0ec" stroke-width="1"/><line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#e7e5df" stroke-width="1"/>`;
+ if(t0>0){const ty=Math.max(y0+1,Math.min(y1,Y(t0)));out+=`<line x1="${x0}" y1="${ty.toFixed(1)}" x2="${x1}" y2="${ty.toFixed(1)}" stroke="#e5484d" stroke-width="1.4" stroke-dasharray="5 4"/><text class="htgt" x="${x1}" y="${(ty-(ty>y0+14?5:-4)).toFixed(1)}" text-anchor="end">목표 ${hwon(t0)}</text>`}
+ for(const sr of srcs){const l=hp.filter(p=>p.src===sr),col=HCOL[sr]||'#18a874';
+  out+=`<polyline points="${l.map(p=>`${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(const p of l)out+=`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="${col}" stroke="#fff" stroke-width="1"><title>${p.date.slice(5)} ${p.time} ${esc(p.src)} ${p.v.toLocaleString()}원${p.jpy?' (¥'+p.jpy.toLocaleString()+')':''}</title></circle>`;
+ }
+ for(const p of my)out+=`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.6" fill="#182238" stroke="#fff" stroke-width="1.3"><title>내 기록 ${String(p.d||'').slice(5)} ${p.v.toLocaleString()}원</title></circle>`;
+ out+=`<text class="hax" x="${x0-4}" y="${y0+4}" text-anchor="end">${hwon(vmax)}</text><text class="hax" x="${x0-4}" y="${y1+3}" text-anchor="end">${hwon(vmin)}</text><text class="hax" x="${x0}" y="${HH-8}">${hDate(tmin)}</text><text class="hax" x="${x1}" y="${HH-8}" text-anchor="end">${hDate(tmax)}</text></svg>`;
+ const leg=srcs.map(sr=>`<span><i style="background:${HCOL[sr]||'#18a874'}"></i>${esc(sr)} 판매완료</span>`).join('')+(my.length?'<span><i style="background:#182238"></i>내 기록</span>':'')+(t0>0?'<span><i class="tgt"></i>목표가</span>':'');
+ return `<span class="hleg">${leg}</span>${out}<span class="phint">눌러서 목표가 바꾸기</span>`;
+};
 const detailHTML=f=>{const own=f.s=='o',res=f.s=='r',a=val(f,S.c),t=f.t||0,mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000),pct=Math.max(0,Math.min(100,t/mx*100)),ok=a&&t&&t>=a,isHero=f.id===heroFigure().id;
 return`<div class="dwrap"><div class="dhead"><button class="icbtn" data-dclose aria-label="뒤로">${icBack}</button><div class="dhead-r"><button class="icbtn" data-sheet="links" aria-label="구매 링크">${icShare}</button>${own?'':`<button class="icbtn wishbtn" id="dwish" data-w="${f.id}" aria-pressed="${f.s=='w'}" aria-label="위시">${icBookmark}</button>`}</div></div>
 <div class="dvarow">${own?'<span class="own-badge" id="downw">이미 보유 중</span>':''}${res?'<span class="chip-res" id="dresw">예약</span>':''}${f.dupIds?'<span class="oksoft">이전 기록 합침</span>':''}</div>
@@ -1132,10 +1169,9 @@ ${f.dupIds?'<div class="bknote" style="margin-top:2px">이전 중복 항목에 �
 <div class="dtitle"><h1>${esc(f.n)} <span class="oksoft" id="dok"${ok?'':' hidden'}>목표가 이하</span></h1><p>${isBox(f)?`${esc(W[f.w][0])} · 미개봉 박스${f.d?' · '+esc(mon(f)):''}${f.j?' · '+esc(f.j):''}`:`${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'} · ${mon(f)}${soon(f)?` (${soon(f)})`:''}`}</p></div>
 <div class="cpills" role="group" aria-label="소장 상태" style="margin-top:12px"><button type="button" data-sv="w" aria-pressed="${f.s=='w'}">위시</button><button type="button" data-sv="o" aria-pressed="${own}">보유</button><button type="button" data-sv="r" aria-pressed="${res}">예약</button></div>
 <div class="cpills" role="group" aria-label="상태" style="margin-top:8px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div>
-<div class="pblock"><div class="prow"><span class="plab">거래가 <i>/</i> 목표가</span><span class="pread"><b class="num" id="dcur">${a?won(a):'—'}</b><span class="dtg num"> / <span id="dtt">${t?won(t):'목표 없음'}</span></span></span></div><input id="go" type="range" min="0" max="${mx}" step="1000" value="${t}" style="--p:${pct}%" aria-label="내 목표가"></div>
+<div class="pblock"><div class="prow"><span class="plab">거래가 <i>/</i> 목표가</span><span class="pread"><b class="num" id="dcur">${a?won(a):'—'}</b><span class="dtg num"> / <span id="dtt">${t?won(t):'목표 없음'}</span></span></span></div><button type="button" class="pchart" id="pchartOpen" aria-expanded="false" aria-controls="tgtbox" aria-label="시세 그래프, 눌러서 목표가 바꾸기">${priceChart(f,t,S.c)}</button><div class="tgtbox" id="tgtbox" hidden><div class="tgtrow"><span class="tgtlab">목표가</span><input id="go" type="range" min="0" max="${mx}" step="1000" value="${t}" style="--p:${pct}%" aria-label="내 목표가"></div></div></div>
 <div class="tiles"><button class="tile" data-sheet="price">${icTrend}<span>거래 시세</span></button><button class="tile" data-sheet="links">${icLink}<span>구매 링크</span></button><button class="tile" data-sheet="memo">${icEdit}<span>메모</span></button></div>
 <button class="calcrow ttpick" id="dpick" type="button" aria-pressed="${isHero}"><span class="calcic">${icSpin}</span><span class="calct"><b>대표로 세우기</b><small>${isHero?'지금 진열장 턴테이블에 서 있어요':'진열장 턴테이블 주인공으로 세워요'}</small></span><span class="chev">${icChev}</span></button>
-${a?`<button class="calcrow" data-sheet="price"><span class="calcic">${icCalc}</span><span class="calct"><b>살까, 뽑을까</b><small id="dcalc">${esc(calcAdvice(f))}</small></span><span class="chev">${icChev}</span></button>`:''}
 <button class="cta" id="ao">${own?'진열장에서 보기':'진열장으로 이동'}</button>
 <div class="dlinks">${own?`<button class="lnk" id="aoff">진열장에서 빼기</button>`:`<button class="lnk" id="aw">${f.s=='w'?'위시에서 빼기':'위시에 넣기'}</button>`}${f.own?'<button class="lnk danger" id="dx">이 피규어 지우기</button>':''}</div></div>`};
 const sheetHTML=(f,kind)=>{
@@ -1143,7 +1179,7 @@ const sheetHTML=(f,kind)=>{
  const row=(href,ttl,sb)=>`<a class="lrow" href="${esc(href)}" target="_blank" rel="noopener"><span class="lic">${icExt}</span><span class="lt"><b>${ttl}</b><small>${sb}</small></span><span class="chev">${icChev}</span></a>`;
  return`<div class="shbar"><b>구매 링크</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><p class="dim" style="margin-top:12px">가격 확인은 판매완료까지 포함한 시세로 보세요.</p><div class="lrows">${/^https:\/\//.test(f.u||'')?row(f.u,'공식 상품 페이지','사진 보기 · 제조사 페이지'):''}${row(`https://jp.mercari.com/search?status=sold_out&keyword=${jw}`,'메루카리','판매완료 포함 시세 검색')}${row(`https://m.bunjang.co.kr/search/products?q=${kw}`,'번개장터','국내 중고 시세 검색')}${row(`https://kream.co.kr/search?keyword=${kw}`,'KREAM','거래가 검색')}</div></div>`}
  if(kind==='memo')return`<div class="shbar"><b>메모</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><div class="field" style="margin-top:14px"><span>상태</span><div class="cpills sm" role="group" aria-label="상태">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div></div><label class="field" style="margin-top:12px"><span>메모</span><textarea id="memo" maxlength="300" placeholder="박스 상태, 받은 곳, 찾는 버전 같은 메모">${esc(f.memo||'')}</textarea></label><button class="go wide" id="msave" type="button">메모 저장</button><div class="memo-sec"><b>사진</b><p class="dim">내 사진은 이 기기에 저장돼요.</p>${assets?`<label class="line wide filelbl"><span>${f.ph?'사진 바꾸기':'사진 넣기'}</span><input id="ph" type="file" accept="image/*"></label>`:''}${f.ph?'<button class="line wide" id="px" type="button">사진 빼기</button>':''}<label class="field" style="margin-top:10px"><span>사진 주소 (선택)</span><input id="imgurl" type="url" inputmode="url" maxlength="300" placeholder="https://..." value="${esc(f.img||'')}"></label><button class="line wide" id="imgsave" type="button">사진 주소 저장</button>${assets?'':'<p class="dim" style="margin-top:8px">여기서는 내 사진 넣기가 빠져 있어요. 사진 주소는 넣을 수 있어요.</p>'}</div></div>`;
- return`<div class="shbar"><b>거래 시세</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><div class="cpills sm" role="group" aria-label="상태" style="margin-top:12px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="statcard" id="pstat"><div class="mpbox" id="mpbox" aria-label="메루카리 시세"></div><div class="sc-top" id="sctop"><small>보통 거래가</small><b id="pp" class="num"></b><span id="ok"></span></div><p class="dim" id="why"></p></div>${mkCard(f)}<form class="f" id="pf"><div class="two"><label for="p_v"><span id="p_u">본 가격 (원)</span><input id="p_v" inputmode="numeric" required placeholder="실제로 팔린 값"></label><label for="p_s">어디서<select id="p_s">${SRC.map(s=>`<option>${s}</option>`).join('')}</select></label></div><label for="p_r" id="yb" hidden>100엔은 몇 원<input id="p_r" inputmode="decimal"></label><p class="dim" id="yt" aria-live="polite" hidden></p><button class="line wide">거래가 기록</button></form><ul class="log" id="log"></ul><div class="buybox"><b class="buyttl">살까, 뽑을까</b><b id="cnt" class="num"></b><p id="say2" class="dim"></p><p id="say" aria-live="polite"></p><div class="two"><label for="pr">매장 가격 (원)<input id="pr" inputmode="numeric" placeholder="예: 15000"></label><label for="tr">뽑기 한 번 (원)<input id="tr" inputmode="numeric" value="1000"></label></div></div><button class="calcrow" type="button" data-imp><span class="calcic">${icCalc}</span><span class="calct"><b>직구 총액 예상 계산기</b><small>엔 가격에 환율·배송비·관세·부가세 더하기</small></span><span class="chev">${icChev}</span></button></div>`};
+ return`<div class="shbar"><b>거래 시세</b><button class="icbtn" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="shitem">${pic(f)}<div><b>${esc(f.n)}</b><small>${esc(W[f.w][0])} · ${sub(f)||'제조사 미상'}</small></div></div><div class="cpills sm" role="group" aria-label="상태" style="margin-top:12px">${C.map((c,i)=>`<button data-s="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="statcard" id="pstat"><div class="mpbox" id="mpbox" aria-label="메루카리 시세"></div><div class="sc-top" id="sctop"><small>보통 거래가</small><b id="pp" class="num"></b><span id="ok"></span></div><p class="dim" id="why"></p></div>${mkCard(f)}<form class="f" id="pf"><div class="two"><label for="p_v"><span id="p_u">본 가격 (원)</span><input id="p_v" inputmode="numeric" required placeholder="실제로 팔린 값"></label><label for="p_s">어디서<select id="p_s">${SRC.map(s=>`<option>${s}</option>`).join('')}</select></label></div><label for="p_r" id="yb" hidden>100엔은 몇 원<input id="p_r" inputmode="decimal"></label><p class="dim" id="yt" aria-live="polite" hidden></p><button class="line wide">거래가 기록</button></form><ul class="log" id="log"></ul><button class="calcrow" type="button" data-imp><span class="calcic">${icCalc}</span><span class="calct"><b>직구 총액 예상 계산기</b><small>엔 가격에 환율·배송비·관세·부가세 더하기</small></span><span class="chev">${icChev}</span></button></div>`};
 const vals=()=>{for(const[i,v]of Object.entries(S.v))if($(i)&&$(i).type!='file')$(i).value=v};
 const keep=()=>{try{localStorage.setItem('case-nav',JSON.stringify({who:S.who,tab:S.tab,ctab:S.ctab||'card',htab:htabOf(),hsort:hsortOf(),hwork:hworkOf()}))}catch{}};
 let tt;const toast=(m,undo)=>{const t=$('toast');clearTimeout(tt);t.innerHTML=`<span>${esc(m)}</span>${undo?'<button>되돌리기</button>':'<span style="width:8px"></span>'}`;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidePopover()};if(t.matches(':popover-open'))t.hidePopover();t.showPopover();tt=setTimeout(()=>t.matches(':popover-open')&&t.hidePopover(),undo?6000:3500)};
@@ -1152,12 +1188,13 @@ const old=M[id]?{...M[id]}:null;M[id]={...M[id],...p};merge();draw();send(id);if
 const send=id=>{if(M[id])M[id].u=Date.now();saveLocal();if(db){Q[id]=(Q[id]||Promise.resolve()).then(()=>M[id]&&db.doc('items/'+id).set(JSON.parse(JSON.stringify(M[id])))).catch(e=>toast(e?.code=='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 인터넷을 확인해 주세요'));return}cloudPut(id)};
 const del=(id,keepOpen)=>{const had=!!M[id];delete M[id];if(had){try{const tb=readTomb();tb[id]=Date.now();writeTomb(tb)}catch{}}merge();if(!keepOpen){if($('sheet').open)$('sheet').close();if($('dlg').open)$('dlg').close()}draw();if(db){db.doc('items/'+id).delete().catch(()=>toast('지우지 못했어요'));return}saveLocal();cloudDel(id)};
 const shrink=async b=>{const i=await createImageBitmap(b),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.86))};
-const refreshDetail=()=>{const f=F.get(S.open);if(!f||!$('dlg').open)return;const a=val(f,S.c),t=f.t||0;if($('dcur'))$('dcur').textContent=a?won(a):'—';if($('dok'))$('dok').hidden=!(a&&t&&t>=a);if($('go')){const mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000);$('go').max=mx;$('go').style.setProperty('--p',Math.min(100,t/mx*100)+'%')}if($('dcalc'))$('dcalc').textContent=calcAdvice(f);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));document.querySelectorAll('#dlg [data-sv]').forEach(b=>b.setAttribute('aria-pressed',String((f.s||'')===b.dataset.sv)));if(S.sheet==='price'&&$('sheet').open)j()};
+const refreshDetail=()=>{const f=F.get(S.open);if(!f||!$('dlg').open)return;const a=val(f,S.c),t=f.t||0;if($('dcur'))$('dcur').textContent=a?won(a):'—';if($('dok'))$('dok').hidden=!(a&&t&&t>=a);if($('go')){const mx=Math.max(50000,Math.ceil(Math.max(a,t)*1.6/10000)*10000);$('go').max=mx;$('go').style.setProperty('--p',Math.min(100,t/mx*100)+'%')}if($('pchartOpen'))$('pchartOpen').innerHTML=priceChart(f,t,S.c);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));document.querySelectorAll('#dlg [data-sv]').forEach(b=>b.setAttribute('aria-pressed',String((f.s||'')===b.dataset.sv)));if(S.sheet==='price'&&$('sheet').open)j()};
 const setCond=()=>{document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===S.c)));refreshDetail()};
 const bindDetail=f=>{
  if($('dpick'))$('dpick').onclick=()=>{if(HERO===f.id)return toast('이미 대표로 서 있어요');if(setHero(f.id)){draw();toast('대표로 세웠어요');openDetail(f.id,true)}};
  $('go').oninput=e=>{const v=+e.target.value;$('dtt').textContent=v?won(v):'목표 없음';e.target.style.setProperty('--p',Math.min(100,v/+e.target.max*100)+'%')};
  $('go').onchange=e=>{const v=+e.target.value;if(put(f.id,{t:v}))openDetail(f.id,true)};
+ if($('pchartOpen'))$('pchartOpen').onclick=()=>{const b=$('tgtbox');if(!b)return;const o=b.hidden;b.hidden=!o;$('pchartOpen').setAttribute('aria-expanded',String(o))};
  $('ao').onclick=()=>{const own=f.s=='o';const go=()=>{$('dlg').close();S.tab=2;S.sw=f.w;keep();draw();scrollTo(0,0);requestAnimationFrame(()=>{const el=document.querySelector(`.slot[data-f="${f.id}"]`);el&&el.scrollIntoView({block:'center'})})};if(own){go();return}if(put(f.id,{s:'o'},'진열장에 넣었어요'))go()};
  if($('aw'))$('aw').onclick=()=>{if(put(f.id,{s:f.s=='w'?'':'w'},f.s=='w'?'위시에서 뺐어요':'위시에 넣었어요'))openDetail(f.id,true)};
  document.querySelectorAll('#dlg [data-sv]').forEach(b=>b.onclick=()=>{const v=b.dataset.sv,cur=f.s||'',next=cur===v?'':v,msg=next==='o'?'보유로 표시했어요':next==='r'?'예약으로 표시했어요':next==='w'?'위시에 넣었어요':v==='o'?'보유에서 뺐어요':v==='r'?'예약을 풀었어요':'위시에서 뺐어요';if(put(f.id,{s:next},msg))openDetail(f.id,true)});
@@ -1170,8 +1207,7 @@ const bindPrice=f=>{const yen=()=>$('p_s').value=='메루카리',rate=()=>{const
  $('pf').oninput=yn;$('p_r').onchange=()=>{if(rate())try{localStorage.setItem('case-yen',rate())}catch{}};yn();
  $('pf').onsubmit=e=>{e.preventDefault();if(yen()&&!rate())return toast('환율을 숫자로 적어 주세요');const v=yen()?Math.round(num('p_v')*rate()/100):num('p_v');if(!v||v>1e8)return toast('가격을 숫자로 적어 주세요');if(put(f.id,{px:[...(F.get(f.id).px||[]),{d:today(),v,c:S.c,src:$('p_s').value}].slice(-60)},'기록했어요')){$('p_v').value='';yn();openDetail(f.id,true);j()}};
  $('log').onclick=e=>{const b=e.target.closest('[data-x]');if(b){if(put(f.id,{px:(F.get(f.id).px||[]).filter((_,i)=>i!=b.dataset.x)},'기록을 지웠어요')){openDetail(f.id,true);j()}}};
- const cc=S.calc[f.id]||{};$('pr').value=cc.pr||'';$('tr').value=cc.tr||'1000';
- $('pr').oninput=$('tr').oninput=j;};
+};
 const bindMemo=f=>{
  $('msave').onclick=()=>{put(f.id,{memo:$('memo').value.trim()},'메모를 저장했어요')};
  if($('ph'))$('ph').onchange=async e=>{const b=e.target.files[0];if(!b)return;toast('사진을 넣는 중이에요');try{const a=await assets.upload(await shrink(b));if(put(f.id,{ph:a.id},'사진을 넣었어요')){openDetail(f.id,true);openSheet('memo')}}catch(x){toast(x?.message&&x.code?x.message:'이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
@@ -1184,11 +1220,7 @@ const j=()=>{const f=F.get(S.open);if(!f)return;const a0=val(f,S.c),fbm=!f.mp&&!
  if($('why')){const wsrc=mp?mpSrc(f):'';$('why').textContent=mp?(ref?(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''} · ${wsrc} 참고 시세와는 별개`:`${cn} 기록은 아직 없어요 · 아래에 적으면 여기에 따로 계산돼요`):(l.length?`${wsrc} 최근 거래 · 내 기록 ${l.length}건도 함께 계산`:`${wsrc} 최근 거래 · 상태가 섞인 참고 값`)):fbm?`${fbm.src} ${fbm.unit} 기준 · 아래 3곳 가격 비교 참고`:(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''}`:'팔린 값을 아래에 적으면 여기에 나와요.');}
  if($('ok'))$('ok').innerHTML=a&&f.t>=a?'<span class="oksoft">목표가 이하</span>':'';
  if($('log'))$('log').innerHTML=l.slice(0,8).map(p=>`<li><span><b class="num">${(+p.v).toLocaleString()}</b>원 <span class="dim">${esc(p.src)} · ${+p.d.slice(5,7)}월 ${+p.d.slice(8)}일</span></span><button data-x="${p.i}" type="button">지우기</button></li>`).join('');
- if(!$('pr'))return;const p=num('pr'),t=num('tr')||1000;S.calc[f.id]={pr:p,tr:t};const q=a?p/a:0;
- $('pr').placeholder=a?`예: ${a}`:'예: 15000';
- $('say').textContent=p?a?(q<=.9?'싸요. 사도 좋아요':q<=1.1?'보통 가격이에요':'비싸요. 다른 곳을 보세요')+(p==a?'':` (거래가보다 ${Math.abs(p-a).toLocaleString()}원 ${p<a?'쌈':'비쌈'})`):'거래가를 적으면 싼지 알려 줘요':'';
- const lim=p&&a?Math.min(p,a):p||a,k=t?Math.floor(lim/t):0;$('cnt').textContent=k?k+'번':'';$('say2').textContent=k?'까지만 뽑으세요. 그 뒤로는 사는 게 싸요.':lim?'한 번 값이 더 비싸요. 사는 게 나아요.':'매장 가격을 넣어 보세요.';
- if($('dcalc'))$('dcalc').textContent=calcAdvice(f);};
+};
 const openSheet=kind=>{const f=F.get(S.open);if(!f)return;S.sheet=kind;$('sheet').innerHTML=sheetHTML(f,kind);if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0;if(kind==='price'){bindPrice(f);j()}else if(kind==='memo'){bindMemo(f)}};
 const isPlain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const pxKey=p=>`${p.d||''}|${p.v??''}|${p.c??0}|${p.src||''}`;
@@ -1471,9 +1503,10 @@ $('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet='';S.csh
 })();
 const start=async d=>{try{const sv=JSON.parse(localStorage.getItem('case-nav')||'{}');if(sv&&typeof sv=='object')Object.assign(S,sv)}catch{}if(![0,1,2,3,4].includes(S.tab)||S.tab==2)S.tab=0;S.htab=htabOf();S.hsort=hsortOf();if(d&&d.v)S={...S,...d};S.hwork=hworkOf();const re=S.open,rv=S.v;S.open='';
 try{HERO=localStorage.getItem('case-hero')||''}catch{}
-const[rc,rs,rp,rm]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null),fetch('market.json').catch(()=>null)]);
+const[rc,rs,rp,rm,rh]=await Promise.all([fetch('catalog.json'),fetch('schedule.json').catch(()=>null),fetch('prices.json').catch(()=>null),fetch('market.json').catch(()=>null),fetch('history.json').catch(()=>null)]);
 try{const o=rp&&rp.ok?await rp.json():null;if(o&&o.items){PR=Object.fromEntries(Object.entries(o.items).filter(([,v])=>Array.isArray(v)&&v[1]>0&&v[2]>0));PSRC=o.src||PSRC}}catch{PR={}}
 try{const o=rm&&rm.ok?await rm.json():null;MK=o&&o.items?o:{items:{}}}catch{MK={items:{}}}
+try{const o=rh&&rh.ok?await rh.json():null;HIST=o&&o.items?o:{items:{}}}catch{HIST={items:{}}}
 CAT=(await rc.json()).map(f=>({...f,s0:f.s,s:''}));DUP=Object.fromEntries(CAT.filter(f=>f.dup).map(f=>[f.id,f.dup]));try{SCH=rs&&rs.ok?await rs.json():[]}catch{SCH=[]}if(!Array.isArray(SCH))SCH=[];parseSched();
 merge();draw();if(re){openDetail(re);S.v=rv;vals()}
 const slow=setTimeout(()=>{if(!ready)toast('저장한 내용을 아직 못 불러왔어요. 인터넷을 확인해 주세요')},10000);
