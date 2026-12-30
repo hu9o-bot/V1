@@ -33,6 +33,10 @@ if mk:
     want_mk = {'shu2', 'shu248', 'shu583', 'shu590', 'shu712', 'shu717', 'shu720', 'shu724'}
     miss_mk = want_mk - set(mki)
     if miss_mk: bad.append('market.json 에 8종이 빠졌어요: ' + ', '.join(sorted(miss_mk)))
+    # PR 54: 위시 23종 (박스 1 + 피규어 22) — 시트에 전부 들어 있고, 빈 값 대신 거래 없음+조사 날짜를 명시
+    wish23 = ['shu723', 'h02b9167', 'h5a12737', 'he60d9d0', 'shu161', 'shu163', 'shu164', 'shu165', 'shu17', 'shu20', 'shu21', 'shu22', 'shu185', 'shu186', 'shu187', 'shu193', 'shu207', 'shu92', 'shu99', 'shu438', 'shu439', 'shu463', 'shu474']
+    miss_w23 = [k for k in wish23 if k not in mki]
+    if miss_w23: bad.append('market.json 에 위시 23종이 빠졌어요: ' + ', '.join(miss_w23))
     cids = {x['id'] for x in c}
     mfx = mk.get('fx_jpy_100') or 0
     # PR 50: 달러 환율·면세 기준액 (미화 150달러 = 199,920원, 2026-12-30 SMBS 1,332.80원)
@@ -48,22 +52,50 @@ if mk:
             if plat not in v: bad.append(f'market.json {k}: {plat} 칸이 없어요')
         mc = v.get('mercari')
         if mc:
-            if not (isinstance(mc.get('jpy'), int) and mc['jpy'] > 0): bad.append(f'market.json {k} 메루카리 jpy 가 없어요')
-            elif mfx and mc.get('krw') != jsround(mc['jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 원화 환산이 달라요')
-            if mc.get('ask_jpy'):
-                if mfx and mc.get('ask_krw') != jsround(mc['ask_jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 판매중 최저 원화 환산이 달라요')
-            if not str(mc.get('url') or '').startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} 메루카리 링크가 없어요')
-            for uu in (mc.get('urls') or []):
-                if not str(uu).startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} urls 링크가 메루카리 상품이 아니에요: {uu}')
-            if k == 'shu590':
-                if mc.get('jpy') == 8222: bad.append('market.json shu590 에 오래된 ¥8,222 가 남아 있어요')
-                if '중앙값' not in str(mc.get('note') or ''): bad.append('market.json shu590 note 에 중앙값 산출 근거가 없어요')
-                if len(mc.get('urls') or []) < 3: bad.append('market.json shu590 에 판매완료 출처 URL 이 3건 미만이에요')
+            if mc.get('kind') == 'none':
+                if not mc.get('note'): bad.append(f'market.json {k} 메루카리 none 사유가 없어요')
+            else:
+                if not (isinstance(mc.get('jpy'), int) and mc['jpy'] > 0): bad.append(f'market.json {k} 메루카리 jpy 가 없어요')
+                elif mfx and mc.get('krw') != jsround(mc['jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 원화 환산이 달라요')
+                if mc.get('ask_jpy'):
+                    if mfx and mc.get('ask_krw') != jsround(mc['ask_jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 판매중 최저 원화 환산이 달라요')
+                if not str(mc.get('url') or '').startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} 메루카리 링크가 없어요')
+                for uu in (mc.get('urls') or []):
+                    if not str(uu).startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} urls 링크가 메루카리 상품이 아니에요: {uu}')
+                sj = mc.get('sold_jpy') or []
+                if sj:
+                    if len(sj) != len(mc.get('urls') or []): bad.append(f'market.json {k} sold_jpy 와 urls 수가 달라요')
+                    else:
+                        ss = sorted(sj); nn = len(ss)
+                        med = ss[nn // 2] if nn % 2 else (ss[nn // 2 - 1] + ss[nn // 2]) / 2
+                        if jsround(med) != mc.get('jpy'): bad.append(f'market.json {k} jpy 가 판매완료 중앙값과 달라요: {med} vs {mc.get("jpy")}')
+                        if '중앙값' not in str(mc.get('note') or ''): bad.append(f'market.json {k} note 에 중앙값 근거가 없어요')
+                if k == 'shu590':
+                    if mc.get('jpy') == 8222: bad.append('market.json shu590 에 오래된 ¥8,222 가 남아 있어요')
+                    if '중앙값' not in str(mc.get('note') or ''): bad.append('market.json shu590 note 에 중앙값 산출 근거가 없어요')
+                    if len(mc.get('urls') or []) < 3: bad.append('market.json shu590 에 판매완료 출처 URL 이 3건 미만이에요')
         for plat in ('kream', 'bunjang'):
             o = v.get(plat)
             if o:
-                if o.get('krw_lo', o.get('krw')) is None and o.get('krw_hi', o.get('krw')) is None and not (plat == 'kream' and o.get('note')): bad.append(f'market.json {k} {plat} 가격이 없어요')
+                if o.get('kind') == 'none' and not o.get('note'): bad.append(f'market.json {k} {plat} 거래 없음 사유가 없어요')
+                if o.get('krw_lo', o.get('krw')) is None and o.get('krw_hi', o.get('krw')) is None and not (plat == 'kream' and o.get('note')) and not (o.get('kind') == 'none' and o.get('note')): bad.append(f'market.json {k} {plat} 가격이 없어요')
                 if o.get('url') is not None and not str(o.get('url')).startswith('https://'): bad.append(f'market.json {k} {plat} 링크가 https 가 아니에요')
+                for uu in (o.get('urls') or []):
+                    if not str(uu).startswith('https://'): bad.append(f'market.json {k} {plat} urls 링크가 https 가 아니에요: {uu}')
+    # PR 54: 위시 23종 — 거래 없음은 '거래 없음' 문구 + 조사 날짜(2026-12-30) 명시, 실측 값은 원본 링크 필수
+    for k in wish23:
+        v = mki.get(k)
+        if not isinstance(v, dict): continue
+        for plat in ('mercari', 'kream', 'bunjang'):
+            o = v.get(plat)
+            if o is None:
+                bad.append(f'market.json {k} {plat} 칸이 null 이에요 (거래 없음 + 조사 날짜 명시 필요)'); continue
+            if o.get('kind') == 'none':
+                if '거래 없음' not in str(o.get('note') or ''): bad.append(f'market.json {k} {plat} note 에 거래 없음 문구가 없어요')
+                if o.get('date') != '2026-12-30': bad.append(f'market.json {k} {plat} 조사 날짜가 없어요')
+            else:
+                if not o.get('url'): bad.append(f'market.json {k} {plat} 원본 링크가 없어요')
+                if o.get('date') != '2026-12-30': bad.append(f'market.json {k} {plat} 조사 날짜가 없어요')
     # PR 51: 위시 박스 4종 (shu580·shu585·shu595·shu755) — 메루카리 판매완료 중앙값 · KREAM · 국내/번개장터
     for k in ('shu580', 'shu585', 'shu595', 'shu755'):
         if k not in mki:
