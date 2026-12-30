@@ -26,6 +26,8 @@ else:
         mk = json.loads(mkp.read_text(encoding='utf-8'))
     except Exception:
         bad.append('app/market.json 을 읽지 못해요')
+def mkHasPrice(o):
+    return bool(o) and (o.get('krw_lo', o.get('krw')) is not None or o.get('krw_hi', o.get('krw')) is not None)
 if mk:
     mki = mk.get('items') if isinstance(mk.get('items'), dict) else {}
     want_mk = {'shu2', 'shu248', 'shu583', 'shu590', 'shu712', 'shu717', 'shu720', 'shu724'}
@@ -60,8 +62,28 @@ if mk:
         for plat in ('kream', 'bunjang'):
             o = v.get(plat)
             if o:
-                if o.get('krw_lo', o.get('krw')) is None and o.get('krw_hi', o.get('krw')) is None: bad.append(f'market.json {k} {plat} 가격이 없어요')
+                if o.get('krw_lo', o.get('krw')) is None and o.get('krw_hi', o.get('krw')) is None and not (plat == 'kream' and o.get('note')): bad.append(f'market.json {k} {plat} 가격이 없어요')
                 if o.get('url') is not None and not str(o.get('url')).startswith('https://'): bad.append(f'market.json {k} {plat} 링크가 https 가 아니에요')
+    # PR 51: 위시 박스 4종 (shu580·shu585·shu595·shu755) — 메루카리 판매완료 중앙값 · KREAM · 국내/번개장터
+    for k in ('shu580', 'shu585', 'shu595', 'shu755'):
+        if k not in mki:
+            bad.append(f'market.json 에 위시 박스 {k} 가 없어요'); continue
+        v = mki[k]; mc = v.get('mercari') or {}
+        sj = mc.get('sold_jpy') or []
+        if len(sj) < 3: bad.append(f'market.json {k} 판매완료 표본이 3건 미만이에요')
+        elif len(sj) != len(mc.get('urls') or []): bad.append(f'market.json {k} sold_jpy 와 urls 수가 달라요')
+        else:
+            ss = sorted(sj); nn = len(ss)
+            med = ss[nn // 2] if nn % 2 else (ss[nn // 2 - 1] + ss[nn // 2]) / 2
+            if jsround(med) != mc.get('jpy'): bad.append(f'market.json {k} jpy 가 판매완료 중앙값과 달라요: {med} vs {mc.get("jpy")}')
+        if '중앙값' not in str(mc.get('note') or ''): bad.append(f'market.json {k} note 에 중앙값 근거가 없어요')
+        kr = v.get('kream')
+        if kr and kr.get('note') and mkHasPrice(kr) is False:
+            if not str(kr.get('url') or '').startswith('https://kream.co.kr/products/'): bad.append(f'market.json {k} KREAM 상품 링크가 없어요')
+        krc = v.get('kr')
+        if krc:
+            if not (isinstance(krc.get('krw'), int) and krc['krw'] > 0): bad.append(f'market.json {k} 국내샵 krw 가 없어요')
+            if not str(krc.get('url') or '').startswith('https://'): bad.append(f'market.json {k} 국내샵 링크가 없어요')
 if mtp.is_file() and mkp.is_file() and mtp.read_bytes() != mkp.read_bytes():
     bad.append('trial/market.json 이 app/market.json 과 바이트가 달라요')
 try:
@@ -576,6 +598,48 @@ if sync_playwright:
                     mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
                     mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
                 mc1.close()
+                # PR 51: prices.json 시세가 없는 위시 박스 4종 → 홈 박스 위시 줄에 market.json 폴백(직구 총액·출처 배지)
+                seedw = {k: {'s': 'w', 'u': i + 1} for i, k in enumerate(('shu580', 'shu585', 'shu595', 'shu755'))}
+                wc = b.new_context(viewport={'width': 390, 'height': 844})
+                wg = wc.new_page(); we = []
+                wg.on('pageerror', lambda e: we.append('pageerror: ' + str(e)))
+                wg.add_init_script("localStorage.setItem('case-local', JSON.stringify(%s));" % json.dumps(seedw))
+                wg.goto(f'http://127.0.0.1:{msv.server_port}/'); wg.wait_for_timeout(1200)
+                wg.click('#view [data-htab="box"]'); wg.wait_for_timeout(450)
+                wt = wg.inner_text('#view')
+                if wg.locator('.wrow').count() != 4: we.append('위시 박스 4종 줄이 4개가 아니에요')
+                if '시세 없음' in wt: we.append('위시 박스 4종에 시세 없음이 남아 있어요')
+                for wid in ('shu580', 'shu585', 'shu595', 'shu755'):
+                    wj = mk['items'][wid]['mercari']['jpy']; wexp = mk_imp(wj, rt)['total']
+                    sel = f'.wrow .wbtn[data-f="{wid}"]'
+                    if not wg.locator(sel).count(): we.append(f'{wid} 위시 줄이 없어요'); continue
+                    row = wg.inner_text(sel); lab = f"{wexp / 10000:.1f}만원"
+                    if lab not in row: we.append(f'{wid} 위시 줄 폴백 금액이 달라요: {lab}')
+                    if wg.locator(sel + ' .psrc').count() != 1 or '메루카리' not in wg.inner_text(sel + ' .psrc'): we.append(f'{wid} 위시 줄 출처 배지가 없어요')
+                    if '직구 총액' not in row: we.append(f'{wid} 위시 줄에 직구 총액 표시가 없어요')
+                if wg.locator('.wrow .wdate').count() != 4: we.append('위시 박스 4종 줄에 기준 날짜가 없어요')
+                wg.locator('.wrow .wbtn[data-f="shu585"]').click(); wg.wait_for_timeout(450)
+                wg.locator('#dlg [data-sheet="price"]').first.click(); wg.wait_for_timeout(450)
+                mb = wg.inner_text('#mpbox')
+                if '메루카리 직구 총액' not in mb or '시세 없음' in mb: we.append('shu585 거래 시세 시트에 메루카리 직구 총액 폴백이 없어요')
+                if '시세 없음' in wg.inner_text('#pp'): we.append('shu585 상세 대표가가 시세 없음으로 남아 있어요')
+                kc = wg.inner_text('#mkcard') if wg.locator('#mkcard').count() else ''
+                if '거래 없음' not in kc or '즉시구매가 없음' not in kc: we.append('shu585 KREAM 거래 없음(상품 페이지 있음) 표시가 없어요')
+                if 'kream.co.kr/products/1216101' not in wg.inner_html('#mkcard'): we.append('shu585 KREAM 상품 링크가 없어요')
+                wg.locator('#sheet [data-sheetclose]').click(); wg.wait_for_timeout(200)
+                wg.locator('#dlg [data-dclose]').click(); wg.wait_for_timeout(200)
+                wg.locator('.wrow .wbtn[data-f="shu595"]').click(); wg.wait_for_timeout(450)
+                wg.locator('#dlg [data-sheet="price"]').first.click(); wg.wait_for_timeout(450)
+                c595 = wg.inner_text('#mkcard')
+                if '73,000' not in c595 or '81,000' not in c595 or '즉시구매 73,000원' not in c595: we.append('shu595 KREAM 체결 범위·즉시구매가가 없어요')
+                if '80,000원' not in c595: we.append('shu595 번개장터 80,000원이 없어요')
+                if '78,000원' not in c595: we.append('shu595 국내샵 78,000원이 없어요')
+                if wg.evaluate('document.documentElement.scrollWidth') > 390: we.append('위시 폴백 화면이 옆으로 넘쳐요')
+                wg.locator('#sheet [data-sheetclose]').click(); wg.wait_for_timeout(200)
+                wg.locator('#dlg [data-dclose]').click(); wg.wait_for_timeout(200)
+                wg.set_viewport_size({'width': 320, 'height': 568}); wg.wait_for_timeout(350)
+                if wg.evaluate('document.documentElement.scrollWidth') > 320: we.append('320px 에서 위시 폴백 화면이 옆으로 넘쳐요')
+                wc.close()
                 # 합성 market.json: 실거래 최저 배지(메루카리/KREAM)와 번개장터 판매 희망가 제외 확인
                 mctx = b.new_context(viewport={'width': 390, 'height': 844})
                 mp = mctx.new_page(); mpe = []
