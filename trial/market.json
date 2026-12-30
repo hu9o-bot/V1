@@ -392,6 +392,1476 @@
         "note": "빌디바이드 비스크돌 그비돌 시즌2 미개봉 카드 박스 (シュリンクあり·수량 3) · 배송비 30,000원 별도"
       },
       "kr": null
+    },
+    "shu723": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 7000,
+        "krw": 57336,
+        "url": "https://jp.mercari.com/item/m67199815479",
+        "urls": [
+          "https://jp.mercari.com/item/m67199815479",
+          "https://jp.mercari.com/item/m75256729507",
+          "https://jp.mercari.com/item/m19574884209",
+          "https://jp.mercari.com/item/m91250002881",
+          "https://jp.mercari.com/item/m51702047024",
+          "https://jp.mercari.com/item/m79347899205",
+          "https://jp.mercari.com/item/m18408002516",
+          "https://jp.mercari.com/item/m81737426994",
+          "https://jp.mercari.com/item/m36403953233",
+          "https://jp.mercari.com/item/m86970779360",
+          "https://jp.mercari.com/item/m88339486304",
+          "https://jp.mercari.com/item/m38644309245",
+          "https://jp.mercari.com/item/m77688408860",
+          "https://jp.mercari.com/item/m60640966344",
+          "https://jp.mercari.com/item/m35349627161",
+          "https://jp.mercari.com/item/m77537563250",
+          "https://jp.mercari.com/item/m29652968546",
+          "https://jp.mercari.com/item/m74846296919"
+        ],
+        "sold_jpy": [
+          6600,
+          6600,
+          6700,
+          6799,
+          6800,
+          6800,
+          6900,
+          6999,
+          7000,
+          7000,
+          7000,
+          7000,
+          7000,
+          7000,
+          7000,
+          7100,
+          7200,
+          7399
+        ],
+        "note": "최근 미개봉 1박스(シュリンク付き) 판매완료 18건 중앙값 (2026-12-23~30 · アビスアイ·BOXなし·일괄·30パック 제외) · 판매중 최저 ¥6,650 (1BOX シュリンク付き新品)",
+        "ask_jpy": 6650,
+        "ask_krw": 54469,
+        "ask_url": "https://jp.mercari.com/item/m77864493605"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 53000,
+        "krw_lo": 53000,
+        "krw_hi": 63000,
+        "ask_krw": 59000,
+        "bid_krw": 53000,
+        "url": "https://kream.co.kr/products/769747",
+        "note": "거래 1,709건 · 최근 체결 5건 (12/30 53,000원 · 54,000원 · 56,000원 · 63,000원 · 60,000원 · 일반배송) · 즉시구매 최저 59,000원 (1건) · 구매 희망가 최고 53,000원 (1건, 다음 52,000원·51,000원×4) · 일어판 1박스(30팩)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 64600,
+        "krw_hi": 120000,
+        "url": "https://m.bunjang.co.kr/products/465704649",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465704649",
+          "https://m.bunjang.co.kr/products/441223652",
+          "https://m.bunjang.co.kr/products/440807393",
+          "https://m.bunjang.co.kr/products/431053355",
+          "https://m.bunjang.co.kr/products/463222864",
+          "https://m.bunjang.co.kr/products/462013357",
+          "https://m.bunjang.co.kr/products/444450100"
+        ],
+        "note": "일판 미개봉 1박스 판매 7건 (64,600~120,000원) · 64,600원 441223652 · 65,000원 465704649(대표)·440807393 · 80,000원 431053355(슈링크 없음·미개봉) · 100,000원 463222864·462013357 · 120,000원 444450100 · 90팩 일괄(407569412)은 제외"
+      }
+    },
+    "h02b9167": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 반프레스토 10주년 기념 피규어 프로젝트 2027-03 발매 예정, 2026-12-30 기준 판매완료 0건"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 매물 없음 (2026-12-30 조회, 2027-03 발매 예정 · 10주년 쿠지 구작만 검색됨)"
+      }
+    },
+    "h5a12737": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 반프레스토 10주년 기념 피규어 프로젝트 2027-03 발매 예정, 2026-12-30 기준 판매완료 0건"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 매물 없음 (2026-12-30 조회, 2027-03 발매 예정 · 10주년 쿠지 구작만 검색됨)"
+      }
+    },
+    "he60d9d0": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 반프레스토 10주년 기념 피규어 프로젝트 2027-04 발매 예정, 2026-12-30 기준 판매완료 0건"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 매물 없음 (2026-12-30 조회, 2027-04 발매 예정 · 10주년 쿠지 구작만 검색됨)"
+      }
+    },
+    "shu161": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 48600,
+        "krw": 398073,
+        "url": "https://jp.mercari.com/item/m41518057350",
+        "urls": [
+          "https://jp.mercari.com/item/m51214424580",
+          "https://jp.mercari.com/item/m58203376369",
+          "https://jp.mercari.com/item/m91617545740",
+          "https://jp.mercari.com/item/m48104527530",
+          "https://jp.mercari.com/item/m87557060080",
+          "https://jp.mercari.com/item/m93050814685",
+          "https://jp.mercari.com/item/m30684350203",
+          "https://jp.mercari.com/item/m98572175868",
+          "https://jp.mercari.com/item/m41518057350",
+          "https://jp.mercari.com/item/m81559995795",
+          "https://jp.mercari.com/item/m29841081869",
+          "https://jp.mercari.com/item/m92243509677",
+          "https://jp.mercari.com/item/m70162002797",
+          "https://jp.mercari.com/item/m75056411497",
+          "https://jp.mercari.com/item/m83468126954",
+          "https://jp.mercari.com/item/m78690377622",
+          "https://jp.mercari.com/item/m26604131255"
+        ],
+        "sold_jpy": [
+          45500,
+          46000,
+          46666,
+          47000,
+          47000,
+          47300,
+          48000,
+          48500,
+          48600,
+          49999,
+          49999,
+          50780,
+          50999,
+          51000,
+          52999,
+          53333,
+          54999
+        ],
+        "note": "최근 新品未使用(c1) 단품 판매완료 17건 중앙값 (2026-11-29~12-28 · 스피리테일 토가 -Villain- 1/7 · Sepia·개봉·전시 제외) · 판매중 최저 ¥36,400 (개봉 c5)",
+        "ask_jpy": 36400,
+        "ask_krw": 298145,
+        "ask_url": "https://jp.mercari.com/item/2JYThGfRzpwz9dvPJvk3hE"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회, 스피리테일 토가 검색 0건)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 600000,
+        "krw_hi": 630000,
+        "url": "https://m.bunjang.co.kr/products/465277516",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465277516",
+          "https://m.bunjang.co.kr/products/444956298"
+        ],
+        "note": "스피리테일 토가 히미코 미개봉 2건 (600,000~630,000원) · 600,000원 465277516(대표, 특전) · 630,000원 444956298(미개봉 특전) · 개봉·전시(420,000원)·Sepia ver·해외대행 제외"
+      }
+    },
+    "shu163": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 48888,
+        "krw": 400432,
+        "url": "https://jp.mercari.com/item/m80458075002",
+        "urls": [
+          "https://jp.mercari.com/item/m77065877539",
+          "https://jp.mercari.com/item/m31099165119",
+          "https://jp.mercari.com/item/m95070170999",
+          "https://jp.mercari.com/item/m99570873153",
+          "https://jp.mercari.com/item/m85521253335",
+          "https://jp.mercari.com/item/2JaVSSirVCC4PSwhGoBeqo",
+          "https://jp.mercari.com/item/m58315480832",
+          "https://jp.mercari.com/item/m91984809185",
+          "https://jp.mercari.com/item/m42856235978",
+          "https://jp.mercari.com/item/m80458075002",
+          "https://jp.mercari.com/item/m69549268038"
+        ],
+        "sold_jpy": [
+          38000,
+          40000,
+          42300,
+          43000,
+          47777,
+          48888,
+          49999,
+          49999,
+          49999,
+          50000,
+          51111
+        ],
+        "note": "최근 新品未使用(c1) 단품 판매완료 11건 중앙값 (2026-11-30~12-29 · 스피리테일 토가 -Duffel Coat- 1/7) · 판매중 최저 ¥34,162 (중고 c3)",
+        "ask_jpy": 34162,
+        "ask_krw": 279814,
+        "ask_url": "https://jp.mercari.com/item/2JYrbPGHyZnDC97g7mtwep"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회, 반프레스토 G&G 더플코트만 검색됨)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 460000,
+        "krw_hi": 500000,
+        "url": "https://m.bunjang.co.kr/products/465538413",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465538413",
+          "https://m.bunjang.co.kr/products/436739230"
+        ],
+        "note": "스피리테일 토가 히미코 더플코트 미개봉 2건 (460,000~500,000원) · 460,000원 465538413(대표, 미개봉) · 500,000원 436739230(미개봉, 특전파츠) · G&G 프라이즈·개봉·하자품·해외대행 제외"
+      }
+    },
+    "shu164": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 47389,
+        "krw": 388154,
+        "url": "https://jp.mercari.com/item/m52515078931",
+        "urls": [
+          "https://jp.mercari.com/item/m52515078931",
+          "https://jp.mercari.com/item/m92379578391",
+          "https://jp.mercari.com/item/m85909981860",
+          "https://jp.mercari.com/item/m99292737259"
+        ],
+        "sold_jpy": [
+          46400,
+          47000,
+          47777,
+          48000
+        ],
+        "note": "최근 新品未使用(c1) 단품 판매완료 4건 중앙값 (2026-11-14~12-28 · FREEing B-style 토가 1/4) · 판매중 ¥65,807 1건",
+        "ask_jpy": 65807,
+        "ask_krw": 539012,
+        "ask_url": "https://jp.mercari.com/item/m44903085659"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 미개봉 매물 없음 (2026-12-30 조회 · FREEing 1/4 개봉전시 1건 420,000원(465307449)은 개봉품이라 제외)"
+      }
+    },
+    "shu165": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 53000,
+        "krw": 434112,
+        "url": "https://jp.mercari.com/item/m36524717758",
+        "urls": [
+          "https://jp.mercari.com/item/m10825537865",
+          "https://jp.mercari.com/item/m77440492008",
+          "https://jp.mercari.com/item/m13924675992",
+          "https://jp.mercari.com/item/m12633032178",
+          "https://jp.mercari.com/item/m44161924342",
+          "https://jp.mercari.com/item/m19149794010",
+          "https://jp.mercari.com/item/m32467997101",
+          "https://jp.mercari.com/item/m90411916392",
+          "https://jp.mercari.com/item/m83911353670",
+          "https://jp.mercari.com/item/m19544129201",
+          "https://jp.mercari.com/item/m88492237552",
+          "https://jp.mercari.com/item/m36524717758",
+          "https://jp.mercari.com/item/m18739377583",
+          "https://jp.mercari.com/item/m61727659435"
+        ],
+        "sold_jpy": [
+          49999,
+          51000,
+          51499,
+          51800,
+          52222,
+          52222,
+          52999,
+          53000,
+          54999,
+          55555,
+          55800,
+          55999,
+          56000,
+          58500
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 14건 중앙값 (2026-10-08~12-29 · ANO-BAMEN 少女のエゴ) · 판매중 최저 ¥45,000 (c4)",
+        "ask_jpy": 45000,
+        "ask_krw": 368586,
+        "ask_url": "https://jp.mercari.com/item/m35915864867"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 600000,
+        "krw_hi": 630000,
+        "url": "https://m.bunjang.co.kr/products/465001876",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465001876",
+          "https://m.bunjang.co.kr/products/465005837",
+          "https://m.bunjang.co.kr/products/445973529"
+        ],
+        "note": "소녀의 에고 미개봉 3건 (600,000~630,000원) · 600,000원 465001876(대표) · 610,000원 445973529 · 630,000원 465005837 · 구매글(417953003) 제외"
+      }
+    },
+    "shu17": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 23555,
+        "krw": 192934,
+        "url": "https://jp.mercari.com/item/m45867716189",
+        "urls": [
+          "https://jp.mercari.com/item/m97628062600",
+          "https://jp.mercari.com/item/m86750761822",
+          "https://jp.mercari.com/item/m37584541856",
+          "https://jp.mercari.com/item/m45867716189",
+          "https://jp.mercari.com/item/m49471271893",
+          "https://jp.mercari.com/item/m31302242213",
+          "https://jp.mercari.com/item/m96005139695"
+        ],
+        "sold_jpy": [
+          21500,
+          22000,
+          23100,
+          23555,
+          23999,
+          24000,
+          24700
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 7건 중앙값 (2026-11-14~12-29 · 1탄 A賞 레제, 2탄 A賞 오기재 3건 제외) · 판매중 최저 ¥15,200 (c1)",
+        "ask_jpy": 15200,
+        "ask_krw": 124500,
+        "ask_url": "https://jp.mercari.com/item/m40257357857"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 389000,
+        "krw_lo": 319000,
+        "krw_hi": 420000,
+        "ask_krw": 389000,
+        "bid_krw": 266000,
+        "url": "https://kream.co.kr/products/621946",
+        "note": "거래 42건 · 최근 체결 5건 (26/12/28 389,000원 · 26/12/22 420,000원 · 26/11/02 390,000원 · 26/10/04 370,000원 · 26/06/20 319,000원) · 즉시구매 최저 389,000원 (1건, 다음 390,000원) · 구매 희망가 최고 266,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 380000,
+        "krw_hi": 390000,
+        "url": "https://m.bunjang.co.kr/products/465729114",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465729114",
+          "https://m.bunjang.co.kr/products/462921207"
+        ],
+        "note": "1탄 A賞 레제 미개봉 2건 (380,000~390,000원 · 배송비 별도 30,000원) · 380,000원 465729114(대표) · 390,000원 462921207 · 단순개봉·판본 불명·세트 제외"
+      }
+    },
+    "shu20": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 12894,
+        "krw": 105612,
+        "url": "https://jp.mercari.com/item/m51630092538",
+        "urls": [
+          "https://jp.mercari.com/item/m51630092538",
+          "https://jp.mercari.com/item/m70520554017",
+          "https://jp.mercari.com/item/2JaoGBphx9id2qVLooD3Yd",
+          "https://jp.mercari.com/item/m66002176040",
+          "https://jp.mercari.com/item/m80223824563",
+          "https://jp.mercari.com/item/m29366793956",
+          "https://jp.mercari.com/item/m92694601547",
+          "https://jp.mercari.com/item/m64643966060",
+          "https://jp.mercari.com/item/m17783078834",
+          "https://jp.mercari.com/item/m55035056694",
+          "https://jp.mercari.com/item/m45464010040",
+          "https://jp.mercari.com/item/m62116380961",
+          "https://jp.mercari.com/item/m19898120337",
+          "https://jp.mercari.com/item/m64127028673",
+          "https://jp.mercari.com/item/m79117148770",
+          "https://jp.mercari.com/item/m96844193538",
+          "https://jp.mercari.com/item/m36564869206",
+          "https://jp.mercari.com/item/m21626484010",
+          "https://jp.mercari.com/item/m84896584536",
+          "https://jp.mercari.com/item/m45789223059",
+          "https://jp.mercari.com/item/m42241896475",
+          "https://jp.mercari.com/item/m67804586677",
+          "https://jp.mercari.com/item/m92384314067",
+          "https://jp.mercari.com/item/m98576487418",
+          "https://jp.mercari.com/item/m35740732986",
+          "https://jp.mercari.com/item/m90731955618",
+          "https://jp.mercari.com/item/m76304473252",
+          "https://jp.mercari.com/item/m96472155121",
+          "https://jp.mercari.com/item/m99980359364",
+          "https://jp.mercari.com/item/m45621005514"
+        ],
+        "sold_jpy": [
+          12000,
+          12222,
+          12222,
+          12250,
+          12499,
+          12500,
+          12500,
+          12500,
+          12500,
+          12500,
+          12650,
+          12800,
+          12800,
+          12800,
+          12888,
+          12900,
+          12900,
+          12900,
+          12999,
+          13000,
+          13000,
+          13000,
+          13000,
+          13055,
+          13333,
+          14000,
+          14250,
+          14500,
+          14500,
+          14999
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 30건 중앙값 (2026-11-15~12-29 · 2탄 A賞 덴지&레제) · 판매중 최저 ¥13,300 (c1)",
+        "ask_jpy": 13300,
+        "ask_krw": 108938,
+        "ask_url": "https://jp.mercari.com/item/m18716849591"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 120000,
+        "krw_lo": 120000,
+        "krw_hi": 124000,
+        "ask_krw": 130000,
+        "bid_krw": 90000,
+        "url": "https://kream.co.kr/products/988497",
+        "note": "거래 15건 · 최근 체결 5건 (26/12/28 120,000원 · 26/12/26 123,000원 · 26/12/23 124,000원 · 26/12/15 122,000원 · 26/12/14 120,000원) · 즉시구매 최저 130,000원 (1건, 다음 155,000원) · 구매 희망가 최고 90,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 90000,
+        "krw_hi": 150000,
+        "url": "https://m.bunjang.co.kr/products/441751973",
+        "urls": [
+          "https://m.bunjang.co.kr/products/441751973",
+          "https://m.bunjang.co.kr/products/465148762",
+          "https://m.bunjang.co.kr/products/462375018",
+          "https://m.bunjang.co.kr/products/441474789",
+          "https://m.bunjang.co.kr/products/457534789",
+          "https://m.bunjang.co.kr/products/462829546"
+        ],
+        "note": "2탄 A賞 덴지&레제 미개봉 6건 (90,000~150,000원) · 90,000원 441751973(대표) · 100,000원 465148762 · 130,000원 462375018 · 135,000원 441474789 · 140,000원 457534789(배송비 3,000원 별도) · 150,000원 462829546 · 단순개봉·개봉품 제외"
+      }
+    },
+    "shu21": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 12800,
+        "krw": 104842,
+        "url": "https://jp.mercari.com/item/m83217938657",
+        "urls": [
+          "https://jp.mercari.com/item/m93805295224",
+          "https://jp.mercari.com/item/m32636015729",
+          "https://jp.mercari.com/item/m77331649507",
+          "https://jp.mercari.com/item/m57673542182",
+          "https://jp.mercari.com/item/m50942006190",
+          "https://jp.mercari.com/item/m13963376799",
+          "https://jp.mercari.com/item/m93935453144",
+          "https://jp.mercari.com/item/m67544217996",
+          "https://jp.mercari.com/item/m49878845189",
+          "https://jp.mercari.com/item/m64507647296",
+          "https://jp.mercari.com/item/m92557493357",
+          "https://jp.mercari.com/item/m69531617725",
+          "https://jp.mercari.com/item/m83217938657",
+          "https://jp.mercari.com/item/m36352136813",
+          "https://jp.mercari.com/item/m15673895969",
+          "https://jp.mercari.com/item/m47426507777",
+          "https://jp.mercari.com/item/m14386704404",
+          "https://jp.mercari.com/item/m76801655218",
+          "https://jp.mercari.com/item/m48755486360",
+          "https://jp.mercari.com/item/m78903442316",
+          "https://jp.mercari.com/item/m92632641113",
+          "https://jp.mercari.com/item/m70540126838",
+          "https://jp.mercari.com/item/m24145884196",
+          "https://jp.mercari.com/item/m58998254939",
+          "https://jp.mercari.com/item/m55622407016",
+          "https://jp.mercari.com/item/m75488683480",
+          "https://jp.mercari.com/item/m11010394400",
+          "https://jp.mercari.com/item/m16128065851",
+          "https://jp.mercari.com/item/m71400051734",
+          "https://jp.mercari.com/item/m67883438956",
+          "https://jp.mercari.com/item/m23037922425",
+          "https://jp.mercari.com/item/m91614930176",
+          "https://jp.mercari.com/item/m62424211646",
+          "https://jp.mercari.com/item/m96085678995",
+          "https://jp.mercari.com/item/m10618630010",
+          "https://jp.mercari.com/item/m95185735469",
+          "https://jp.mercari.com/item/m85128266477",
+          "https://jp.mercari.com/item/m28334358748",
+          "https://jp.mercari.com/item/m23420992492",
+          "https://jp.mercari.com/item/m20957948252",
+          "https://jp.mercari.com/item/m89612221765",
+          "https://jp.mercari.com/item/m99213774655",
+          "https://jp.mercari.com/item/m93153362456",
+          "https://jp.mercari.com/item/m59538533396",
+          "https://jp.mercari.com/item/m85767692253",
+          "https://jp.mercari.com/item/m26187801783"
+        ],
+        "sold_jpy": [
+          11500,
+          11800,
+          11999,
+          11999,
+          12000,
+          12222,
+          12222,
+          12222,
+          12300,
+          12400,
+          12499,
+          12500,
+          12500,
+          12500,
+          12500,
+          12500,
+          12500,
+          12500,
+          12555,
+          12599,
+          12666,
+          12700,
+          12800,
+          12800,
+          12800,
+          12800,
+          12999,
+          12999,
+          12999,
+          13000,
+          13000,
+          13000,
+          13200,
+          13299,
+          13333,
+          13333,
+          13400,
+          13500,
+          13500,
+          13500,
+          13650,
+          13800,
+          13800,
+          13800,
+          13980,
+          13999
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 46건 중앙값 (2026-11-15~12-30 · 2탄 B賞 레제 MASTERLISE) · 판매중 최저 ¥13,599 (c1)",
+        "ask_jpy": 13599,
+        "ask_krw": 111387,
+        "ask_url": "https://jp.mercari.com/item/m15110559436"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 123000,
+        "krw_lo": 123000,
+        "krw_hi": 136000,
+        "ask_krw": 137000,
+        "bid_krw": 125000,
+        "url": "https://kream.co.kr/products/988498",
+        "note": "거래 45건 · 최근 체결 5건 (12/30 123,000원 · 26/12/28 136,000원 · 26/12/27 125,000원 · 26/12/25 136,000원 · 26/12/21 129,000원) · 즉시구매 최저 137,000원 (1건, 다음 143,000원) · 구매 희망가 최고 125,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 95000,
+        "krw_hi": 209000,
+        "url": "https://m.bunjang.co.kr/products/465228013",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465228013",
+          "https://m.bunjang.co.kr/products/452304356",
+          "https://m.bunjang.co.kr/products/432881782",
+          "https://m.bunjang.co.kr/products/462772206",
+          "https://m.bunjang.co.kr/products/446718017"
+        ],
+        "note": "2탄 B賞 레제 MASTERLISE 미개봉 5건 (95,000~209,000원) · 95,000원 465228013(대표) · 110,000원 452304356 · 150,000원 432881782 · 160,000원 462772206 · 209,000원 446718017(해외배송) · 예약(현물 아님)·개봉품 제외"
+      }
+    },
+    "shu22": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 13999,
+        "krw": 114663,
+        "url": "https://jp.mercari.com/item/m72265276385",
+        "urls": [
+          "https://jp.mercari.com/item/m51851281233",
+          "https://jp.mercari.com/item/m41803490803",
+          "https://jp.mercari.com/item/m37452516876",
+          "https://jp.mercari.com/item/m13444691466",
+          "https://jp.mercari.com/item/m37092588492",
+          "https://jp.mercari.com/item/m72265276385",
+          "https://jp.mercari.com/item/m98753665944",
+          "https://jp.mercari.com/item/m29072237555",
+          "https://jp.mercari.com/item/m32620066865",
+          "https://jp.mercari.com/item/m14845609283",
+          "https://jp.mercari.com/item/m53786989296",
+          "https://jp.mercari.com/item/m49171899039",
+          "https://jp.mercari.com/item/m36765775883",
+          "https://jp.mercari.com/item/m85718389797",
+          "https://jp.mercari.com/item/m32790462009",
+          "https://jp.mercari.com/item/m10604089520",
+          "https://jp.mercari.com/item/m68423724839",
+          "https://jp.mercari.com/item/m56529610554",
+          "https://jp.mercari.com/item/m99328248532",
+          "https://jp.mercari.com/item/m32317678599",
+          "https://jp.mercari.com/item/m68881125807",
+          "https://jp.mercari.com/item/m51241338624",
+          "https://jp.mercari.com/item/m31024377194",
+          "https://jp.mercari.com/item/m57190704354",
+          "https://jp.mercari.com/item/m26592371646",
+          "https://jp.mercari.com/item/m59604207677",
+          "https://jp.mercari.com/item/m79537946780",
+          "https://jp.mercari.com/item/m14907431590",
+          "https://jp.mercari.com/item/m58800000423",
+          "https://jp.mercari.com/item/m71236854319",
+          "https://jp.mercari.com/item/m99411827440",
+          "https://jp.mercari.com/item/m38094857794",
+          "https://jp.mercari.com/item/m67383452590"
+        ],
+        "sold_jpy": [
+          12999,
+          13199,
+          13300,
+          13333,
+          13500,
+          13500,
+          13533,
+          13555,
+          13600,
+          13699,
+          13700,
+          13800,
+          13800,
+          13888,
+          13900,
+          13999,
+          13999,
+          14000,
+          14000,
+          14100,
+          14200,
+          14300,
+          14433,
+          14444,
+          14444,
+          14500,
+          14850,
+          14888,
+          14999,
+          14999,
+          14999,
+          14999,
+          15000
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 33건 중앙값 (2026-11-25~12-30 · 2탄 라스트원상 체인소맨&빔 MEGAIMPACT 스페셜컬러ver.) · 판매중 최저 ¥15,370 (중고 c3)",
+        "ask_jpy": 15370,
+        "ask_krw": 125893,
+        "ask_url": "https://jp.mercari.com/item/2JZz9io5XVxiGVUyFTvCpa"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 149000,
+        "krw_lo": 144000,
+        "krw_hi": 153000,
+        "ask_krw": 170000,
+        "bid_krw": 132000,
+        "url": "https://kream.co.kr/products/988499",
+        "note": "거래 13건 · 최근 체결 5건 (26/12/28 149,000원 · 26/12/27 145,000원 · 26/12/19 144,000원 · 26/12/07 149,000원 · 26/11/24 153,000원) · 즉시구매 최저 170,000원 (1건, 다음 180,000원) · 구매 희망가 최고 132,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 165000,
+        "krw_hi": 230000,
+        "url": "https://m.bunjang.co.kr/products/440731657",
+        "urls": [
+          "https://m.bunjang.co.kr/products/440731657",
+          "https://m.bunjang.co.kr/products/442022322",
+          "https://m.bunjang.co.kr/products/464354737"
+        ],
+        "note": "2탄 라스트원상(스페셜컬러ver.) 미개봉 3건 (165,000~230,000원) · 165,000원 440731657(대표) · 180,000원 442022322 · 230,000원 464354737(스페셜컬러 명시) · 1탄·개봉·세트 제외"
+      }
+    },
+    "shu185": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 6600,
+        "krw": 54059,
+        "url": "https://jp.mercari.com/item/m25219332481",
+        "urls": [
+          "https://jp.mercari.com/item/m25219332481",
+          "https://jp.mercari.com/item/m29003114535",
+          "https://jp.mercari.com/item/m38611995897",
+          "https://jp.mercari.com/item/m82881502954",
+          "https://jp.mercari.com/item/m44087663619",
+          "https://jp.mercari.com/item/m46929685529"
+        ],
+        "sold_jpy": [
+          2900,
+          3500,
+          6200,
+          7000,
+          11000,
+          12000
+        ],
+        "note": "최근 ARTFX J 爆豪勝己 원판 단품 판매완료 6건 중앙값 (2026-10-01~12-12 · Ver.2·限定 제외, 개봉·중고 포함 c1~c5) · 판매중 최저 ¥5,100 (중고 c3)",
+        "ask_jpy": 5100,
+        "ask_krw": 41773,
+        "ask_url": "https://jp.mercari.com/item/oo6aT6fjQhcwFMxX9tSJiU"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 150000,
+        "krw_hi": 150000,
+        "url": "https://m.bunjang.co.kr/products/455858486",
+        "urls": [
+          "https://m.bunjang.co.kr/products/455858486"
+        ],
+        "note": "미개봉 1건 (150,000원 · 특전헤드 포함, 455858486) · 개봉(100,000원 등)·박스 없음·예약(2027년 1분기) 제외"
+      }
+    },
+    "shu186": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 7854,
+        "krw": 64331,
+        "url": "https://jp.mercari.com/item/m58343574698",
+        "urls": [
+          "https://jp.mercari.com/item/m58343574698",
+          "https://jp.mercari.com/item/m32199111008",
+          "https://jp.mercari.com/item/Jy4rcThvHegLXQvLDQdhGN",
+          "https://jp.mercari.com/item/m78382780200",
+          "https://jp.mercari.com/item/2JUPeEfTEYTi4JSCg3eUt4",
+          "https://jp.mercari.com/item/m15424513334",
+          "https://jp.mercari.com/item/2JXdLSRkKuiu6967Yg2AWM",
+          "https://jp.mercari.com/item/2JVvijEySRZ9zon3kiqXGR"
+        ],
+        "sold_jpy": [
+          3200,
+          3800,
+          6533,
+          7150,
+          8558,
+          13500,
+          14570,
+          14999
+        ],
+        "note": "최근 ARTFX J 轟焦凍 원판 단품 판매완료 8건 중앙값 (2026-10-01~12-01 · 냉염백인·Ver.2·25만원 이상 제외, 개봉·중고 포함 c1~c5) · 판매중 최저 ¥4,131 (중고 c3)",
+        "ask_jpy": 4131,
+        "ask_krw": 33836,
+        "ask_url": "https://jp.mercari.com/item/2JakytiQUiaaFPbnatGm5d"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회 · 냉염백인 1201774만 등록)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 미개봉 매물 없음 (2026-12-30 조회 · 개봉품 70,000~90,000원과 냉염백인/Ver.2 미개봉만 있어 제외)"
+      }
+    },
+    "shu187": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 6400,
+        "krw": 52421,
+        "url": "https://jp.mercari.com/item/m15738136007",
+        "urls": [
+          "https://jp.mercari.com/item/m15738136007",
+          "https://jp.mercari.com/item/m94120707519",
+          "https://jp.mercari.com/item/m35257998849",
+          "https://jp.mercari.com/item/m65141007961"
+        ],
+        "sold_jpy": [
+          6000,
+          6200,
+          6600,
+          6725
+        ],
+        "note": "최근 ARTFX J 麗日お茶子 원판 단품 판매완료 4건 중앙값 (2026-09-05~10-29 · Ver.2·限定 제외, 개봉·중고 c3~c5) · 판매중 최저 ¥13,044 (중고 c3)",
+        "ask_jpy": 13044,
+        "ask_krw": 106841,
+        "ask_url": "https://jp.mercari.com/item/2JYQaZjDxcheB4XanR9Gej"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 미개봉 매물 없음 (2026-12-30 조회 · 개봉 70,000원·상태 미표기 100,000원 제외)"
+      }
+    },
+    "shu193": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 10490,
+        "krw": 85921,
+        "url": "https://jp.mercari.com/item/m22443128605",
+        "urls": [
+          "https://jp.mercari.com/item/m22443128605",
+          "https://jp.mercari.com/item/m87374127034",
+          "https://jp.mercari.com/item/m89787260902",
+          "https://jp.mercari.com/item/m94673891957",
+          "https://jp.mercari.com/item/m64116053265",
+          "https://jp.mercari.com/item/m96779670219",
+          "https://jp.mercari.com/item/m47760839088",
+          "https://jp.mercari.com/item/m38683231740",
+          "https://jp.mercari.com/item/m63152857892",
+          "https://jp.mercari.com/item/m48188369151"
+        ],
+        "sold_jpy": [
+          5300,
+          6000,
+          7102,
+          8888,
+          10000,
+          10980,
+          10999,
+          11000,
+          11500,
+          12500
+        ],
+        "note": "최근 ARTFX J トガヒミコ 단품 판매완료 10건 중앙값 (2026-10-01~12-29 · 개봉·중고 포함 c1~c5, POP UP GARAGE 제외) · 판매중 최저 ¥6,900 (c4)",
+        "ask_jpy": 6900,
+        "ask_krw": 56517,
+        "ask_url": "https://jp.mercari.com/item/m82825831865"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 200000,
+        "krw_hi": 330000,
+        "url": "https://m.bunjang.co.kr/products/465571754",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465571754",
+          "https://m.bunjang.co.kr/products/453015466"
+        ],
+        "note": "ARTFX J 토가 히미코 미개봉 2건 (200,000~330,000원) · 200,000원 465571754(대표) · 330,000원 453015466(특전 포함) · 개봉전시(160,000원) 제외"
+      }
+    },
+    "shu207": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 32500,
+        "krw": 266201,
+        "url": "https://jp.mercari.com/item/m59252977668",
+        "urls": [
+          "https://jp.mercari.com/item/m77786802922",
+          "https://jp.mercari.com/item/m59252977668",
+          "https://jp.mercari.com/item/m24904456051"
+        ],
+        "sold_jpy": [
+          30000,
+          32500,
+          36900
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 3건 중앙값 (2026-10-18~12-05 · S-FIRE 토가 히미코 1/8) · 판매중 최저 ¥30,999 (c3)",
+        "ask_jpy": 30999,
+        "ask_krw": 253907,
+        "ask_url": "https://jp.mercari.com/item/m94539688419"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "url": null,
+        "note": "거래 없음 — KREAM 미등록 (2026-12-30 조회)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 400000,
+        "krw_hi": 400000,
+        "url": "https://m.bunjang.co.kr/products/459025245",
+        "urls": [
+          "https://m.bunjang.co.kr/products/459025245"
+        ],
+        "note": "미개봉 1건 (400,000원 · 에스파이어 토가 미개봉 택포, 459025245) · 개봉양품(420,000원, 422354072) 제외"
+      }
+    },
+    "shu92": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 4444,
+        "krw": 36400,
+        "url": "https://jp.mercari.com/item/m99932709923",
+        "urls": [
+          "https://jp.mercari.com/item/m68433409693",
+          "https://jp.mercari.com/item/m83468538627",
+          "https://jp.mercari.com/item/m56712948382",
+          "https://jp.mercari.com/item/m46844821586",
+          "https://jp.mercari.com/item/m23328627138",
+          "https://jp.mercari.com/item/m36224472540",
+          "https://jp.mercari.com/item/m55133420933",
+          "https://jp.mercari.com/item/m94123245407",
+          "https://jp.mercari.com/item/m74973846730",
+          "https://jp.mercari.com/item/m37597318367",
+          "https://jp.mercari.com/item/m61227939618",
+          "https://jp.mercari.com/item/m18053956538",
+          "https://jp.mercari.com/item/m49340780435",
+          "https://jp.mercari.com/item/m42706524063",
+          "https://jp.mercari.com/item/m88027354506",
+          "https://jp.mercari.com/item/m74631481151",
+          "https://jp.mercari.com/item/m61548634948",
+          "https://jp.mercari.com/item/m27762477106",
+          "https://jp.mercari.com/item/m79831189623",
+          "https://jp.mercari.com/item/m25186017513",
+          "https://jp.mercari.com/item/m25464919671",
+          "https://jp.mercari.com/item/m67299766480",
+          "https://jp.mercari.com/item/m50111376418",
+          "https://jp.mercari.com/item/m71529029285",
+          "https://jp.mercari.com/item/m77010048442",
+          "https://jp.mercari.com/item/m85019486262",
+          "https://jp.mercari.com/item/m43211749457",
+          "https://jp.mercari.com/item/m75825783506",
+          "https://jp.mercari.com/item/m16392449172",
+          "https://jp.mercari.com/item/m99932709923",
+          "https://jp.mercari.com/item/m74542590886"
+        ],
+        "sold_jpy": [
+          2499,
+          3910,
+          3990,
+          4000,
+          4100,
+          4199,
+          4199,
+          4200,
+          4200,
+          4200,
+          4200,
+          4250,
+          4300,
+          4300,
+          4400,
+          4444,
+          4499,
+          4499,
+          4500,
+          4500,
+          4500,
+          4500,
+          4500,
+          4550,
+          4555,
+          4580,
+          4777,
+          4800,
+          4800,
+          4900,
+          4999
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 31건 중앙값 (2026-11-15~12-30 · 幸せの上に B賞 토가 히미코 MASTERLISE) · 판매중 최저 ¥3,522 (중고 c3)",
+        "ask_jpy": 3522,
+        "ask_krw": 28848,
+        "ask_url": "https://jp.mercari.com/item/2JYWuJYHEiEs2uqQQFGorc"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 65000,
+        "krw_lo": 65000,
+        "krw_hi": 85000,
+        "ask_krw": 76000,
+        "bid_krw": 49000,
+        "url": "https://kream.co.kr/products/703365",
+        "note": "거래 4건 · 최근 체결 4건 (26/06/12 65,000원 · 26/05/08 85,000원 · 26/02/10 75,000원 · 25/12/12 80,000원) · 즉시구매 최저 76,000원 (1건, 다음 100,000원) · 구매 희망가 최고 49,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 40000,
+        "krw_hi": 70000,
+        "url": "https://m.bunjang.co.kr/products/465592785",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465592785",
+          "https://m.bunjang.co.kr/products/431999745",
+          "https://m.bunjang.co.kr/products/465219382"
+        ],
+        "note": "행복의 위에 B상 토가 히미코 미개봉 3건 (40,000~70,000원) · 40,000원 465592785(대표) · 70,000원 431999745·465219382 · 개봉품(34,900~50,000원) 제외"
+      }
+    },
+    "shu99": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 13950,
+        "krw": 114262,
+        "url": "https://jp.mercari.com/item/m91447130836",
+        "urls": [
+          "https://jp.mercari.com/item/m91447130836",
+          "https://jp.mercari.com/item/m69074731861",
+          "https://jp.mercari.com/item/m92404627560",
+          "https://jp.mercari.com/item/m45970902870",
+          "https://jp.mercari.com/item/m60744985701",
+          "https://jp.mercari.com/item/m92807663213",
+          "https://jp.mercari.com/item/m55671314484",
+          "https://jp.mercari.com/item/m53126890500",
+          "https://jp.mercari.com/item/m34167069599",
+          "https://jp.mercari.com/item/m47414918507",
+          "https://jp.mercari.com/item/m57583056089",
+          "https://jp.mercari.com/item/m61755382321",
+          "https://jp.mercari.com/item/m56985865245",
+          "https://jp.mercari.com/item/m69145844639",
+          "https://jp.mercari.com/item/m80915388929",
+          "https://jp.mercari.com/item/m82546666593",
+          "https://jp.mercari.com/item/m16233738294",
+          "https://jp.mercari.com/item/m20249827759",
+          "https://jp.mercari.com/item/m56854866335",
+          "https://jp.mercari.com/item/m52246841820"
+        ],
+        "sold_jpy": [
+          12599,
+          13000,
+          13000,
+          13399,
+          13500,
+          13500,
+          13800,
+          13800,
+          13880,
+          13900,
+          13999,
+          13999,
+          14000,
+          14000,
+          14444,
+          14799,
+          14999,
+          15000,
+          15555,
+          19700
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 20건 중앙값 (2026-11-25~12-30 · 幸せの上に ラストワン賞/ダブルチャンス 麗日お茶子VS渡我被身子 Revible Moment) · 판매중 최저 ¥11,000 (c5)",
+        "ask_jpy": 11000,
+        "ask_krw": 90099,
+        "ask_url": "https://jp.mercari.com/item/2JbaQ3JeoE6jKgMoATaxnA"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 156000,
+        "krw_lo": 154000,
+        "krw_hi": 156000,
+        "ask_krw": 160000,
+        "bid_krw": 100000,
+        "url": "https://kream.co.kr/products/703371",
+        "note": "거래 2건 · 최근 체결 2건 (26/09/11 156,000원 · 26/09/04 154,000원) · 즉시구매 최저 160,000원 (1건) · 구매 희망가 최고 100,000원 (1건, 다음 85,000원)"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "note": "거래 없음 — 매물 없음 (2026-12-30 조회 · 검색되는 라스트원은 다른 쿠지(그녀들의 이야기·빌런 아카데미아)라 제외)"
+      }
+    },
+    "shu438": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 21500,
+        "krw": 176102,
+        "url": "https://jp.mercari.com/item/m30174806549",
+        "urls": [
+          "https://jp.mercari.com/item/m42666094927",
+          "https://jp.mercari.com/item/m38300343492",
+          "https://jp.mercari.com/item/m88259005862",
+          "https://jp.mercari.com/item/m72745116126",
+          "https://jp.mercari.com/item/m30174806549",
+          "https://jp.mercari.com/item/m58570129508",
+          "https://jp.mercari.com/item/m99560307304"
+        ],
+        "sold_jpy": [
+          20000,
+          20000,
+          20800,
+          21500,
+          21999,
+          21999,
+          22000
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 7건 중앙값 (2026-11-15~12-30 · 40th 其之一 A賞 巻一 DRAGON BALL COMICS VIGNETTE) · 판매중 실매물 없음(空箱·POP만)"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 350000,
+        "krw_lo": 215000,
+        "krw_hi": 350000,
+        "ask_krw": 250000,
+        "bid_krw": 167000,
+        "url": "https://kream.co.kr/products/720233",
+        "note": "거래 10건 · 최근 체결 5건 (26/12/22 350,000원 · 26/11/22 215,000원 · 26/10/06 260,000원 · 261,000원 · 26/10/05 262,000원) · 즉시구매 최저 250,000원 (1건, 다음 268,000원) · 구매 희망가 최고 167,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 230000,
+        "krw_hi": 250000,
+        "url": "https://m.bunjang.co.kr/products/465115632",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465115632",
+          "https://m.bunjang.co.kr/products/465465897"
+        ],
+        "note": "40주년 1탄 A賞 巻一 미개봉 2건 (230,000~250,000원) · 230,000원 465115632(대표) · 250,000원 465465897(만화 표지 일러스트) · 비현물(447076692)·개봉·2탄 A상 제외"
+      }
+    },
+    "shu439": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 13000,
+        "krw": 106480,
+        "url": "https://jp.mercari.com/item/m33590844138",
+        "urls": [
+          "https://jp.mercari.com/item/m51206053519",
+          "https://jp.mercari.com/item/m20969976730",
+          "https://jp.mercari.com/item/m33590844138"
+        ],
+        "sold_jpy": [
+          12000,
+          13000,
+          15000
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 3건 중앙값 (2026-12-13~12-25 · 40th 其之一 B賞 巻四十二 VIGNETTE) · 판매중 최저 ¥11,000 (c4)",
+        "ask_jpy": 11000,
+        "ask_krw": 90099,
+        "ask_url": "https://jp.mercari.com/item/m26541944427"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 120000,
+        "krw_lo": 120000,
+        "krw_hi": 160000,
+        "ask_krw": 154000,
+        "bid_krw": 60000,
+        "url": "https://kream.co.kr/products/720234",
+        "note": "거래 6건 · 최근 체결 5건 (26/12/03 120,000원 · 26/11/16 155,000원 · 26/10/06 160,000원 · 26/07/14 155,000원 · 26/05/17 135,000원) · 즉시구매 최저 154,000원 (1건, 다음 155,000원) · 구매 희망가 최고 60,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 215000,
+        "krw_hi": 215000,
+        "url": "https://m.bunjang.co.kr/products/404343918",
+        "urls": [
+          "https://m.bunjang.co.kr/products/404343918"
+        ],
+        "note": "40주년 1탄 B賞 42권 VIGNETTE 미개봉 1건 (215,000원, 404343918) · 개봉양품(120,000원, 435157215)·2탄 B상(손오공/베지터) 제외"
+      }
+    },
+    "shu463": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 16444,
+        "krw": 134690,
+        "url": "https://jp.mercari.com/item/m46422490609",
+        "urls": [
+          "https://jp.mercari.com/item/m12797388473",
+          "https://jp.mercari.com/item/m98460046187",
+          "https://jp.mercari.com/item/m15419677578",
+          "https://jp.mercari.com/item/m93289443066",
+          "https://jp.mercari.com/item/m60141515336",
+          "https://jp.mercari.com/item/2JVeDsqGz9V6DEtNQ9dEJ9",
+          "https://jp.mercari.com/item/m13611921420",
+          "https://jp.mercari.com/item/m57255467245",
+          "https://jp.mercari.com/item/m64882291304",
+          "https://jp.mercari.com/item/m46422490609",
+          "https://jp.mercari.com/item/m10376045829",
+          "https://jp.mercari.com/item/m78636545115",
+          "https://jp.mercari.com/item/m75918979859",
+          "https://jp.mercari.com/item/m52003175586",
+          "https://jp.mercari.com/item/m32551746405",
+          "https://jp.mercari.com/item/2JaAr6n8Cg3sfcdVFVmCLh",
+          "https://jp.mercari.com/item/m66160435167",
+          "https://jp.mercari.com/item/m65405593312",
+          "https://jp.mercari.com/item/m12544185277",
+          "https://jp.mercari.com/item/m45287554610",
+          "https://jp.mercari.com/item/m37081193208",
+          "https://jp.mercari.com/item/m41811499455",
+          "https://jp.mercari.com/item/m80085654917"
+        ],
+        "sold_jpy": [
+          14000,
+          14333,
+          14500,
+          15000,
+          15200,
+          15555,
+          15600,
+          16000,
+          16000,
+          16000,
+          16300,
+          16444,
+          16500,
+          16666,
+          16666,
+          16999,
+          16999,
+          17000,
+          17500,
+          17700,
+          17755,
+          17777,
+          20000
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 23건 중앙값 (2026-11-15~12-30 · スペクタクルバトル E賞 손오공&손오반) · 판매중 최저 ¥16,160 (c1)",
+        "ask_jpy": 16160,
+        "ask_krw": 132363,
+        "ask_url": "https://jp.mercari.com/item/2JZpVjCn9hg69zCnK2LNbc"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 99000,
+        "krw_lo": 97000,
+        "krw_hi": 110000,
+        "ask_krw": 100000,
+        "bid_krw": 71000,
+        "url": "https://kream.co.kr/products/1026484",
+        "note": "거래 6건 · 최근 체결 5건 (26/12/28 99,000원 · 26/11/28 97,000원 · 26/10/15 98,000원 · 26/09/10 108,000원 · 26/09/05 110,000원) · 즉시구매 최저 100,000원 (1건, 다음 170,000원) · 구매 희망가 최고 71,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 89000,
+        "krw_hi": 90000,
+        "url": "https://m.bunjang.co.kr/products/465085133",
+        "urls": [
+          "https://m.bunjang.co.kr/products/465085133",
+          "https://m.bunjang.co.kr/products/450877546"
+        ],
+        "note": "스펙터클 배틀 E賞 손오공&손오반 미개봉 2건 (89,000~90,000원) · 89,000원 465085133(대표) · 90,000원 450877546 · 다른 상(C·D·B·라스트원)·일괄 제외"
+      }
+    },
+    "shu474": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 23000,
+        "krw": 188388,
+        "url": "https://jp.mercari.com/item/m91983258349",
+        "urls": [
+          "https://jp.mercari.com/item/m78770813193",
+          "https://jp.mercari.com/item/m78070217515",
+          "https://jp.mercari.com/item/m77872809376",
+          "https://jp.mercari.com/item/m75792922778",
+          "https://jp.mercari.com/item/m22691290549",
+          "https://jp.mercari.com/item/m91983258349",
+          "https://jp.mercari.com/item/m45509176112",
+          "https://jp.mercari.com/item/m79458286396",
+          "https://jp.mercari.com/item/m93996183055",
+          "https://jp.mercari.com/item/m10064655923",
+          "https://jp.mercari.com/item/m49402238436",
+          "https://jp.mercari.com/item/m37978417359",
+          "https://jp.mercari.com/item/m37278216166",
+          "https://jp.mercari.com/item/m64432843665",
+          "https://jp.mercari.com/item/m88333091025",
+          "https://jp.mercari.com/item/2JaiFPDK4zZ2J7KMTKZU2u",
+          "https://jp.mercari.com/item/m88897784364",
+          "https://jp.mercari.com/item/m40440097202",
+          "https://jp.mercari.com/item/m18228448536",
+          "https://jp.mercari.com/item/m24310807212",
+          "https://jp.mercari.com/item/m15342683810",
+          "https://jp.mercari.com/item/m24904578361",
+          "https://jp.mercari.com/item/m93147156344",
+          "https://jp.mercari.com/item/m31169310061",
+          "https://jp.mercari.com/item/m61596976110",
+          "https://jp.mercari.com/item/m34965673679",
+          "https://jp.mercari.com/item/m60848787594",
+          "https://jp.mercari.com/item/m44086308169",
+          "https://jp.mercari.com/item/m46817302278",
+          "https://jp.mercari.com/item/m97735892372",
+          "https://jp.mercari.com/item/m75736525507",
+          "https://jp.mercari.com/item/m32784191233",
+          "https://jp.mercari.com/item/m36943845850",
+          "https://jp.mercari.com/item/m36169657029",
+          "https://jp.mercari.com/item/m45032083918",
+          "https://jp.mercari.com/item/m20033196935",
+          "https://jp.mercari.com/item/m29730044752",
+          "https://jp.mercari.com/item/m13123217321"
+        ],
+        "sold_jpy": [
+          19999,
+          21333,
+          21555,
+          21777,
+          22000,
+          22000,
+          22000,
+          22000,
+          22000,
+          22200,
+          22500,
+          22500,
+          22555,
+          22599,
+          22599,
+          22800,
+          22888,
+          22999,
+          23000,
+          23000,
+          23000,
+          23000,
+          23000,
+          23000,
+          23200,
+          23300,
+          23400,
+          23499,
+          23500,
+          23500,
+          23500,
+          24000,
+          24400,
+          24500,
+          25000,
+          25555,
+          25980,
+          28888
+        ],
+        "note": "최근 新品未使用(c1) 판매완료 38건 중앙값 (2026-11-15~12-30 · BATTLE OF THE SUPER SAIYAN A賞 초사이어인3 손오공 MASTERLISE) · 판매중 최저 ¥21,375 (중고 c3)",
+        "ask_jpy": 21375,
+        "ask_krw": 175078,
+        "ask_url": "https://jp.mercari.com/item/2JTbRjhDpqdeLUa3KuratC"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 150000,
+        "krw_lo": 150000,
+        "krw_hi": 205000,
+        "ask_krw": 179000,
+        "bid_krw": 100000,
+        "url": "https://kream.co.kr/products/718584",
+        "note": "거래 8건 · 최근 체결 5건 (26/10/11 150,000원 · 26/09/16 205,000원 · 26/09/15 200,000원 · 26/08/31 179,000원 · 26/06/12 189,000원) · 즉시구매 최저 179,000원 (1건, 다음 180,000원) · 구매 희망가 최고 100,000원"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw_lo": 100000,
+        "krw_hi": 159000,
+        "url": "https://m.bunjang.co.kr/products/463455308",
+        "urls": [
+          "https://m.bunjang.co.kr/products/463455308",
+          "https://m.bunjang.co.kr/products/461057703",
+          "https://m.bunjang.co.kr/products/465343645",
+          "https://m.bunjang.co.kr/products/459872051",
+          "https://m.bunjang.co.kr/products/457808882",
+          "https://m.bunjang.co.kr/products/462691460",
+          "https://m.bunjang.co.kr/products/463278360",
+          "https://m.bunjang.co.kr/products/465656095"
+        ],
+        "note": "초사이언의 싸움 A賞 초사이언3 손오공 미개봉 8건 (100,000~159,000원) · 100,000원 463455308(대표) · 120,000원 461057703·465343645 · 130,000원 459872051 · 140,000원 457808882 · 150,000원 462691460 · 155,000원 463278360 · 159,000원 465656095 · 다른 쿠지·개봉·세트 제외"
+      }
     }
   }
 }
