@@ -790,6 +790,12 @@ dialog#schprev .shbody{padding-top:2px}
 .scnoexact .num{font-weight:800}
 .sclist.fuzzy .scrow{border-style:dashed;border-color:#e6d9bf;background:#fffdf8;box-shadow:none}
 .scnear{flex:none;display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:#f3efe4;color:#7a6230;white-space:nowrap}
+/* PR #59: 확인 필요 후보(짧은 번호 OCR · 빗금 누락 보정) */
+.scchk{flex:none;display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:#efe8fb;color:#5b3a9a;white-space:nowrap}
+.scnoexact.scchkbox{background:#f5f2fc;border-color:#ddd2f5}
+.scnoexact.scchkbox b{color:#4a2d86}
+.scnoexact.scchkbox p{color:#5b4a86}
+.sclist.check .scrow{border-style:dashed;border-color:#ddd2f5;background:#fcfbff;box-shadow:none}
 .mkcond{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap;vertical-align:1px;margin-right:2px}
 </style>
 <header class="appbar"><div class="ab-in">
@@ -1071,6 +1077,7 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
 // ==== PR #56: 카드 번호 인식 1단계 — 촬영·사진 선택 → 번호 OCR → 후보 카드 ====
 // ==== PR #57: 번호 띠 크롭 미리보기·위치 슬라이더·Otsu/적응형 이진화 재시도·일본판 기준 참고가 배지 ====
 // ==== PR #58: 사진 선택 즉시 자동 읽기 · 라이브 카메라 카드 틀/번호 자리 ROI · 포켓몬 숫자/숫자 엄격 추출+분모 화이트리스트 · 세트 기호 우선 · 정확/비슷한 후보 분리 ====
+// ==== PR #59: 카메라 고해상도 요청·실제 해상도 표시 · 짧은 번호 OCR '일치' 차단 · 다단 번호 띠(65~95%) · 빗금(/) 누락 보정 '확인 필요' ====
 // 사진은 100% 기기 안에서만 읽는다: 외부 전송·저장 0. Tesseract.js(CDN)는 시트를 열었을 때만 동적으로 불러온다
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const SC_KO_NOTE='한글판 시세는 아직 별도 미연동이에요';
@@ -1080,7 +1087,10 @@ const jpRefBadge=()=>`<span class="jpref">${SC_JP_BADGE}</span>`;
 const SC_BAND_H=13,SC_TOP_DEF=82,SC_TOP_MIN=40,SC_TOP_MAX=87;
 // PR #58: 라이브 카메라 카드 틀(63×88) · 틀 안 하단 번호 자리(80~98%)
 const CAM_FH=0.78,CAM_AR=63/88,CAM_BAND_TOP=0.80,CAM_BAND_H=0.18;
-let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false,SCSTREAM=null,SCCAM=false,SCKBD=null;
+// PR #59: 다단 번호 띠(아래 65~95% 범위) · 4글자 이하 짧은 번호 OCR 오탐 차단 · 빗금 누락 보정 · 카메라 고해상도 요청
+const SC_MULTI_BANDS=[SC_TOP_DEF,74,65],SC_SHORT_MAX=4;
+const CAM_REQ_W=2560,CAM_REQ_H=1440,CAM_LOW_W=1280;
+let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false,SCSTREAM=null,SCCAM=false,SCKBD=null,SCVSIZE=[0,0];
 const scLoadTess=()=>{if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!TSP)TSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.async=true;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tesseract'));s.onerror=()=>{TSP=null;rej(new Error('tesseract-load'))};document.head.appendChild(s)});return TSP};
 const scProgress=p=>{const e=$('scprog');if(e)e.textContent=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
 const scGetWorker=()=>{if(SCW)return Promise.resolve(SCW);if(SCWP)return SCWP;SCWP=scLoadTess().then(T=>T.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')scProgress(m.progress||0)}})).then(async w=>{if(!SC_OPEN){try{w.terminate()}catch{};SCWP=null;throw new Error('closed')}await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/. +'});SCW=w;SCWP=null;return w}).catch(e=>{SCWP=null;throw e});return SCWP};
@@ -1134,21 +1144,49 @@ const scProbes=txt=>{const out=new Set(),add=s=>{const k=scKey(s);if(k.length>=3
  }
  return [...out]};
 // PR #58: 정확 일치(exact)와 비슷할 뿐인 후보(fuzzy)를 분리한다 — exact 가 없으면 fuzzy 만 돌려주고 일치 배지를 달지 않는다
-const scMatch=txt=>{const idx=scBuildIdx(),P=scPkBuild(),src=String(txt||'');const out=[];
- const pairs=scPkPairs(src),codes=scPkCodes(src),used=new Set();
+// PR #59: opt.ocr 이면 4글자 이하 짧은 번호는 '일치'로 올리지 않고 '확인 필요' 후보로 분리 · 빗금(/) 누락 숫자 보정도 '확인 필요'
+const scShortNo=no=>scKey(no).length<=SC_SHORT_MAX;
+// PR #59: 빗금(/)이 빠지고 숫자만 붙어 읽힌 경우 — 뒷자리가 도감의 실제 분모(총매수)와 맞고 앞자리 번호가 도감에 있으면 나눠 본다
+const scSlashSplits=txt=>{const P=scPkBuild(),out=[],seen=new Set();
+ const runs=String(txt||'').match(/\d+/g)||[];
+ for(const run of runs){if(run.length<4||run.length>7)continue;
+  for(let cut=1;cut<run.length;cut++){const a=run.slice(0,cut),b=run.slice(cut);
+   if(b.length<2||b.length>3)continue;const den3=b.padStart(3,'0');if(!P.dens.has(den3))continue;
+   const num=a.replace(/^0+/,'');if(!num||num.length>3)continue;
+   const key=(+num)+'/'+(+b);if(!P.byKey.get(key))continue;
+   const id=key+'|'+den3;if(seen.has(id))continue;seen.add(id);
+   out.push({num,den:b,den3,key,raw:num+'/'+b,digits:run});
+  }}
+ return out};
+const scMatch=(txt,opt)=>{const ocr=!!(opt&&opt.ocr),idx=scBuildIdx(),P=scPkBuild(),src=String(txt||'');const out=[];
+ const pairs=scPkPairs(src),codes=scPkCodes(src),used=new Set(),shortHits=[];
  const bad=pairs.filter(p=>!p.valid||!P.byKey.get(p.key)).map(p=>p.raw);
  // 1) 포켓몬: 숫자/숫자 모양 + 도감 분모 화이트리스트 + 실제 도감 번호가 있을 때만 정확 일치
  const exactPk=[];
  for(const p of pairs){if(!p.valid)continue;const sets=P.byKey.get(p.key);if(!sets||!sets.length)continue;
   const ordered=[...sets].sort((a,b)=>(codes.includes(b.code)?1:0)-(codes.includes(a.code)?1:0));
   let added=0;
-  for(let i=0;i<8&&added<3;i++)for(const s of ordered){if(added>=3)break;const it=s.cards[i];if(!it||used.has(it.c.id))continue;used.add(it.c.id);exactPk.push({id:it.c.id,c:it.c,st:it.st,score:1,exact:true,pk:true,setCode:s.code,setMatched:codes.includes(s.code)});added++}
+  for(let i=0;i<8&&added<3;i++)for(const s of ordered){if(added>=3)break;const it=s.cards[i];if(!it||used.has(it.c.id))continue;
+   if(ocr&&scShortNo(it.c.no)){if(shortHits.length<8)shortHits.push({m:it,raw:p.raw});continue}
+   used.add(it.c.id);exactPk.push({id:it.c.id,c:it.c,st:it.st,score:1,exact:true,pk:true,setCode:s.code,setMatched:codes.includes(s.code)});added++}
  }
  if(exactPk.length){out.push(...exactPk.slice(0,3));out.bad=bad;return out}
  // 2) 비포켓몬 정확 일치: 읽은 토큰/줄이 카드 번호 전체와 같은 경우
  const probes=scProbes(src),exact=[];
- for(const p of probes){if(exact.length>=3)break;for(const g of idx){if(exact.length>=3)break;if(g.pk||g.key!==p)continue;for(const m of g.cards){if(exact.length>=3)break;if(used.has(m.c.id))continue;used.add(m.c.id);exact.push({id:m.c.id,c:m.c,st:m.st,score:1,exact:true})}}}
+ for(const p of probes){if(exact.length>=3)break;for(const g of idx){if(exact.length>=3)break;if(g.pk||g.key!==p)continue;
+  if(ocr&&scShortNo(g.no)){for(const m of g.cards){if(shortHits.length<8)shortHits.push({m,raw:g.no})}continue}
+  for(const m of g.cards){if(exact.length>=3)break;if(used.has(m.c.id))continue;used.add(m.c.id);exact.push({id:m.c.id,c:m.c,st:m.st,score:1,exact:true})}}}
  if(exact.length){out.push(...exact.slice(0,3));out.bad=[];return out}
+ // 2.5) PR #59: 정확 일치가 없을 때만 '확인 필요' 후보 — OCR 짧은 번호 · 빗금 누락 보정 (절대 '일치'로 표시하지 않는다)
+ const checks=[],addCheck=(m,why,score,extra)=>{if(checks.length>=3||used.has(m.c.id))return;used.add(m.c.id);checks.push({id:m.c.id,c:m.c,st:m.st,score,exact:false,check:true,why,...extra})};
+ if(ocr)for(const h of shortHits){if(checks.length>=3)break;addCheck(h.m,'short',0.92,{raw:h.raw})}
+ for(const sp of scSlashSplits(src)){if(checks.length>=3)break;
+  const sets=P.byKey.get(sp.key)||[];if(!sets.length)continue;
+  const ordered=[...sets].sort((a,b)=>(codes.includes(b.code)?1:0)-(codes.includes(a.code)?1:0));
+  let added=0;
+  for(let i=0;i<8&&added<3;i++)for(const s of ordered){if(added>=3||checks.length>=3)break;const it=s.cards[i];if(!it||used.has(it.c.id))continue;addCheck(it,'slash',0.88,{pk:true,setCode:s.code,setMatched:codes.includes(s.code),raw:sp.raw,source:sp.digits});added++}
+ }
+ if(checks.length){out.push(...checks);out.bad=bad;return out}
  // 3) 비슷한 번호(fuzzy) — 완전 일치가 없을 때만. 점수가 높아도 exact 로 표시하지 않는다
  if(!probes.length){out.bad=bad;return out}
  const best=new Map();
@@ -1163,8 +1201,8 @@ const scMatch=txt=>{const idx=scBuildIdx(),P=scPkBuild(),src=String(txt||'');con
 
 // PR #57: 사진 → 캔버스 전처리. SCBAND(상단 %)부터 SC_BAND_H% 높이의 '번호 띠'만 좁게 잘라 확대한다
 // mode: 'g' 그레이스케일 대비 강화 · 'b' Otsu 이진화 · 'a' 국소 평균 적응형 이진화 · 'f' 전체 사진 대비 강화
-const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
- const roi=!!img.__scFull,full=mode==='f'||roi,top=full?0:Math.max(0,Math.min(SC_TOP_MAX,SCBAND)),bh=full?100:SC_BAND_H;
+const scPrep=(img,mode,deg,bandTop)=>{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ const roi=!!img.__scFull,full=mode==='f'||roi,bt=bandTop==null?SCBAND:bandTop,top=full?0:Math.max(0,Math.min(SC_TOP_MAX,Math.min(bt,100-SC_BAND_H))),bh=full?100:SC_BAND_H;
  const sx=0,sw=W,sy=Math.round(H*top/100),sh=full?H:Math.max(1,Math.round(H*(top+bh)/100)-sy);
  const tw=roi?99999:(full?1300:Math.min(3200,Math.round(1500*Math.max(1,0.25/(bh/100))))),maxS=roi?1:(full?3.4:4.2),scale=Math.max(1,Math.min(maxS,tw/sw));
  const cw=Math.max(1,Math.round(sw*scale)),ch=Math.max(1,Math.round(sh*scale));
@@ -1197,25 +1235,42 @@ const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalH
   for(let i=0;i<n;i++){let v=gray[i];if(inv)v=255-v;d[i*4]=d[i*4+1]=d[i*4+2]=v}
  }
  g.putImageData(im,0,0);return cv};
-const scRecogPass=async(w,img,mode,deg)=>{const cv=scPrep(img,mode,deg);const r=await w.recognize(cv);cv.width=0;cv.height=0;return String(r&&r.data&&r.data.text||'')};
+const scRecogPass=async(w,img,mode,deg,bandTop)=>{const cv=scPrep(img,mode,deg,bandTop);const r=await w.recognize(cv);cv.width=0;cv.height=0;return String(r&&r.data&&r.data.text||'')};
 const scReadImage=async(img,token)=>{const w=await scGetWorker();if(token!==SCGEN)return{list:[],raw:''};
- // 1차 그레이스케일 대비 강화 → 정확 일치(exact)가 아니면 Otsu 이진화·적응형 이진화·회전·전체 사진 순으로 자동 재시도
- const passes=[['g',0],['b',0],['a',0],['g',4],['g',-4],['b',-4],['f',0]];let all='',best=[],raw='';
- for(const [mode,deg] of passes){
-  if(token!==SCGEN)return{list:[],raw:''};
-  const txt=await scRecogPass(w,img,mode,deg);all+=('\n'+txt);
-  const m=scMatch(all);if(m.length&&(!best.length||m[0].score>best[0].score)){best=m;raw=txt}
-  if(best.some(x=>x.exact))break;
+ // PR #59: 번호 띠를 한 위치만 보지 않고 아래 65~95% 범위를 여러 높이로 차례로 읽는다 — 정확 일치가 나오면 그 자리에서 중단
+ // 고른/찍은 사진은 띠 여러 높이, 라이브 카메라 ROI 캔버스(__scFull)는 이미 번호 자리만 잘라 확대한 것이라 그대로 읽는다
+ const roi=!!img.__scFull;
+ let bands=[0];
+ if(!roi){const cur=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,SCBAND)),s=[cur];for(const b of SC_MULTI_BANDS){const v=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,b));if(!s.includes(v))s.push(v)}bands=s}
+ let all='',best=[],raw='',bestBand=null;
+ const take=(txt,band)=>{all+=('\n'+txt);const m=scMatch(all,{ocr:true});if(m.length&&(!best.length||m[0].score>best[0].score)){best=m;raw=txt;bestBand=band}return m};
+ const hitExact=()=>best.some(x=>x.exact);
+ // 1차: 그레이스케일 대비 강화 → Otsu → 적응형 이진화 순으로 각 띠 높이를 훑고, 정확 일치가 나오면 즉시 중단
+ sweep:for(const [mode,deg] of [['g',0],['b',0],['a',0]]){
+  for(const band of bands){
+   if(token!==SCGEN)return{list:[],raw:''};
+   take(await scRecogPass(w,img,mode,deg,band),band);
+   if(hitExact())break sweep;
+  }
  }
- return{list:best,raw:(raw||all).replace(/\s+/g,' ').trim().slice(0,120)}};
+ // 2차: 아직 정확 일치가 없으면 회전 ±4 · 전체 사진 순으로 자동 재시도
+ if(!hitExact()){
+  const retry=roi?[['g',4,0],['g',-4,0],['b',-4,0],['f',0,0]]:[['g',4,bands[0]],['g',-4,bands[0]],['b',-4,bands[0]],['f',0,0]];
+  for(const [mode,deg,band] of retry){
+   if(token!==SCGEN)return{list:[],raw:''};
+   take(await scRecogPass(w,img,mode,deg,band),band);
+   if(hitExact())break;
+  }
+ }
+ return{list:best,raw:(raw||all).replace(/\s+/g,' ').trim().slice(0,120),band:bestBand}};
 // ---- 인식 시트 ----
 const scanBar=()=>`<button class="scanbar" type="button" data-scan aria-label="카드 번호 인식"><span class="scic" aria-hidden="true">📷</span><span class="scl"><b>카드 번호</b><small>카드 사진을 찍어 번호로 찾아요</small></span><span class="chev">${icChev}</span></button>`;
 const scanCandHTML=list=>{
- const exacts=list.filter(x=>x.exact),fuzzies=list.filter(x=>!x.exact);
+ const exacts=list.filter(x=>x.exact&&!x.check),checks=list.filter(x=>x.check&&!x.exact),fuzzies=list.filter(x=>!x.exact&&!x.check);
  if(!list.length)return `<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060, 116/080</p></div>`;
  const rowHTML=(m,near)=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
   const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>${jpRefBadge()}`:'<b class="none">시세 없음</b>';
-  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span>${m.setCode?`<span class="scset">${esc(m.setCode)}</span>`:''}<span class="scr">${esc(c.r||'-')}</span>${near?'<span class="scnear">비슷한 번호</span>':m.exact?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}</span></button>`};
+  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span>${m.setCode?`<span class="scset">${esc(m.setCode)}</span>`:''}<span class="scr">${esc(c.r||'-')}</span>${near?'<span class="scnear">비슷한 번호</span>':m.check?'<span class="scchk">확인 필요</span>':m.exact?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}</span></button>`};
  if(exacts.length){
   const setsN=new Set(exacts.map(x=>(x.st&&x.st.s)||''));
   const multiSet=setsN.size>1&&exacts.some(x=>x.pk);
@@ -1224,6 +1279,13 @@ const scanCandHTML=list=>{
   return `<p class="dim scnote">${note}</p><div class="sclist">${exacts.map(m=>rowHTML(m,false)).join('')}</div>`};
  const bad=(list.bad||[]).filter(Boolean);
  const badLine=bad.length?`<p>읽힌 번호 <b class="num">${esc(bad[0])}</b> 는 도감에 없는 번호예요.</p>`:'';
+ // PR #59: '확인 필요' 후보(짧은 번호 OCR · 빗금 누락 보정) — '일치' 배지를 달지 않고 따로 보여 준다
+ if(checks.length){
+  const lines=['<p>정확 일치가 아니라 <b>확인 필요</b> 후보예요. 번호를 직접 확인하고 눌러 주세요.</p>'];
+  if(checks.some(x=>x.why==='slash'))lines.push('<p>빗금(/)이 빠지고 숫자만 붙어 읽혀서, 도감의 실제 분모(총매수)에 맞춰 나눠 본 후보예요.</p>');
+  if(checks.some(x=>x.why==='short'))lines.push('<p>짧은 번호는 사진 인식에서 잘못 읽힐 수 있어 <b>일치</b>로 표시하지 않아요.</p>');
+  return `<div class="scnoexact scchkbox" role="note"><b>확인 필요 — 정확 일치가 아니에요</b>${badLine}${lines.join('')}</div><div class="sclist check">${checks.map(m=>rowHTML(m,false)).join('')}</div>`;
+ }
  if(fuzzies.length)return `<div class="scnoexact" role="note"><b>일치하는 카드가 없어요 — 비슷한 번호 후보</b>${badLine}<p>아래는 번호가 비슷할 뿐, 정확히 맞는 카드가 아니에요. 눌러서 확인하거나 번호를 직접 고쳐 주세요.</p></div><div class="sclist fuzzy">${fuzzies.map(m=>rowHTML(m,true)).join('')}</div>`;
  return `<div class="scnoexact" role="note"><b>일치하는 카드가 없어요</b>${badLine}<p>비슷한 번호의 카드도 찾지 못했어요. 아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060, 116/080</p></div>`};
 
@@ -1231,7 +1293,7 @@ const scanSheetHTML=()=>`<div class="shbar"><b>카드 번호 인식</b><button c
  <p class="scintro">카드 사진을 찍거나 골라서 <b>카드 번호</b>를 읽어 찾아요. 사진은 <b>이 기기 안에서만</b> 읽고 어디에도 저장·전송하지 않아요.</p>
  <div class="scpick"><label class="scbtn pri"><input id="scCam" type="file" accept="image/*" capture="environment"><span class="sci" aria-hidden="true">📷</span><span><b>카메라로 찍기</b><small>하단 번호가 잘 보이게</small></span></label><label class="scbtn"><input id="scFile" type="file" accept="image/*"><span class="sci" aria-hidden="true">🖼️</span><span><b>사진 고르기</b><small>앨범에서 고르기</small></span></label></div>
  <button class="sclivebtn" type="button" id="scLiveBtn" aria-controls="sclive"><span class="sci" aria-hidden="true">🎥</span><span class="scl"><b>실시간 카메라로 맞추기</b><small>카드 틀에 맞추고 하단 번호 자리만 읽어요</small></span><span class="chev">${icChev}</span></button>
- <div class="sclive" id="sclive" hidden><div class="sclive-h"><b>실시간 카메라</b><span class="num">카드 틀 63×88</span></div><div class="scview" id="scview"><video id="scVid" playsinline muted autoplay></video><div class="scguide" aria-hidden="true"><div class="scframe" id="scframe"><span class="scframetag">카드 틀</span><span class="scbandguide"><span>번호 자리</span></span></div></div></div><div class="sclive-act"><button class="go wide" type="button" id="scShoot">촬영·읽기</button><button class="line wide" type="button" id="scLiveStop">카메라 끄기</button></div><p class="dim scrhint">카드를 틀에 맞추고 <b>촬영·읽기</b>를 눌러 주세요. 틀 안 하단 번호 자리만 잘라 2~3배로 확대해 읽어요.</p></div>
+ <div class="sclive" id="sclive" hidden><div class="sclive-h"><b>실시간 카메라</b><span class="num" id="scvsize">카드 틀 63×88</span></div><div class="scview" id="scview"><video id="scVid" playsinline muted autoplay></video><div class="scguide" aria-hidden="true"><div class="scframe" id="scframe"><span class="scframetag">카드 틀</span><span class="scbandguide"><span>번호 자리</span></span></div></div></div><div class="sclive-act"><button class="go wide" type="button" id="scShoot">촬영·읽기</button><button class="line wide" type="button" id="scLiveStop">카메라 끄기</button></div><p class="dim scrhint">카드를 틀에 맞추고 <b>촬영·읽기</b>를 눌러 주세요. 틀 안 하단 번호 자리만 잘라 2~3배로 확대해 읽어요.</p></div>
  <p class="sclive-msg" id="sclivemsg" role="alert" hidden></p>
  <div class="scrop" id="scrop" hidden><div class="scrop-h"><b id="scropTtl">번호 띠 미리보기</b><span class="num" id="scband">하단 ${SC_TOP_DEF}~${SC_TOP_DEF+SC_BAND_H}%</span></div><div class="scprevwrap"><canvas id="scPrev" class="scprev" aria-label="번호 띠 크롭 미리보기"></canvas></div><label class="scrng" for="scPos"><span>띠 위치</span><input id="scPos" type="range" min="${SC_TOP_MIN}" max="${SC_TOP_MAX}" step="1" value="${SC_TOP_DEF}" aria-label="번호 띠 상하 위치"></label><button class="go wide scagain" type="button" id="scAgain" data-scagain>다시 읽기</button><p class="dim scrhint">사진을 고르면 <b>바로 번호를 읽어요</b>. 번호가 띠 밖에 있으면 위치를 맞추고 <b>다시 읽기</b>를 눌러 주세요.</p></div>
  <div class="scstat" id="scstat" hidden><span class="scspin" aria-hidden="true"></span><span id="sctext">번호를 읽는 중…</span><span class="num" id="scprog">0%</span></div>
@@ -1280,6 +1342,8 @@ const scRunRead=async()=>{if(SCRUN||!SCIMG)return;SCRUN=true;const token=++SCGEN
  try{const r=await scReadImage(img,token);if(token!==SCGEN)return;
   if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
   scSetStat(false);SCRAW=r.raw||'';scShowRaw(SCRAW);
+  // PR #59: 다단 띠에서 정확 일치가 나온 높이로 미리보기·슬라이더를 맞춰 둔다 (사진일 때만)
+  if(r.band!=null&&SCIMG&&!SCIMG.__scFull&&r.list.some(x=>x.exact)&&r.band!==SCBAND){SCBAND=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,r.band));const sl=$('scPos');if(sl)sl.value=String(SCBAND);scDrawPreview()}
   if(r.list.length&&r.list[0].exact&&$('scText'))$('scText').value=r.list[0].c.no;
   scRenderResults(r.list);
  }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
@@ -1312,13 +1376,26 @@ const scLiveStart=async()=>{if(!SC_OPEN)return;scLiveMsg('');
  if(SCCAM)return;
  const live=$('sclive');if(live)live.hidden=false;
  let stream;
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
- catch(e){if(live)live.hidden=true;scLiveMsg('카메라 권한이 없거나 카메라를 열지 못했어요. 위의 카메라로 찍기·사진 고르기로 사진을 고르면 번호 띠 위치를 맞춰 읽을 수 있어요.');return}
+ // PR #59: 번호가 작게 찍혀도 읽도록 고해상도(ideal 2560×1440)를 요청한다. 실패하면 facingMode 만으로 한 번 더 시도
+ const want={facingMode:'environment',width:{ideal:CAM_REQ_W},height:{ideal:CAM_REQ_H}};
+ try{stream=await navigator.mediaDevices.getUserMedia({video:want,audio:false})}
+ catch(e){
+  if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){if(live)live.hidden=true;scLiveMsg('카메라 권한이 없거나 카메라를 열지 못했어요. 위의 카메라로 찍기·사진 고르기로 사진을 고르면 번호 띠 위치를 맞춰 읽을 수 있어요.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e2){if(live)live.hidden=true;scLiveMsg('카메라 권한이 없거나 카메라를 열지 못했어요. 위의 카메라로 찍기·사진 고르기로 사진을 고르면 번호 띠 위치를 맞춰 읽을 수 있어요.');return}
+ }
  if(!SC_OPEN){for(const t of stream.getTracks())try{t.stop()}catch{};return}
  SCSTREAM=stream;SCCAM=true;
  const v=$('scVid');
  if(v){try{v.srcObject=stream;await v.play()}catch{}}
- const fit=()=>{if(!SCCAM||!v)return;const w=v.videoWidth||3,h=v.videoHeight||4;const view=$('scview');if(view)view.style.aspectRatio=w+'/'+h;scCamLayout()};
+ // PR #59: 실제로 받은 videoWidth × videoHeight 를 시트에 작게 표시하고 #scview dataset·SCVSIZE 에 기록, 저해상도면 안내
+ const fit=()=>{if(!SCCAM||!v)return;const w=v.videoWidth||3,h=v.videoHeight||4;const view=$('scview');
+  if(view){view.style.aspectRatio=w+'/'+h;view.dataset.vw=String(w);view.dataset.vh=String(h)}
+  SCVSIZE=[w,h];const sz=$('scvsize');if(sz)sz.textContent=w+'×'+h;
+  const mm=$('sclivemsg');
+  if(w<CAM_LOW_W)scLiveMsg('카메라가 낮은 해상도('+w+'×'+h+')로 열렸어요. 번호가 작게 보이면 카드를 가까이 대고 촬영해 주세요.');
+  else if(mm&&/낮은 해상도/.test(mm.textContent))scLiveMsg('');
+  scCamLayout()};
  if(v){if(v.readyState>=1)fit();v.onloadedmetadata=fit}
  scCamLayout();
  if(SCKBD)window.removeEventListener('resize',SCKBD);SCKBD=()=>scCamLayout();window.addEventListener('resize',SCKBD);
