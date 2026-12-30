@@ -1080,6 +1080,7 @@ const openImp=()=>{const d=$('imp');if(!d.open){impCalc();d.showModal();d.scroll
 const mkNum=n=>Math.round(n).toLocaleString()+'원';
 const mkRange=o=>{if(!o)return '';const lo=o.krw_lo??o.krw,hi=o.krw_hi??o.krw;if(lo==null&&hi==null)return '';if(lo!=null&&hi!=null&&lo!==hi)return Math.round(lo).toLocaleString()+' ~ '+Math.round(hi).toLocaleString()+'원';return mkNum(lo??hi)};
 const mkDate=d=>d?`${+d.slice(5,7)}/${+d.slice(8)} 기준`:'';
+const mkNoneNote=o=>esc(String((o&&o.note)||'').replace(/^\s*거래\s*없음\s*[—–-]+\s*/,''));
 const mkLink=(href,lab)=>href&&/^https:\/\//.test(href)?`<a class="mklink" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(lab)}<span class="chev">${icChev}</span></a>`:'';
 const mkCard=f=>{const m=MK.items&&MK.items[f.id];if(!m)return '';
  const fxr=+MK.fx_jpy_100,rate=fxr>0?fxr/100:IMPD.rate,fxTxt=fxr>0?`환율 100¥=${(+fxr.toFixed(2)).toLocaleString('ko-KR')}원`:`환율 ${IMPD.rate}원/¥ (앱 기본)`,usd=impUsd(),dfTxt='150달러 이하 면세';
@@ -1098,19 +1099,23 @@ ${mt?`<div class="mkprice num">${mkNum(mt.total)}</div>
 <p class="mkmeta">${mc.kind==='sold'?'판매완료':'최근 거래'} ¥${mc.jpy.toLocaleString()} · ${mkDate(mc.date)}${mkLink(mc.url,'메루카리 보기')}</p>${ask?`
 <p class="mkask">판매중 최저 ¥${mc.ask_jpy.toLocaleString()} → <span class="mkwide">직구 </span>총액 <b class="num">${mkNum(ask.total)}</b>${ask.dutyFree?` <span class="mkdf">${dfTxt}</span>`:''}${mkLink(mc.ask_url,'보기')}</p>`:''}${mc.note?`
 <p class="mknote">${esc(mc.note)}</p>`:''}`
+ :mc&&mc.kind==='none'?`<div class="mkprice none">거래 없음<small>${mkNoneNote(mc)||'메루카리 거래 없음'}</small></div>
+<p class="mkmeta">${mkDate(mc.date)}${mkLink(mc.url,'메루카리 보기')}</p>`
  :`<div class="mkprice none">조사 대기<small>메루카리 실측값이 아직 없어요</small></div>`}
 </div>`;
  const kreRow=`<div class="mkrow kream${win==='kream'?' win':''}" data-mk="kream">
 <div class="mktop"><span class="mkname">KREAM<small>최근 체결가</small></span>${badge(win==='kream')}</div>
 ${kr?`${mkHasP(kr)?`<div class="mkprice num">${mkRange(kr)}</div>
 <p class="mkmeta">${mkDate(kr.date)} · 미개봉 최근 체결가${kr.src?` (${esc(kr.src)})`:''}${kr.ask_krw?` · 즉시구매 ${mkNum(kr.ask_krw)}`:''}${mkLink(kr.url,'KREAM 보기')}</p>${kr.note?`<p class="mkmeta">${esc(kr.note)}</p>`:''}`
- :`<div class="mkprice none">거래 없음<small>${esc(kr.note||'KREAM 최근 체결가 없음')}</small></div>
+ :`<div class="mkprice none">거래 없음<small>${mkNoneNote(kr)||'KREAM 최근 체결가 없음'}</small></div>
 <p class="mkmeta">${mkDate(kr.date)}${mkLink(kr.url,'KREAM 보기')}</p>`}`
  :`<div class="mkprice none">조사 대기<small>KREAM 최근 체결가 조사 중</small></div>`}
 </div>`;
  const bjRow=`<div class="mkrow bunjang" data-mk="bunjang">
 <div class="mktop"><span class="mkname">번개장터<small>판매 희망가</small></span><span class="mkwarn">파는 사람이 부른 값 · 실거래 아님</span></div>
-${bj?`<div class="mkprice num">${mkRange(bj)}</div>
+${bj&&bj.kind==='none'?`<div class="mkprice none">거래 없음<small>${mkNoneNote(bj)||'번개장터 거래 없음'}</small></div>
+<p class="mkmeta">${mkDate(bj.date)}${mkLink(bj.url,'번개장터 보기')}</p>`
+ :bj?`<div class="mkprice num">${mkRange(bj)}</div>
 <p class="mkmeta">${mkDate(bj.date)}${mkLink(bj.url,'번개장터 보기')}</p>`
  :`<div class="mkprice none">조사 대기<small>번개장터 판매 희망가 조사 중</small></div>`}
 </div>`;

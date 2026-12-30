@@ -1164,26 +1164,24 @@
       "mercari": {
         "date": "2026-12-30",
         "kind": "sold",
-        "jpy": 6600,
-        "krw": 54059,
-        "url": "https://jp.mercari.com/item/m25219332481",
+        "jpy": 7199,
+        "krw": 58966,
+        "url": "https://jp.mercari.com/item/m94960342595",
         "urls": [
-          "https://jp.mercari.com/item/m25219332481",
-          "https://jp.mercari.com/item/m29003114535",
-          "https://jp.mercari.com/item/m38611995897",
           "https://jp.mercari.com/item/m82881502954",
-          "https://jp.mercari.com/item/m44087663619",
-          "https://jp.mercari.com/item/m46929685529"
+          "https://jp.mercari.com/item/m29003114535",
+          "https://jp.mercari.com/item/m94960342595",
+          "https://jp.mercari.com/item/m37160900848",
+          "https://jp.mercari.com/item/m39624020071"
         ],
         "sold_jpy": [
-          2900,
-          3500,
           6200,
           7000,
-          11000,
-          12000
+          7199,
+          9080,
+          9999
         ],
-        "note": "최근 ARTFX J 爆豪勝己 원판 단품 판매완료 6건 중앙값 (2026-10-01~12-12 · Ver.2·限定 제외, 개봉·중고 포함 c1~c5) · 판매중 최저 ¥5,100 (중고 c3)",
+        "note": "최근 미개봉 新品 ARTFX J 爆豪勝己 원판 판매완료 5건 중앙값 (2026-02-27~12-07 · Ver.2 2건·Limited color·개봉/중고·머리 부품 결손·박스 없음 専用·특전 파츠 단품 제외) · 판매중 최저 ¥5,100 (중고 c3 · 머리 부품 결손 ¥3,000 제외)",
         "ask_jpy": 5100,
         "ask_krw": 41773,
         "ask_url": "https://jp.mercari.com/item/oo6aT6fjQhcwFMxX9tSJiU"
