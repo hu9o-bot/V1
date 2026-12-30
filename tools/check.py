@@ -1,5 +1,5 @@
 """올리기 전 점검. 쓰는 법: python3 tools/check.py  (화면 점검은 playwright 가 있을 때만)"""
-import collections, functools, http.server, json, pathlib, re, subprocess, sys, threading
+import collections, functools, http.server, json, math, pathlib, re, subprocess, sys, threading
 R = pathlib.Path(__file__).resolve().parent.parent
 bad = []
 c = json.loads((R / 'app/catalog.json').read_text(encoding='utf-8'))
@@ -15,6 +15,43 @@ seed = {next(x['id'] for x in c if x['w'] == 'f'): {'s': 'o'}, next(x['id'] for 
 cdp = R / 'app/cards.json'
 cd = json.loads(cdp.read_text(encoding='utf-8')) if cdp.is_file() else None
 subprocess.run([sys.executable, R / 'tools/make_trial.py'], check=True)
+# PR 4: market.json — 8종 3곳 가격 비교 데이터 (prices.json 은 그대로)
+jsround = lambda x: math.floor(x + 0.5)
+mk = None
+mkp = R / 'app/market.json'; mtp = R / 'trial/market.json'
+if not mkp.is_file():
+    bad.append('app/market.json 이 없어요')
+else:
+    try:
+        mk = json.loads(mkp.read_text(encoding='utf-8'))
+    except Exception:
+        bad.append('app/market.json 을 읽지 못해요')
+if mk:
+    mki = mk.get('items') if isinstance(mk.get('items'), dict) else {}
+    want_mk = {'shu2', 'shu248', 'shu583', 'shu590', 'shu712', 'shu717', 'shu720', 'shu724'}
+    miss_mk = want_mk - set(mki)
+    if miss_mk: bad.append('market.json 에 8종이 빠졌어요: ' + ', '.join(sorted(miss_mk)))
+    cids = {x['id'] for x in c}
+    mfx = mk.get('fx_jpy_100') or 0
+    for k, v in mki.items():
+        if k not in cids: bad.append(f'market.json 항목이 catalog.json 에 없어요: {k}')
+        if not isinstance(v, dict): bad.append(f'market.json {k} 형식이 이상해요'); continue
+        for plat in ('mercari', 'kream', 'bunjang'):
+            if plat not in v: bad.append(f'market.json {k}: {plat} 칸이 없어요')
+        mc = v.get('mercari')
+        if mc:
+            if not (isinstance(mc.get('jpy'), int) and mc['jpy'] > 0): bad.append(f'market.json {k} 메루카리 jpy 가 없어요')
+            elif mfx and mc.get('krw') != jsround(mc['jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 원화 환산이 달라요')
+            if mc.get('ask_jpy'):
+                if mfx and mc.get('ask_krw') != jsround(mc['ask_jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 판매중 최저 원화 환산이 달라요')
+            if not str(mc.get('url') or '').startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} 메루카리 링크가 없어요')
+        for plat in ('kream', 'bunjang'):
+            o = v.get(plat)
+            if o:
+                if o.get('krw_lo', o.get('krw')) is None and o.get('krw_hi', o.get('krw')) is None: bad.append(f'market.json {k} {plat} 가격이 없어요')
+                if o.get('url') is not None and not str(o.get('url')).startswith('https://'): bad.append(f'market.json {k} {plat} 링크가 https 가 아니에요')
+if mtp.is_file() and mkp.is_file() and mtp.read_bytes() != mkp.read_bytes():
+    bad.append('trial/market.json 이 app/market.json 과 바이트가 달라요')
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
@@ -416,6 +453,105 @@ if sync_playwright:
         if hg.evaluate('document.documentElement.scrollWidth') > 390: her.append('대표 동기화 뒤 화면이 옆으로 넘쳐요')
         hctx.close(); hsv.shutdown()
         bad += ['hero-sync: ' + e for e in her]
+        # PR 4: market.json 3곳 가격 비교 — 직구 총액 일치 · 실거래 최저 배지 분리 · 넘침/오류 없음
+        def mk_imp(jpy, r):
+            goods = jsround(jpy * r); base = goods + 25000
+            d = jsround(base * .08); v = jsround((base + d) * .10)
+            return {'goods': goods, 'ship': 25000, 'duty': d, 'vat': v, 'total': jsround(base * 1.08 * 1.10)}
+        if mk and isinstance(mk.get('items'), dict):
+            fxv = float(mk.get('fx_jpy_100') or 0); rt = fxv / 100 if fxv > 0 else 9.3
+            seedm = {'shu583': {'s': 'w', 'u': 1}, 'shu2': {'s': 'w', 'u': 1}, 'shu712': {'s': 'w', 'u': 1}, 'shu248': {'s': 'w', 'u': 1}}
+            mock = {'updated': '2026-12-30', 'fx_jpy_100': 819.08, 'items': {
+                'shu583': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 42999, 'krw': 352196, 'url': 'https://jp.mercari.com/item/m98953305806'}, 'kream': {'date': '2026-12-29', 'krw': 600000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 100000, 'url': 'https://m.bunjang.co.kr/products/1'}},
+                'shu712': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 10000, 'krw': 81908, 'url': 'https://jp.mercari.com/item/m1'}, 'kream': {'date': '2026-12-29', 'krw_lo': 46000, 'krw_hi': 54000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 30000, 'url': 'https://m.bunjang.co.kr/products/2'}},
+                'shu248': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 20000, 'krw': 163816, 'url': 'https://jp.mercari.com/item/m2'}, 'kream': {'date': '2026-12-29', 'krw_lo': 200000, 'krw_hi': 250000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 20000, 'url': 'https://m.bunjang.co.kr/products/3'}},
+            }}
+            for d in ('app', 'trial'):
+                msv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
+                threading.Thread(target=msv.serve_forever, daemon=True).start()
+                # 실제 market.json: 비교 카드 렌더링 · 직구 총액 공식 일치 · 320px
+                mc1 = b.new_context(viewport={'width': 390, 'height': 844})
+                mg = mc1.new_page(); me = []
+                mg.on('pageerror', lambda e: me.append('pageerror: ' + str(e)))
+                mg.add_init_script("localStorage.setItem('case-local', JSON.stringify(%s));" % json.dumps(seedm))
+                mg.goto(f'http://127.0.0.1:{msv.server_port}/'); mg.wait_for_timeout(1200)
+                if '메루카리 · KREAM 최근 거래 · 카드샵 판매가 기준' not in mg.inner_text('.hsub'): me.append('홈 시세 기준 문구에 KREAM 이 빠졌어요')
+                mg.click('#view [data-htab="box"]'); mg.wait_for_timeout(400)
+                mg.locator('.wrow .wbtn[data-f="shu583"]').click(); mg.wait_for_timeout(450)
+                mg.locator('#dlg [data-sheet="price"]').first.click(); mg.wait_for_timeout(400)
+                if not mg.locator('#mkcard').count(): me.append('거래 시세 시트에 3곳 비교 카드(#mkcard)가 없어요')
+                else:
+                    card = mg.inner_text('#mkcard'); ex = mk_imp(42999, rt)
+                    if f"{ex['total']:,}원" not in card: me.append(f"메루카리 직구 총액이 계산기 공식과 달라요: {ex['total']}")
+                    for kk in ('goods', 'ship', 'duty', 'vat'):
+                        if f"{ex[kk]:,}원" not in card: me.append(f'직구 총액 내역 {kk} 값이 달라요: {ex[kk]}')
+                    if mg.get_attribute('#mkcard [data-mk="mercari"]', 'data-mk-total') != str(ex['total']): me.append('data-mk-total 이 계산값과 달라요')
+                    bt = mg.inner_text('#mkcard [data-mk="bunjang"]')
+                    if '판매 희망가' not in bt or '실거래 아님' not in bt: me.append('번개장터 줄에 판매 희망가/실거래 아님 라벨이 없어요')
+                    if '판매 희망가 (실거래 아님)' not in card: me.append('판매 희망가 구분선이 없어요')
+                    if mg.locator('#mkcard [data-mk="bunjang"] .mkbadge').count(): me.append('번개장터에 실거래 최저 배지가 붙었어요')
+                mg.locator('#sheet [data-imp]').first.click(); mg.wait_for_timeout(300)
+                if not mg.locator('#imp[open]').count(): me.append('시세 시트에서 직구 계산기가 열리지 않아요')
+                else:
+                    mg.fill('#i_jpy', '42999'); mg.fill('#i_rate', str(rt)); mg.fill('#i_ship', '25000'); mg.fill('#i_duty', '8'); mg.fill('#i_vat', '10'); mg.wait_for_timeout(250)
+                    ex = mk_imp(42999, rt)
+                    if f"{ex['total']:,}원" not in mg.inner_text('#o_total'): me.append('직구 계산기 결과가 비교 카드와 달라요: ' + mg.inner_text('#o_total'))
+                    mg.click('#imp [data-impreset]'); mg.wait_for_timeout(200)
+                    if [mg.input_value('#i_rate'), mg.input_value('#i_ship'), mg.input_value('#i_duty'), mg.input_value('#i_vat')] != ['9.3', '25000', '8', '10']: me.append('직구 계산기 되돌리기 기본값이 달라요')
+                    mg.fill('#i_jpy', '10000'); mg.wait_for_timeout(200)
+                    if '140,184' not in mg.inner_text('#o_total'): me.append('직구 계산기 기본값 결과가 달라요')
+                    mg.click('#imp [data-impclose]'); mg.wait_for_timeout(250)
+                mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
+                mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
+                mg.locator('.wrow .wbtn[data-f="shu712"]').click(); mg.wait_for_timeout(450)
+                mg.locator('#dlg [data-sheet="price"]').first.click(); mg.wait_for_timeout(400)
+                kt = mg.inner_text('#mkcard') if mg.locator('#mkcard').count() else ''
+                if '46,000' not in kt or '54,000' not in kt or '12/29' not in kt: me.append('shu712 KREAM 최근 체결가 범위·날짜가 없어요')
+                if mg.locator('#mkcard .mkbadge').count(): me.append('한쪽 실거래만 있을 때 실거래 최저 배지가 붙었어요')
+                if mg.locator('#mkcard [data-mk="mercari"] .mkprice.none').count() < 1: me.append('메루카리 값이 없는 항목이 조사 대기로 안 나와요')
+                mg.set_viewport_size({'width': 320, 'height': 568}); mg.wait_for_timeout(350)
+                if mg.evaluate('document.documentElement.scrollWidth') > 320: me.append('320px 에서 비교 카드 화면이 옆으로 넘쳐요')
+                if mg.evaluate("document.getElementById('sheet').scrollWidth > document.getElementById('sheet').clientWidth + 1"): me.append('320px 에서 시세 시트 안이 옆으로 넘쳐요')
+                if mg.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length") > 0: me.append('깨진 이미지가 있어요')
+                mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
+                mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
+                mg.click('#view [data-htab="fig"]'); mg.wait_for_timeout(350)
+                mg.locator('.wrow .wbtn[data-f="shu2"]').click(); mg.wait_for_timeout(450)
+                mg.locator('#dlg [data-sheet="price"]').first.click(); mg.wait_for_timeout(400)
+                if not mg.locator('#mkcard').count(): me.append('피규어(shu2) 거래 시세 시트에 3곳 비교 카드가 없어요')
+                else:
+                    ex = mk_imp(47200, rt); c2 = mg.inner_text('#mkcard')
+                    if f"{ex['total']:,}원" not in c2: me.append(f"shu2 메루카리 직구 총액이 달라요: {ex['total']}")
+                    if '판매중 최저 ¥51,111' not in c2: me.append('shu2 판매중 최저가 표시가 없어요')
+                if mg.evaluate('document.documentElement.scrollWidth') > 320: me.append('320px 피규어 비교 카드가 옆으로 넘쳐요')
+                mc1.close()
+                # 합성 market.json: 실거래 최저 배지(메루카리/KREAM)와 번개장터 판매 희망가 제외 확인
+                mctx = b.new_context(viewport={'width': 390, 'height': 844})
+                mp = mctx.new_page(); mpe = []
+                mp.on('pageerror', lambda e: mpe.append('pageerror(mock): ' + str(e)))
+                mp.route('**/market.json', lambda r: r.fulfill(status=200, headers={'Content-Type': 'application/json'}, body=json.dumps(mock, ensure_ascii=False)))
+                mp.add_init_script("localStorage.setItem('case-local', JSON.stringify(%s));" % json.dumps(seedm))
+                mp.goto(f'http://127.0.0.1:{msv.server_port}/'); mp.wait_for_timeout(1100)
+                mp.click('#view [data-htab="box"]'); mp.wait_for_timeout(350)
+                mp.locator('.wrow .wbtn[data-f="shu583"]').click(); mp.wait_for_timeout(400)
+                mp.locator('#dlg [data-sheet="price"]').first.click(); mp.wait_for_timeout(350)
+                if '실거래 최저' not in mp.inner_text('#mkcard [data-mk="mercari"]'): mpe.append('메루카리 직구 총액이 더 쌀 때 메루카리 실거래 최저 배지가 없어요')
+                if mp.locator('#mkcard [data-mk="kream"] .mkbadge, #mkcard [data-mk="bunjang"] .mkbadge').count(): mpe.append('메루카리가 최저일 때 다른 곳에 배지가 붙어요')
+                mp.locator('#sheet [data-sheetclose]').click(); mp.wait_for_timeout(150); mp.locator('#dlg [data-dclose]').click(); mp.wait_for_timeout(150)
+                mp.locator('.wrow .wbtn[data-f="shu712"]').click(); mp.wait_for_timeout(400)
+                mp.locator('#dlg [data-sheet="price"]').first.click(); mp.wait_for_timeout(350)
+                if '실거래 최저' not in mp.inner_text('#mkcard [data-mk="kream"]'): mpe.append('KREAM이 더 쌀 때 KREAM 실거래 최저 배지가 없어요')
+                if mp.locator('#mkcard [data-mk="mercari"] .mkbadge, #mkcard [data-mk="bunjang"] .mkbadge').count(): mpe.append('KREAM이 최저일 때 다른 곳에 배지가 붙어요')
+                mp.locator('#sheet [data-sheetclose]').click(); mp.wait_for_timeout(150); mp.locator('#dlg [data-dclose]').click(); mp.wait_for_timeout(150)
+                mp.click('#view [data-htab="fig"]'); mp.wait_for_timeout(350)
+                mp.locator('.wrow .wbtn[data-f="shu248"]').click(); mp.wait_for_timeout(400)
+                mp.locator('#dlg [data-sheet="price"]').first.click(); mp.wait_for_timeout(350)
+                if mp.locator('#mkcard .mkbadge').count(): mpe.append('직구 총액이 KREAM 체결 범위 안일 때 배지가 붙어요')
+                if not mp.locator('#mkcard .mknear').count(): mpe.append('직구 총액이 KREAM 체결 범위 안일 때 비슷 표시가 없어요')
+                if mp.locator('#mkcard [data-mk="bunjang"] .mkbadge').count(): mpe.append('번개장터 판매 희망가에 배지가 붙어요')
+                mctx.close()
+                bad += [f'market({d}): ' + e for e in me + mpe]
+                msv.shutdown()
 if cd:
     seen = set()
     for st in cd.get('sets', []):

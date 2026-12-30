@@ -1,0 +1,108 @@
+{
+  "updated": "2026-12-30",
+  "fx_jpy_100": 819.08,
+  "fx_date": "2026-12-30",
+  "fx_src": "SMBS 매매기준율",
+  "items": {
+    "shu2": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 47200,
+        "krw": 386606,
+        "url": "https://jp.mercari.com/item/m87753357209",
+        "ask_jpy": 51111,
+        "ask_krw": 418640,
+        "ask_url": "https://jp.mercari.com/item/m57720234975"
+      },
+      "kream": null,
+      "bunjang": null
+    },
+    "shu248": {
+      "mercari": null,
+      "kream": null,
+      "bunjang": null
+    },
+    "shu583": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 42999,
+        "krw": 352196,
+        "url": "https://jp.mercari.com/item/m98953305806",
+        "ask_jpy": 49800,
+        "ask_krw": 407902,
+        "ask_url": "https://jp.mercari.com/item/m61158762485"
+      },
+      "kream": null,
+      "bunjang": null
+    },
+    "shu590": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 8222,
+        "krw": 67345,
+        "url": "https://jp.mercari.com/item/m16141615749",
+        "ask_jpy": 10300,
+        "ask_krw": 84365,
+        "ask_url": "https://jp.mercari.com/item/m46750738971",
+        "note": "판매완료 목록 첫 매물이 3개월 전에 올라온 초판(UA03BT) 저가 매물이에요. 같은 목록의 다른 판매완료는 ¥12,000~14,900대예요."
+      },
+      "kream": null,
+      "bunjang": null
+    },
+    "shu712": {
+      "mercari": null,
+      "kream": {
+        "date": "2026-12-29",
+        "kind": "sold",
+        "krw_lo": 46000,
+        "krw_hi": 54000,
+        "src": "prices.json",
+        "url": null
+      },
+      "bunjang": null
+    },
+    "shu717": {
+      "mercari": null,
+      "kream": {
+        "date": "2026-12-29",
+        "kind": "sold",
+        "krw_lo": 38000,
+        "krw_hi": 39000,
+        "src": "prices.json",
+        "url": "https://kream.co.kr/products/1234907"
+      },
+      "bunjang": null
+    },
+    "shu720": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 7300,
+        "krw": 59793,
+        "url": "https://jp.mercari.com/item/m89722587602",
+        "ask_jpy": 6800,
+        "ask_krw": 55697,
+        "ask_url": "https://jp.mercari.com/item/m12898750123"
+      },
+      "kream": null,
+      "bunjang": null
+    },
+    "shu724": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 15555,
+        "krw": 127408,
+        "url": "https://jp.mercari.com/item/m13115305388",
+        "ask_jpy": 14800,
+        "ask_krw": 121224,
+        "ask_url": null
+      },
+      "kream": null,
+      "bunjang": null
+    }
+  }
+}
