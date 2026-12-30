@@ -691,6 +691,56 @@ dialog#schprev .shbody{padding-top:2px}
 .hsort-menu button[aria-pressed=true] svg{visibility:visible}
 .hpanel{margin-top:2px}
 @media (max-width:359px){.htabs button{font-size:12.5px}.hsort summary{padding:0 9px;font-size:12px}.hsort-lab{display:none}.hsort-mini{display:inline}}
+/* PR #56: 카드 번호 인식 — 홈·카드 검색 상단 버튼 + 인식 시트 (사진은 기기 안에서만) */
+.scanbar{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:2px 0 10px;padding:8px 12px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm);text-align:left}
+.scanbar .scic{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--acc-soft);font-size:17px;line-height:1;flex:none}
+.scanbar .scl{min-width:0;display:flex;flex-direction:column}
+.scanbar b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.3;white-space:nowrap}
+.scanbar small{display:block;font-size:11px;font-weight:600;color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scanbar .chev{margin-left:auto}
+.scintro{margin:2px 0 12px;font-size:12.5px;color:var(--dim);line-height:1.55}
+.scintro b{color:var(--ink);font-weight:800}
+.scpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:389px){.scpick{grid-template-columns:1fr}}
+.scbtn{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;min-height:62px;min-width:0;padding:9px 10px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm);cursor:pointer}
+.scbtn.pri{background:#f2faf6;border-color:#dcf0e6}
+.scbtn input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scbtn .sci{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f3f2ee;font-size:17px;line-height:1;flex:none}
+.scbtn.pri .sci{background:#fff}
+.scbtn b{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.3;white-space:nowrap}
+.scbtn small{display:block;font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scstat{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;background:#fff;border:1px solid #eceae4;border-radius:14px;font-size:12.5px;font-weight:700;color:#4c5160}
+.scstat .num{margin-left:auto;font-size:12px;color:var(--dim)}
+.scspin{width:16px;height:16px;border:2px solid #d9d6cf;border-top-color:var(--acc);border-radius:50%;animation:scsp .8s linear infinite;flex:none}
+@keyframes scsp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.scspin{animation:none}}
+.scres{margin-top:10px}
+.scres:empty{display:none}
+.scnote{margin:2px 0 7px}
+.scraw{margin:0 0 6px;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.sclist{display:flex;flex-direction:column;gap:7px}
+.scrow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm);text-align:left}
+.scrow:active{background:#f6f5f1}
+.cdth.sc{width:50px;border-radius:9px;gap:2px}
+.cdth.sc b{font-size:13px}
+.cdth.sc small{font-size:8.5px}
+.sct{min-width:0;display:flex;flex-direction:column;gap:1px}
+.sctop{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.scno{font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:#3b4152;word-break:break-all}
+.scr{flex:none;display:inline-block;font-size:10px;font-weight:800;line-height:1.4;padding:1px 6px;border-radius:6px;background:#eef0f4;color:#3b4152}
+.scok{flex:none;display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:var(--acc-soft);color:#0d7a54;white-space:nowrap}
+.scn{font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scmeta{font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scpr{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;line-height:1.35}
+.scpr b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.scpr b.none{font-size:11.5px;font-weight:700;color:var(--dim)}
+.scpr small{font-size:10.5px;font-weight:700;color:var(--mute)}
+.scnone{padding:14px 12px;background:#fff;border:1px solid #eceae4;border-radius:16px;text-align:center}
+.scnone b{display:block;font-size:13.5px;font-weight:800}
+.scnone p{margin-top:3px;font-size:12px;color:var(--dim);line-height:1.55}
+.scmanual{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.scmanual .dim{margin-top:5px;font-size:11.5px;line-height:1.45}
+.mkcond{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap;vertical-align:1px;margin-right:2px}
 </style>
 <header class="appbar"><div class="ab-in">
 <button class="brand" data-go="0" aria-label="棚, 홈"><b>棚</b><span class="brand-sub">TANA</span></button>
@@ -860,7 +910,7 @@ else if(tab==='box'){const l=hSorted(pick(bw),f=>effBest(f),figWorkKey,f=>f.u);
 else{const l=hSorted(pick(cw),cardPrice,cardWorkKey,id=>M[id]&&M[id].u);
  const cbody=!cw.length?`<div class="empty card-empty"><p>아직 위시한 카드가 없어요.<br>카드에서 하트를 눌러 담아 보세요.</p><button class="go" type="button" data-go="4">카드 보기</button></div>`:!CD?`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`:`<div class="wlist">${l.map(cardWishRow).join('')}</div>`;
  panel=`<section class="sec wsec hpanel" aria-label="카드 위시"><div class="sec-h"><h2>카드 위시</h2><span class="pill-n num">${l.length}</span></div>${cbody}</section>`}
-return `${ttHTML()}${tabs}<div class="shead"><h1>위시 시세</h1><span class="shead-r"><span class="pill-n num">${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><p class="hsub">${total?`메루카리 · KREAM 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p>${panel}${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
+return `${ttHTML()}${scanBar()}${tabs}<div class="shead"><h1>위시 시세</h1><span class="shead-r"><span class="pill-n num">${total}</span><button class="pill-b" data-bk type="button" aria-label="내 기록 관리">${icArch}<span>내 기록</span></button></span></div><p class="hsub">${total?`메루카리 · KREAM 최근 거래 · 카드샵 판매가 기준`:'위시에 담은 피규어, 박스, 카드를 여기서 바로 볼 수 있어요'}</p>${panel}${resSection()}<div class="qtools"><button class="qtool" type="button" data-sched><span class="qic">${icCal}</span><span class="qt"><b>발매 일정</b><small>${SCHD.length}건 · 🇰🇷 ${SCHD.filter(x=>x.s==='🇰🇷 한국 발매').length}건</small></span></button><button class="qtool" type="button" data-imp><span class="qic">${icCalc}</span><span class="qt"><b>직구 계산기</b><small>엔화 → 예상 총액</small></span></button></div>`};
 const workKeys=()=>Object.keys(W).filter(k=>k[0]!='y');
 const seriesOf=f=>f.s0||'기타';
 const passF=f=>{const fl=S.f||'';return fl=='ok'?val(f)&&f.t&&f.t>=val(f):fl=='soon'?gap(f)>0:fl=='res'?f.s=='r':fl=='no'?f.s!='o':true};
@@ -941,7 +991,7 @@ const cresHTML=()=>{const q=S.cq.trim();
  return `<p class="dim resn">${esc(g)} · ${sets.length}세트 · ${n.toLocaleString()}장${S.cu?' · 안 가진 것만':''}</p><div class="cdsets">${sets.map(st=>cdSetAcc(st,S.cu?(st.c||[]).filter(c=>!isOwnId(c.id)):(st.c||[]),!!S.cser[st.id],st.id)).join('')}</div>`};
 const cresRefresh=()=>{if(!CD)return;const q=S.cq.trim();document.querySelectorAll('[data-cg]').forEach(b=>b.setAttribute('aria-pressed',String(!q&&b.dataset.cg===(S.cg||CDG[0]))));const el=$('cres');if(el)el.innerHTML=cresHTML()};
 const cardsV=()=>{const box=S.ctab==='box',bn=boxAll().length,cn=CD?CDN.toLocaleString():'—';
- const head=`<div class="shead"><h1>카드</h1><span class="shead-r"><button class="pill-b" type="button" data-sched>${icCal}<span>발매 일정</span></button><span class="pill-n num" id="cdN">${box?bn+'종':CD?CDN.toLocaleString()+'장':'—'}</span></span></div><div class="ctseg" role="group" aria-label="카드 · 박스"><button type="button" data-ct="card" aria-pressed="${!box}">카드 <span class="num">(${cn})</span></button><button type="button" data-ct="box" aria-pressed="${box}">박스 <span class="num">(${bn})</span></button></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="${box?'박스 이름, 작품, 코드 (UA46BT)':'번호, 캐릭터, 일본어 이름'}" aria-label="${box?'박스 찾기':'카드 찾기'}"></div>`;
+ const head=`<div class="shead"><h1>카드</h1><span class="shead-r"><button class="pill-b" type="button" data-sched>${icCal}<span>발매 일정</span></button><span class="pill-n num" id="cdN">${box?bn+'종':CD?CDN.toLocaleString()+'장':'—'}</span></span></div><div class="ctseg" role="group" aria-label="카드 · 박스"><button type="button" data-ct="card" aria-pressed="${!box}">카드 <span class="num">(${cn})</span></button><button type="button" data-ct="box" aria-pressed="${box}">박스 <span class="num">(${bn})</span></button></div>${box?'':scanBar()}<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="${box?'박스 이름, 작품, 코드 (UA46BT)':'번호, 캐릭터, 일본어 이름'}" aria-label="${box?'박스 찾기':'카드 찾기'}"></div>`;
  if(box)return `${head}<p class="cdnote">작품을 펼쳐 사진·이름을 보고 <b>하트</b>로 위시에 담아 보세요</p><div id="cres">${boxHTML()}</div>`;
  if(!CD)return `${head}<div class="empty" style="margin-top:12px"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`;
  const q=S.cq.trim();
@@ -968,6 +1018,110 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
  if(own){const rest=Object.keys(cur).filter(k=>k!=='s'&&k!=='u');if(rest.length)put(id,{s:''},'카드 보유에서 뺐어요');else del(id,true)}
  else put(id,{s:'o'},'카드를 보유에 넣었어요');
  if($('sheet').open&&S.csheet===id)openCardSheet(id)};
+// ==== PR #56: 카드 번호 인식 1단계 — 촬영·사진 선택 → 번호 OCR → 후보 카드 ====
+// 사진은 100% 기기 안에서만 읽는다: 외부 전송·저장 0. Tesseract.js(CDN)는 시트를 열었을 때만 동적으로 불러온다
+const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false;
+const scLoadTess=()=>{if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!TSP)TSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.async=true;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tesseract'));s.onerror=()=>{TSP=null;rej(new Error('tesseract-load'))};document.head.appendChild(s)});return TSP};
+const scProgress=p=>{const e=$('scprog');if(e)e.textContent=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
+const scGetWorker=()=>{if(SCW)return Promise.resolve(SCW);if(SCWP)return SCWP;SCWP=scLoadTess().then(T=>T.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')scProgress(m.progress||0)}})).then(async w=>{if(!SC_OPEN){try{w.terminate()}catch{};SCWP=null;throw new Error('closed')}await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/. +'});SCW=w;SCWP=null;return w}).catch(e=>{SCWP=null;throw e});return SCWP};
+const scKillWorker=()=>{const w=SCW;SCW=null;SCWP=null;if(w)try{w.terminate()}catch{}};
+// cards.json 의 실제 no 문자열로 색인 — 읽기 전용 대조만 한다
+let SCIDX=null;
+const scFold=s=>String(s||'').toUpperCase().replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/G/g,'6');
+const scKey=s=>scFold(s).replace(/[^A-Z0-9]/g,'');
+const scCore=no=>{const p=String(no||'').split('/');return p.length===2&&/^[A-Za-z]+$/.test(p[0])&&/\d/.test(p[1])?p[1]:String(no||'')};
+const scBuildIdx=()=>{if(SCIDX)return SCIDX;SCIDX=[];const byNo=new Map();
+ for(const st of CD.sets)for(const c of st.c||[]){if(!c.no||c.no==='-')continue;let g=byNo.get(c.no);if(!g){g={no:c.no,key:scKey(c.no),core:scCore(c.no),coreKey:scKey(scCore(c.no)),cards:[]};byNo.set(c.no,g);SCIDX.push(g)}g.cards.push({c,st})}
+ return SCIDX};
+const scLev=(a,b)=>{const n=a.length,m=b.length;if(!n)return m;if(!m)return n;let prev=new Array(m+1);for(let j=0;j<=m;j++)prev[j]=j;for(let i=1;i<=n;i++){let cur=[i];for(let j=1;j<=m;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[m]};
+const scSim=(a,b)=>{if(!a||!b)return 0;if(a===b)return 1;
+ const la=a.length,lb=b.length,mn=Math.min(la,lb),mx=Math.max(la,lb);
+ if(mn>=5&&mx<=mn+8&&(a.includes(b)||b.includes(a)))return 0.86+0.10*(mn/mx);
+ if(a.length>=6&&b.length>=6){const d=scLev(a,b),s=1-d/mx;if(s>=0.62)return s*0.98}
+ return 0};
+const scProbes=txt=>{const out=new Set(),add=s=>{const k=scKey(s);if(k.length>=3)out.add(k)};
+ for(const raw of String(txt||'').split(/\r?\n/)){
+  const line=raw.trim();if(!line)continue;add(line);
+  const toks=line.match(/[A-Za-z0-9][A-Za-z0-9\/\-\.]*/g)||[];
+  for(let tok of toks){tok=tok.replace(/^N[O0][\.\,\:\-]*/i,'').replace(/[\.\-]+$/,'');if(tok.length<3)continue;add(tok);const p=tok.split('/');if(p.length===2&&/^[A-Za-z]+$/.test(p[0]))add(p[1])}
+  add(line.replace(/\s+/g,''));
+ }
+ return [...out]};
+const scMatch=txt=>{const idx=scBuildIdx(),probes=scProbes(txt);if(!probes.length)return[];
+ const best=new Map();
+ for(const g of idx){let s=0;for(const p of probes){const a=scSim(p,g.key);if(a>s)s=a;if(g.coreKey!==g.key){const b=scSim(p,g.coreKey);if(b>s-0.03)s=Math.max(s,b*0.97)}}if(s>=0.70){const cur=best.get(g.no);if(!cur||s>cur.score)best.set(g.no,{g,score:s})}}
+ const ranked=[...best.values()].sort((a,b)=>b.score-a.score||a.g.no.localeCompare(b.g.no));const out=[];
+ for(const r of ranked){for(const m of r.g.cards){out.push({id:m.c.id,c:m.c,st:m.st,score:r.score});if(out.length>=3)return out}}
+ return out};
+// 사진 → 캔버스 전처리: 카드 하단 25% 크롭 · 그레이스케일 · 대비 강화 · 어두우면 반전
+const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ const band=mode==='band';let sx=0,sw=W,sy=band?Math.round(H*0.75):0,sh=band?H-sy:H;
+ const tw=band?1500:1300,scale=Math.max(1,Math.min(3.4,tw/sw));
+ const cw=Math.round(sw*scale),ch=Math.round(sh*scale);
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d',{willReadFrequently:true});
+ g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
+ if(deg){const k=1.06;g.translate(cw/2,ch/2);g.rotate(deg*Math.PI/180);g.drawImage(img,sx,sy,sw,sh,-cw*k/2,-ch*k/2,cw*k,ch*k)}
+ else g.drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
+ const im=g.getImageData(0,0,cw,ch),d=im.data,n=cw*ch,hist=new Uint32Array(256);let sum=0;
+ for(let i=0;i<n;i++){const o=i*4,v=(d[o]*77+d[o+1]*150+d[o+2]*29)>>8;d[o]=d[o+1]=d[o+2]=v;hist[v]++;sum+=v}
+ let lo=0,hi=255,acc=0;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=n*0.03){lo=i;break}}
+ acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=n*0.03){hi=i;break}}
+ if(hi-lo<8){lo=0;hi=255}
+ const inv=sum/n<105,mul=255/(hi-lo);
+ for(let i=0;i<n;i++){const o=i*4;let v=(d[o]-lo)*mul;v=v<0?0:v>255?255:v;if(inv)v=255-v;d[o]=d[o+1]=d[o+2]=v}
+ g.putImageData(im,0,0);return cv};
+const scRecogPass=async(w,img,mode,deg)=>{const cv=scPrep(img,mode,deg);const r=await w.recognize(cv);cv.width=0;cv.height=0;return String(r&&r.data&&r.data.text||'')};
+const scReadImage=async(file,token)=>{const url=URL.createObjectURL(file);SCURL=url;
+ const img=new Image();img.decoding='async';
+ await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('image'));img.src=url});
+ const w=await scGetWorker();if(token!==SCGEN)return{list:[],raw:''};
+ const passes=[['band',0],['band',4],['band',-4],['full',0]];let all='',best=[],raw='';
+ for(const [mode,deg] of passes){
+  if(token!==SCGEN)return{list:[],raw:''};
+  const txt=await scRecogPass(w,img,mode,deg);all+=('\n'+txt);
+  const m=scMatch(all);if(m.length&&(!best.length||m[0].score>best[0].score)){best=m;raw=txt}
+  if(best.length&&best[0].score>=0.93)break;
+ }
+ return{list:best,raw:(raw||'').replace(/\s+/g,' ').trim().slice(0,80)}};
+// ---- 인식 시트 ----
+const scanBar=()=>`<button class="scanbar" type="button" data-scan aria-label="카드 번호 인식"><span class="scic" aria-hidden="true">📷</span><span class="scl"><b>카드 번호</b><small>카드 사진을 찍어 번호로 찾아요</small></span><span class="chev">${icChev}</span></button>`;
+const scanCandHTML=(list,raw)=>{const top=list[0]?list[0].score:0,par=list.length>1&&list.some(x=>scCore(x.c.no)===scCore(list[0].c.no));
+ const head=raw?`<p class="scraw num">읽은 글자: ${esc(raw)}</p>`:'';
+ if(!list.length)return `${head}<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060</p></div>`;
+ const note=par?'같은 번호에 패러럴·레어도가 여러 장 있어요. 직접 골라 주세요.':top>=0.95?'번호와 딱 맞는 카드예요. 눌러서 자세히 보세요.':'가장 비슷한 번호의 카드예요. 눌러서 자세히 보세요.';
+ return `${head}<p class="dim scnote">${note}</p><div class="sclist">${list.map(m=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
+  const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>`:'<b class="none">시세 없음</b>';
+  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span><span class="scr">${esc(c.r||'-')}</span>${m.score>=0.95?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span></span></button>`}).join('')}</div>`};
+const scanSheetHTML=()=>`<div class="shbar"><b>카드 번호 인식</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody scbody">
+ <p class="scintro">카드 사진을 찍거나 골라서 <b>카드 번호</b>를 읽어 찾아요. 사진은 <b>이 기기 안에서만</b> 읽고 어디에도 저장·전송하지 않아요.</p>
+ <div class="scpick"><label class="scbtn pri"><input id="scCam" type="file" accept="image/*" capture="environment"><span class="sci" aria-hidden="true">📷</span><span><b>카메라로 찍기</b><small>하단 번호가 잘 보이게</small></span></label><label class="scbtn"><input id="scFile" type="file" accept="image/*"><span class="sci" aria-hidden="true">🖼️</span><span><b>사진 고르기</b><small>앨범에서 고르기</small></span></label></div>
+ <div class="scstat" id="scstat" hidden><span class="scspin" aria-hidden="true"></span><span id="sctext">번호를 읽는 중…</span><span class="num" id="scprog">0%</span></div>
+ <div class="scres" id="scres" aria-live="polite"></div>
+ <div class="scmanual"><label class="field" for="scText"><span>번호 직접 입력</span><input id="scText" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: FB01-001, UA46BT/KGR-1-060"></label><p class="dim">못 읽었거나 다르게 읽었으면 여기서 고쳐 주세요. 바로 다시 찾아요.</p></div>
+</div>`;
+const scRenderResults=(list,raw)=>{const el=$('scres');if(el)el.innerHTML=scanCandHTML(list,raw)};
+const scManualSearch=()=>{const q=$('scText');if(!q)return;const v=q.value.trim();if(!v){if($('scres'))$('scres').innerHTML='';return}if(!CD)return;scRenderResults(scMatch(v),'')};
+const scSetStat=(on,txt)=>{const e=$('scstat');if(!e)return;e.hidden=!on;if(txt&&$('sctext'))$('sctext').textContent=txt;if(!on&&$('scprog'))$('scprog').textContent=''};
+const scHandleFile=async file=>{if(!file)return;SCGEN++;const token=SCGEN;scSetStat(true,'번호를 읽는 중…');if($('scres'))$('scres').innerHTML='';scProgress(0);
+ let list=[],raw='';
+ try{const r=await scReadImage(file,token);if(token!==SCGEN)return;list=r.list;raw=r.raw;
+  if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
+  scSetStat(false);
+  if(list.length&&$('scText'))$('scText').value=list[0].c.no;
+  scRenderResults(list,list.length&&list[0].score>=0.95?'':raw);
+ }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
+ finally{if(token===SCGEN&&SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}}
+};
+const openScan=()=>{SCGEN++;SC_OPEN=true;const sh=$('sheet');sh.innerHTML=scanSheetHTML();if(!sh.open)sh.showModal();sh.scrollTop=0;
+ scLoadTess().then(()=>{if(SC_OPEN&&!SCW)scGetWorker().catch(()=>{})}).catch(()=>{});
+ if(!CD)loadCards().then(()=>{if(SC_OPEN&&$('scText')&&$('scText').value.trim())scManualSearch()}).catch(()=>{});
+ const cam=$('scCam'),fil=$('scFile');
+ cam.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scHandleFile(f)};
+ fil.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scHandleFile(f)};
+ $('scText').oninput=()=>scManualSearch();
+};
+const closeScan=()=>{SC_OPEN=false;SCGEN++;scKillWorker();if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}};
 // ==== 대표 캐릭터 턴테이블 ====
 // 투명 배경(누끼) 대표 일러스트: 피규어 id → assets/figure-3d/{파일}.webp
 const HERO_ART={shu57:'toga-lastone'};
@@ -1097,7 +1251,7 @@ const mkCard=f=>{const m=MK.items&&MK.items[f.id];if(!m)return '';
 ${mt?`<div class="mkprice num">${mkNum(mt.total)}</div>
 <p class="mkbrk">${mt.dutyFree?`물건 ${mkNum(mt.goods)} <small class="num">¥${mc.jpy.toLocaleString()}</small> + 배송비 ${mkNum(mt.ship)} + 관·부가세 0원 <span class="mkdfnote">(${dfTxt})</span>`:`물건 ${mkNum(mt.goods)} <small class="num">¥${mc.jpy.toLocaleString()}</small> + 배송비 ${mkNum(mt.ship)} + 관세 ${mkNum(mt.duty)} + 부가세 ${mkNum(mt.vat)}`}</p>
 <p class="mkmeta">${mc.kind==='sold'?'판매완료':'최근 거래'} ¥${mc.jpy.toLocaleString()} · ${mkDate(mc.date)}${mkLink(mc.url,'메루카리 보기')}</p>${ask?`
-<p class="mkask">판매중 최저 ¥${mc.ask_jpy.toLocaleString()} → <span class="mkwide">직구 </span>총액 <b class="num">${mkNum(ask.total)}</b>${ask.dutyFree?` <span class="mkdf">${dfTxt}</span>`:''}${mkLink(mc.ask_url,'보기')}</p>`:''}${mc.note?`
+<p class="mkask">판매중 최저 ${mc.ask_cond?`<span class="mkcond">${esc(mc.ask_cond)}</span> `:''}¥${mc.ask_jpy.toLocaleString()} → <span class="mkwide">직구 </span>총액 <b class="num">${mkNum(ask.total)}</b>${ask.dutyFree?` <span class="mkdf">${dfTxt}</span>`:''}${mkLink(mc.ask_url,'보기')}</p>`:''}${mc.note?`
 <p class="mknote">${esc(mc.note)}</p>`:''}`
  :mc&&mc.kind==='none'?`<div class="mkprice none">거래 없음<small>${mkNoneNote(mc)||'메루카리 거래 없음'}</small></div>
 <p class="mkmeta">${mkDate(mc.date)}${mkLink(mc.url,'메루카리 보기')}</p>`
@@ -1421,7 +1575,7 @@ const draw=()=>{$('find').setAttribute('aria-pressed',String(S.tab==3));[0,1,2,3
  if(S.tab==2||S.tab==0)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null;s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}S360.el=null;S360.fig=null;S360.sheen=null}
  if(S.tab==3){$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;resOnly()};if(['a_n','a_s'].some(i=>S.v[i]))$('add').open=true;vals();$('af').onsubmit=e=>{e.preventDefault();const id='own-'+Date.now().toString(36),n=$('a_n').value.trim();if(!n)return;const im=$('a_img').value.trim();if(put(id,{own:1,n,w:$('a_w').value,m:'',s0:$('a_s').value.trim(),d:$('a_d').value||'',p:+$('a_p').value,img:/^https:\/\//.test(im)?im:'',s:'w'},'추가했어요')){S.v={};$('af').reset();$('add').open=false;openDetail(id)}}}};
 const nav=i=>{S.tab=i;keep();draw();scrollTo(0,0)};
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('.scmanual'))return;if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
 document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k}]`);let b;if(t==$('dlg'))return $('dlg').close();if(t==$('sheet'))return $('sheet').close();if(t==$('bk'))return $('bk').close();if(t==$('sched'))return $('sched').close();if(t==$('schprev'))return $('schprev').close();if(t==$('imp'))return $('imp').close();
  if(b=g('dclose'))return $('dlg').close();if(b=g('sheetclose'))return $('sheet').close();
  if(b=g('schclose'))return $('sched').close();if(b=g('impclose'))return $('imp').close();
@@ -1433,6 +1587,8 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  if(b=g('schpr')){const id=b.dataset.schpr;if(!F.has(id))return toast('도감에서 찾을 수 없어요');if(((M[id]&&M[id].s)||'')==='o')return toast('이미 보유 중인 상품이에요');const on=((M[id]&&M[id].s)||'')==='r';if(put(id,{s:on?'':'r'},on?'예약을 풀었어요':'예약으로 표시했어요'))renderSchPrev();return}
  if(b=g('impreset')){$('i_jpy').value='';$('i_rate').value=IMPD.rate;$('i_ship').value=IMPD.ship;$('i_duty').value=IMPD.duty;$('i_vat').value=IMPD.vat;impCalc();return}
  if(b=g('sched'))return openSched();
+ if(b=g('scan'))return openScan();
+ if(b=g('scpick')){const id=b.dataset.scpick;if(SC_OPEN)closeScan();openCardSheet(id);return}
  if(b=g('glogin'))return toggleGLogin();
  if(b=g('imp'))return openImp();
  if(b=g('bk'))return openBk();
@@ -1466,7 +1622,7 @@ document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k
  else if(b=g('go')){if(+b.dataset.go===4)S.ctab='card';nav(+b.dataset.go)}
  else if(b=g('soonmore')){S.tab=3;S.f='soon';S.w='';S.q='';S.more.find=0;keep();draw();scrollTo(0,0)}
  else if(b=g('addwork')){S.tab=3;S.w=b.dataset.addwork||'';S.f='no';S.q='';S.more.find=0;keep();draw();scrollTo(0,0)}});
-$('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet='';S.csheet=''};$('bk').onclose=()=>{bkState.imp=null};
+$('dlg').onclose=()=>{S.open='';S.v={}};$('sheet').onclose=()=>{S.sheet='';S.csheet='';if(SC_OPEN)closeScan()};$('bk').onclose=()=>{bkState.imp=null};
 [0,1,2,3,4].forEach(i=>$('n'+i).onclick=()=>nav(i));$('find').onclick=()=>{if(S.tab==4){if($('cq'))$('cq').focus();scrollTo(0,0);return}nav(3);requestAnimationFrame(()=>{const el=$('q');if(el)el.focus()})};
 // ==== PC: 가로 칩 바(.chips) — 마우스 세로 휠을 가로 스크롤로 · 마우스로 잡고 끌기 ====
 (()=>{
