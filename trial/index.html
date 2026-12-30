@@ -414,6 +414,7 @@ dialog#sheet,dialog#bk,dialog#sched,dialog#imp,dialog#schprev{position:fixed;ins
 .imptot em{font-style:normal;display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:#0d6a4a;font-size:10.5px;font-weight:800;vertical-align:1px}
 .imptot b{font-size:24px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
 .impfml{margin-top:8px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:-.01em}
+.impdf{margin-top:8px;padding:7px 10px;border-radius:12px;background:#e8f3ff;color:#1a5fb4;font-size:11.5px;font-weight:800;line-height:1.45}
 .imp-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--acc-soft);color:#0d6a4a;font-size:11px;font-weight:800}
 /* V7: 작품 대표 포스터 폴백 */
 .pic img.art.pst{object-fit:cover;object-position:50% 50%;padding:0!important;mix-blend-mode:normal}
@@ -620,6 +621,8 @@ dialog#schprev .shbody{padding-top:2px}
 .mkrow.bunjang .mkname{color:#8a5a12}
 .mkbadge{display:inline-block;font-size:10.5px;font-weight:800;line-height:1.45;padding:1px 7px;border-radius:999px;background:#18a874;color:#fff;white-space:nowrap}
 .mkrow.kream .mkbadge{background:#6c56c9}
+.mkdf{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 7px;border-radius:999px;background:#e8f3ff;color:#1a5fb4;white-space:nowrap}
+.mkdfnote{font-weight:800;color:#1a5fb4}
 .mkwarn{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 7px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap}
 .mkprice{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin-top:4px}
 .mkprice.none{font-size:15px;font-weight:700;color:var(--dim);margin-top:5px}
@@ -695,7 +698,7 @@ dialog#schprev .shbody{padding-top:2px}
 <dialog id="imp" aria-label="직구 총액 예상 계산기">
 <div class="shbar"><b>직구 총액 예상 계산기</b><span class="shbar-r"><span class="imp-badge">예상</span><button class="icbtn" type="button" data-impclose aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div class="shbody">
-<div class="impnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.6-5.7L19 7.5"/><path d="M19 4v3.5h-3.5"/><path d="M20 12a8 8 0 0 1-13.6 5.7L5 16.5"/><path d="M5 20v-3.5h3.5"/></svg><span>엔 가격에 환율·배송비·관세·부가세를 더한 <b>예상</b> 금액이에요. 실제 청구액과 다를 수 있어요.</span></div>
+<div class="impnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.6-5.7L19 7.5"/><path d="M19 4v3.5h-3.5"/><path d="M20 12a8 8 0 0 1-13.6 5.7L5 16.5"/><path d="M5 20v-3.5h3.5"/></svg><span>엔 가격에 환율·배송비·관세·부가세를 더한 <b>예상</b> 금액이에요. 물건값이 미화 150달러 이하(국제배송비 제외)면 관세·부가세가 0원이에요. 실제 청구액과 다를 수 있어요.</span></div>
 <div class="impgrid">
 <label class="impf impf-wide" for="i_jpy"><span>엔 가격 (¥)</span><input id="i_jpy" inputmode="numeric" autocomplete="off" placeholder="예: 10000"></label>
 <label class="impf" for="i_rate"><span>환율 (원/엔)</span><input id="i_rate" inputmode="decimal" autocomplete="off" value="9.3"></label>
@@ -708,8 +711,9 @@ dialog#schprev .shbody{padding-top:2px}
 <div class="improw"><span>배송비</span><b class="num" id="o_ship">0원</b></div>
 <div class="improw"><span>관세</span><b class="num" id="o_duty">0원</b></div>
 <div class="improw"><span>부가세</span><b class="num" id="o_vat">0원</b></div>
+<p class="impdf" id="o_df" hidden>150달러 이하 면세 (관·부가세 0원)</p>
 <div class="imptot"><span>예상 총액 <em>예상</em></span><b class="num" id="o_total">0원</b></div>
-<p class="impfml">(엔 가격 × 환율 + 배송비) × (1 + 관세) × (1 + 부가세)</p>
+<p class="impfml" id="o_fml">(엔 가격 × 환율 + 배송비) × (1 + 관세) × (1 + 부가세)</p>
 </div>
 <button class="line wide" type="button" data-impreset>기본값으로 되돌리기</button>
 </div></dialog>
@@ -1039,11 +1043,16 @@ const openSchPrev=i=>{const x=SCHD.find(s=>s.i===i);if(!x)return;SCHP=i;const d=
 const renderSchPrev=()=>{const d=$('schprev'),x=SCHD.find(s=>s.i===SCHP);if(!x||!d.open)return;const top=d.scrollTop;d.innerHTML=schPrevHTML(x);d.scrollTop=top;};
 // ==== V6: 직구 총액 예상 계산기 ====
 // PR 4: 계산기 기본값과 공식을 시세 비교 카드(market.json)와 함께 쓴다
-const IMPD={rate:9.3,ship:25000,duty:8,vat:10};
-const impMath=(jpy,rate,ship,dutyPct,vatPct)=>{const goods=Math.round(jpy*rate),base=goods+ship,duty=dutyPct/100,vat=vatPct/100,d=Math.round(base*duty),v=Math.round((base+d)*vat),total=Math.round(base*(1+duty)*(1+vat));return{goods,ship:Math.round(ship),duty:d,vat:v,total}};
+const IMPD={rate:9.3,ship:25000,duty:8,vat:10,usd:1332.8};
+// 일본 직구 자가사용 면세: 물건값(국제배송비 제외)이 미화 150달러 이하면 관세·부가세 0원
+const impUsd=()=>{const u=+MK?.fx_usd;return u>0?u:IMPD.usd};
+const impDF=()=>Math.round(150*impUsd());
+const impMath=(jpy,rate,ship,dutyPct,vatPct)=>{const goods=Math.round(jpy*rate),sh=Math.round(ship),limit=impDF();if(goods>0&&goods<=limit)return{goods,ship:sh,duty:0,vat:0,total:goods+sh,dutyFree:true,limit};const base=goods+sh,duty=dutyPct/100,vat=vatPct/100,d=Math.round(base*duty),v=Math.round((base+d)*vat),total=Math.round(base*(1+duty)*(1+vat));return{goods,ship:sh,duty:d,vat:v,total,dutyFree:false,limit}};
 const impCalc=()=>{if(!$('o_total'))return;const g=id=>{const v=parseFloat(String($(id)?.value??'').replace(/[^\d.]/g,''));return isFinite(v)&&v>0?v:0};
 const r=impMath(g('i_jpy'),g('i_rate'),g('i_ship'),g('i_duty'),g('i_vat'));
-$('o_goods').textContent=r.goods.toLocaleString()+'원';$('o_ship').textContent=r.ship.toLocaleString()+'원';$('o_duty').textContent=r.duty.toLocaleString()+'원';$('o_vat').textContent=r.vat.toLocaleString()+'원';$('o_total').textContent=r.total.toLocaleString()+'원';};
+$('o_goods').textContent=r.goods.toLocaleString()+'원';$('o_ship').textContent=r.ship.toLocaleString()+'원';$('o_duty').textContent=r.duty.toLocaleString()+'원';$('o_vat').textContent=r.vat.toLocaleString()+'원';$('o_total').textContent=r.total.toLocaleString()+'원';
+if($('o_df'))$('o_df').hidden=!r.dutyFree;
+if($('o_fml'))$('o_fml').textContent=(r.dutyFree?`물건값 ${r.limit.toLocaleString()}원(미화 150달러) 이하 면세 · 관세·부가세 0원 = 물건 + 배송비`:`(엔 가격 × 환율 + 배송비) × (1 + 관세) × (1 + 부가세) · 물건값 ${r.limit.toLocaleString()}원(미화 150달러) 이하 면세`);};
 const openImp=()=>{const d=$('imp');if(!d.open){impCalc();d.showModal();d.scrollTop=0}};
 // ==== PR 4: 3곳 가격 비교 (market.json) — 메루카리 직구 총액 / KREAM 최근 체결가 / 번개장터 판매 희망가 ====
 const mkNum=n=>Math.round(n).toLocaleString()+'원';
@@ -1051,7 +1060,7 @@ const mkRange=o=>{if(!o)return '';const lo=o.krw_lo??o.krw,hi=o.krw_hi??o.krw;if
 const mkDate=d=>d?`${+d.slice(5,7)}/${+d.slice(8)} 기준`:'';
 const mkLink=(href,lab)=>href&&/^https:\/\//.test(href)?`<a class="mklink" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(lab)}<span class="chev">${icChev}</span></a>`:'';
 const mkCard=f=>{const m=MK.items&&MK.items[f.id];if(!m)return '';
- const fxr=+MK.fx_jpy_100,rate=fxr>0?fxr/100:IMPD.rate,fxTxt=fxr>0?`환율 100¥=${(+fxr.toFixed(2)).toLocaleString('ko-KR')}원`:`환율 ${IMPD.rate}원/¥ (앱 기본)`;
+ const fxr=+MK.fx_jpy_100,rate=fxr>0?fxr/100:IMPD.rate,fxTxt=fxr>0?`환율 100¥=${(+fxr.toFixed(2)).toLocaleString('ko-KR')}원`:`환율 ${IMPD.rate}원/¥ (앱 기본)`,usd=impUsd(),dfTxt='150달러 이하 면세';
  const mc=m.mercari,kr=m.kream,bj=m.bunjang;
  const mt=mc&&mc.jpy>0?impMath(mc.jpy,rate,IMPD.ship,IMPD.duty,IMPD.vat):null;
  const ask=mc&&mc.ask_jpy>0?impMath(mc.ask_jpy,rate,IMPD.ship,IMPD.duty,IMPD.vat):null;
@@ -1060,12 +1069,12 @@ const mkCard=f=>{const m=MK.items&&MK.items[f.id];if(!m)return '';
  let win='',near=false;
  if(mt&&kLo!=null){if(mt.total<kLo)win='mercari';else if(mt.total>kHi)win='kream';else near=true}
  const badge=w=>w?'<span class="mkbadge">실거래 최저</span>':'';
- const mercRow=`<div class="mkrow mercari${win==='mercari'?' win':''}" data-mk="mercari"${mt?` data-mk-total="${mt.total}" data-mk-jpy="${mc.jpy}"`:''}>
-<div class="mktop"><span class="mkname">메루카리<small>직구 총액</small></span>${badge(win==='mercari')}</div>
+ const mercRow=`<div class="mkrow mercari${win==='mercari'?' win':''}" data-mk="mercari"${mt?` data-mk-total="${mt.total}" data-mk-jpy="${mc.jpy}" data-mk-df="${mt.dutyFree?1:0}"`:''}>
+<div class="mktop"><span class="mkname">메루카리<small>직구 총액</small></span>${mt&&mt.dutyFree?`<span class="mkdf">${dfTxt}</span>`:''}${badge(win==='mercari')}</div>
 ${mt?`<div class="mkprice num">${mkNum(mt.total)}</div>
-<p class="mkbrk">물건 ${mkNum(mt.goods)} <small class="num">¥${mc.jpy.toLocaleString()}</small> + 배송비 ${mkNum(mt.ship)} + 관세 ${mkNum(mt.duty)} + 부가세 ${mkNum(mt.vat)}</p>
+<p class="mkbrk">${mt.dutyFree?`물건 ${mkNum(mt.goods)} <small class="num">¥${mc.jpy.toLocaleString()}</small> + 배송비 ${mkNum(mt.ship)} + 관·부가세 0원 <span class="mkdfnote">(${dfTxt})</span>`:`물건 ${mkNum(mt.goods)} <small class="num">¥${mc.jpy.toLocaleString()}</small> + 배송비 ${mkNum(mt.ship)} + 관세 ${mkNum(mt.duty)} + 부가세 ${mkNum(mt.vat)}`}</p>
 <p class="mkmeta">${mc.kind==='sold'?'판매완료':'최근 거래'} ¥${mc.jpy.toLocaleString()} · ${mkDate(mc.date)}${mkLink(mc.url,'메루카리 보기')}</p>${ask?`
-<p class="mkask">판매중 최저 ¥${mc.ask_jpy.toLocaleString()} → <span class="mkwide">직구 </span>총액 <b class="num">${mkNum(ask.total)}</b>${mkLink(mc.ask_url,'보기')}</p>`:''}${mc.note?`
+<p class="mkask">판매중 최저 ¥${mc.ask_jpy.toLocaleString()} → <span class="mkwide">직구 </span>총액 <b class="num">${mkNum(ask.total)}</b>${ask.dutyFree?` <span class="mkdf">${dfTxt}</span>`:''}${mkLink(mc.ask_url,'보기')}</p>`:''}${mc.note?`
 <p class="mknote">${esc(mc.note)}</p>`:''}`
  :`<div class="mkprice none">조사 대기<small>메루카리 실측값이 아직 없어요</small></div>`}
 </div>`;
@@ -1086,7 +1095,8 @@ ${bj?`<div class="mkprice num">${mkRange(bj)}</div>
 ${mercRow}${kreRow}
 <div class="mksep"><span>판매 희망가 (실거래 아님)</span></div>
 ${bjRow}
-<p class="mkfml">직구 총액 = (엔 가격 × 환율 + 배송비) × (1+관세) × (1+부가세) · 배송비 ${IMPD.ship.toLocaleString()}원 · 관세 ${IMPD.duty}% · 부가세 ${IMPD.vat}% (직구 계산기 기본값)</p>
+<p class="mkfml">물건값이 미화 150달러(${impDF().toLocaleString()}원, $1=${usd.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})}원) 이하면 관세·부가세 0원 = 물건 + 배송비 · 넘으면 (엔 가격 × 환율 + 배송비) × (1+관세) × (1+부가세)</p>
+<p class="mkfml">배송비 ${IMPD.ship.toLocaleString()}원 · 관세 ${IMPD.duty}% · 부가세 ${IMPD.vat}% (직구 계산기 기본값)${MK.fx_usd_date?` · 달러 환율 ${esc(MK.fx_usd_date)} 기준`:''}</p>
 <p class="mkfml">실거래 최저 배지는 메루카리 직구 총액과 KREAM 최근 체결가만 비교해요. 번개장터 판매 희망가(실거래 아님)는 섞지 않아요.</p>
 </div>`;};
 const wishV=()=>{const l=mine().filter(f=>f.s=='w'),fig=l.filter(f=>!isBox(f)),bx=l.filter(f=>isBox(f));const fg=fig.length?`<div class="cpills" role="group" aria-label="상태">${C.map((c,i)=>`<button data-c="${i}" aria-pressed="${S.c==i}">${c}</button>`).join('')}</div><div class="grid">${fig.map(f=>card(f,wline(f))).join('')}</div>`:'';const bsec=bx.length?`<section class="sec wsec" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${bx.length}</span></div><div class="wlist">${bx.map(wishRow).join('')}</div></section>`:'';return`<div class="shead"><h1>위시</h1><span class="pill-n num">${l.length}</span></div>${l.length?fg+bsec:`<div class="empty"><p>아직 위시가 없어요.<br>갖고 싶은 피규어의 하트를 눌러 보세요.</p><button class="go" data-go="3">피규어 찾기</button></div>`}${resSection()}`};

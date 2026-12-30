@@ -33,6 +33,12 @@ if mk:
     if miss_mk: bad.append('market.json 에 8종이 빠졌어요: ' + ', '.join(sorted(miss_mk)))
     cids = {x['id'] for x in c}
     mfx = mk.get('fx_jpy_100') or 0
+    # PR 50: 달러 환율·면세 기준액 (미화 150달러 = 199,920원, 2026-12-30 SMBS 1,332.80원)
+    mfxu = mk.get('fx_usd') or 0
+    if not (isinstance(mk.get('fx_usd'), (int, float)) and mk['fx_usd'] > 0): bad.append('market.json 에 fx_usd(달러 환율)가 없어요')
+    if not mk.get('fx_usd_date'): bad.append('market.json 에 fx_usd_date(달러 환율 기준일)가 없어요')
+    if mk.get('fx_usd_date') and mk.get('fx_date') and mk['fx_usd_date'] != mk['fx_date']: bad.append('market.json fx_usd_date 가 fx_date 와 달라요')
+    if mfxu and jsround(150 * mfxu) != 199920: bad.append(f'market.json fx_usd 로 계산한 150달러 면세 기준액이 199,920원이 아니에요: {jsround(150 * mfxu)}')
     for k, v in mki.items():
         if k not in cids: bad.append(f'market.json 항목이 catalog.json 에 없어요: {k}')
         if not isinstance(v, dict): bad.append(f'market.json {k} 형식이 이상해요'); continue
@@ -45,6 +51,12 @@ if mk:
             if mc.get('ask_jpy'):
                 if mfx and mc.get('ask_krw') != jsround(mc['ask_jpy'] * mfx / 100): bad.append(f'market.json {k} 메루카리 판매중 최저 원화 환산이 달라요')
             if not str(mc.get('url') or '').startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} 메루카리 링크가 없어요')
+            for uu in (mc.get('urls') or []):
+                if not str(uu).startswith('https://jp.mercari.com/item/'): bad.append(f'market.json {k} urls 링크가 메루카리 상품이 아니에요: {uu}')
+            if k == 'shu590':
+                if mc.get('jpy') == 8222: bad.append('market.json shu590 에 오래된 ¥8,222 가 남아 있어요')
+                if '중앙값' not in str(mc.get('note') or ''): bad.append('market.json shu590 note 에 중앙값 산출 근거가 없어요')
+                if len(mc.get('urls') or []) < 3: bad.append('market.json shu590 에 판매완료 출처 URL 이 3건 미만이에요')
         for plat in ('kream', 'bunjang'):
             o = v.get(plat)
             if o:
@@ -210,7 +222,12 @@ if sync_playwright:
             g.click('#sched [data-schclose]'); g.wait_for_timeout(200)
             g.click('#view [data-imp]'); g.wait_for_timeout(200)
             g.fill('#i_jpy', '10000'); g.wait_for_timeout(200)
-            if '140,184' not in g.inner_text('#o_total'): er.append('직구 계산기 기본값 결과가 달라요')
+            # PR 50: ¥10,000×9.3=93,000원 ≤ 199,920원(미화 150달러) → 면세 118,000원
+            if '118,000' not in g.inner_text('#o_total'): er.append('직구 계산기 면세 결과가 달라요: ' + g.inner_text('#o_total'))
+            if g.locator('#o_df').is_hidden() or '150달러 이하 면세' not in g.inner_text('#o_df'): er.append('직구 계산기 면세 안내 한 줄이 없어요')
+            g.fill('#i_jpy', '30000'); g.wait_for_timeout(200)
+            if '361,152' not in g.inner_text('#o_total'): er.append('직구 계산기 과세 결과가 달라요: ' + g.inner_text('#o_total'))
+            if not g.locator('#o_df').is_hidden(): er.append('직구 계산기 과세 금액인데 면세 안내가 보여요')
             g.click('#imp [data-impclose]'); g.wait_for_timeout(200)
             for t in ('#n1', '#n3', '#find', '#n0'):
                 g.click(t); g.wait_for_timeout(250)
@@ -454,17 +471,22 @@ if sync_playwright:
         hctx.close(); hsv.shutdown()
         bad += ['hero-sync: ' + e for e in her]
         # PR 4: market.json 3곳 가격 비교 — 직구 총액 일치 · 실거래 최저 배지 분리 · 넘침/오류 없음
+        # PR 50: 미화 150달러(물건값 ≤ 199,920원) 이하면 관세·부가세 0원
+        mdf_limit = jsround(150 * (float(mk.get('fx_usd') or 0) or 1332.8))
         def mk_imp(jpy, r):
-            goods = jsround(jpy * r); base = goods + 25000
+            goods = jsround(jpy * r); ship = 25000
+            if 0 < goods <= mdf_limit:
+                return {'goods': goods, 'ship': ship, 'duty': 0, 'vat': 0, 'total': goods + ship, 'dutyFree': True, 'limit': mdf_limit}
+            base = goods + ship
             d = jsround(base * .08); v = jsround((base + d) * .10)
-            return {'goods': goods, 'ship': 25000, 'duty': d, 'vat': v, 'total': jsround(base * 1.08 * 1.10)}
+            return {'goods': goods, 'ship': ship, 'duty': d, 'vat': v, 'total': jsround(base * 1.08 * 1.10), 'dutyFree': False, 'limit': mdf_limit}
         if mk and isinstance(mk.get('items'), dict):
             fxv = float(mk.get('fx_jpy_100') or 0); rt = fxv / 100 if fxv > 0 else 9.3
-            seedm = {'shu583': {'s': 'w', 'u': 1}, 'shu2': {'s': 'w', 'u': 1}, 'shu712': {'s': 'w', 'u': 1}, 'shu248': {'s': 'w', 'u': 1}}
-            mock = {'updated': '2026-12-30', 'fx_jpy_100': 819.08, 'items': {
+            seedm = {'shu583': {'s': 'w', 'u': 1}, 'shu2': {'s': 'w', 'u': 1}, 'shu712': {'s': 'w', 'u': 1}, 'shu248': {'s': 'w', 'u': 1}, 'shu720': {'s': 'w', 'u': 1}, 'shu590': {'s': 'w', 'u': 1}}
+            mock = {'updated': '2026-12-30', 'fx_jpy_100': 819.08, 'fx_date': '2026-12-30', 'fx_usd': 1332.8, 'fx_usd_date': '2026-12-30', 'items': {
                 'shu583': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 42999, 'krw': 352196, 'url': 'https://jp.mercari.com/item/m98953305806'}, 'kream': {'date': '2026-12-29', 'krw': 600000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 100000, 'url': 'https://m.bunjang.co.kr/products/1'}},
                 'shu712': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 10000, 'krw': 81908, 'url': 'https://jp.mercari.com/item/m1'}, 'kream': {'date': '2026-12-29', 'krw_lo': 46000, 'krw_hi': 54000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 30000, 'url': 'https://m.bunjang.co.kr/products/2'}},
-                'shu248': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 20000, 'krw': 163816, 'url': 'https://jp.mercari.com/item/m2'}, 'kream': {'date': '2026-12-29', 'krw_lo': 200000, 'krw_hi': 250000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 20000, 'url': 'https://m.bunjang.co.kr/products/3'}},
+                'shu248': {'mercari': {'date': '2026-12-30', 'kind': 'sold', 'jpy': 22000, 'krw': 180198, 'url': 'https://jp.mercari.com/item/m2'}, 'kream': {'date': '2026-12-29', 'krw_lo': 200000, 'krw_hi': 250000, 'url': None}, 'bunjang': {'date': '2026-12-29', 'krw': 20000, 'url': 'https://m.bunjang.co.kr/products/3'}},
             }}
             for d in ('app', 'trial'):
                 msv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
@@ -490,16 +512,25 @@ if sync_playwright:
                     if '판매 희망가' not in bt or '실거래 아님' not in bt: me.append('번개장터 줄에 판매 희망가/실거래 아님 라벨이 없어요')
                     if '판매 희망가 (실거래 아님)' not in card: me.append('판매 희망가 구분선이 없어요')
                     if mg.locator('#mkcard [data-mk="bunjang"] .mkbadge').count(): me.append('번개장터에 실거래 최저 배지가 붙었어요')
+                    if not ex['dutyFree']:
+                        if '150달러 이하 면세' in card: me.append('shu583 과세 카드에 면세 라벨이 붙었어요')
+                        if mg.get_attribute('#mkcard [data-mk="mercari"]', 'data-mk-df') != '0': me.append('shu583 과세 카드에 data-mk-df=0 이 없어요')
                 mg.locator('#sheet [data-imp]').first.click(); mg.wait_for_timeout(300)
                 if not mg.locator('#imp[open]').count(): me.append('시세 시트에서 직구 계산기가 열리지 않아요')
                 else:
                     mg.fill('#i_jpy', '42999'); mg.fill('#i_rate', str(rt)); mg.fill('#i_ship', '25000'); mg.fill('#i_duty', '8'); mg.fill('#i_vat', '10'); mg.wait_for_timeout(250)
                     ex = mk_imp(42999, rt)
                     if f"{ex['total']:,}원" not in mg.inner_text('#o_total'): me.append('직구 계산기 결과가 비교 카드와 달라요: ' + mg.inner_text('#o_total'))
+                    if not mg.locator('#o_df').is_hidden(): me.append('직구 계산기 과세(¥42,999)인데 면세 안내가 보여요')
                     mg.click('#imp [data-impreset]'); mg.wait_for_timeout(200)
                     if [mg.input_value('#i_rate'), mg.input_value('#i_ship'), mg.input_value('#i_duty'), mg.input_value('#i_vat')] != ['9.3', '25000', '8', '10']: me.append('직구 계산기 되돌리기 기본값이 달라요')
                     mg.fill('#i_jpy', '10000'); mg.wait_for_timeout(200)
-                    if '140,184' not in mg.inner_text('#o_total'): me.append('직구 계산기 기본값 결과가 달라요')
+                    # PR 50: ¥10,000×9.3=93,000원 ≤ 199,920원 → 면세 118,000원
+                    if '118,000' not in mg.inner_text('#o_total'): me.append('직구 계산기 면세 결과가 달라요: ' + mg.inner_text('#o_total'))
+                    if mg.locator('#o_df').is_hidden() or '150달러 이하 면세' not in mg.inner_text('#o_df'): me.append('직구 계산기 면세 안내 한 줄이 없어요')
+                    mg.fill('#i_jpy', '30000'); mg.wait_for_timeout(200)
+                    if '361,152' not in mg.inner_text('#o_total'): me.append('직구 계산기 과세 결과가 달라요: ' + mg.inner_text('#o_total'))
+                    if not mg.locator('#o_df').is_hidden(): me.append('직구 계산기 과세(¥30,000)인데 면세 안내가 보여요')
                     mg.click('#imp [data-impclose]'); mg.wait_for_timeout(250)
                 mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
                 mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
@@ -524,6 +555,26 @@ if sync_playwright:
                     if f"{ex['total']:,}원" not in c2: me.append(f"shu2 메루카리 직구 총액이 달라요: {ex['total']}")
                     if '판매중 최저 ¥51,111' not in c2: me.append('shu2 판매중 최저가 표시가 없어요')
                 if mg.evaluate('document.documentElement.scrollWidth') > 320: me.append('320px 피규어 비교 카드가 옆으로 넘쳐요')
+                mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
+                mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
+                mg.set_viewport_size({'width': 390, 'height': 844}); mg.wait_for_timeout(250)
+                mg.click('#view [data-htab="box"]'); mg.wait_for_timeout(350)
+                # PR 50: 면세(150달러 이하) — shu720 ¥7,300 · shu590 중앙값 ¥14,499
+                for did in ('shu720', 'shu590'):
+                    djm = mk['items'][did]['mercari']['jpy']; dex = mk_imp(djm, rt)
+                    mg.locator(f'.wrow .wbtn[data-f="{did}"]').click(); mg.wait_for_timeout(450)
+                    mg.locator('#dlg [data-sheet="price"]').first.click(); mg.wait_for_timeout(400)
+                    if not mg.locator('#mkcard').count(): me.append(f'{did} 거래 시세 시트에 3곳 비교 카드가 없어요')
+                    else:
+                        dcard = mg.inner_text('#mkcard')
+                        if not dex['dutyFree']: me.append(f'{did} 면세 기준 아래여야 하는데 테스트 계산이 과세로 나와요: ¥{djm}')
+                        if f"{dex['total']:,}원" not in dcard: me.append(f"{did} 면세 직구 총액이 달라요: {dex['total']}")
+                        if '150달러 이하 면세' not in dcard: me.append(f'{did} 면세 카드에 150달러 이하 면세 라벨이 없어요')
+                        if '관·부가세 0원' not in dcard: me.append(f'{did} 면세 카드에 관·부가세 0원 내역이 없어요')
+                        if mg.get_attribute('#mkcard [data-mk="mercari"]', 'data-mk-df') != '1': me.append(f'{did} 면세 카드에 data-mk-df=1 이 없어요')
+                        if did == 'shu590' and ('중앙값' not in dcard or '8,222' in dcard): me.append('shu590 비교 카드에 중앙값 근거가 없거나 8,222엔이 남아 있어요')
+                    mg.locator('#sheet [data-sheetclose]').click(); mg.wait_for_timeout(200)
+                    mg.locator('#dlg [data-dclose]').click(); mg.wait_for_timeout(200)
                 mc1.close()
                 # 합성 market.json: 실거래 최저 배지(메루카리/KREAM)와 번개장터 판매 희망가 제외 확인
                 mctx = b.new_context(viewport={'width': 390, 'height': 844})

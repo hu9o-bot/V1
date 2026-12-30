@@ -3,6 +3,9 @@
   "fx_jpy_100": 819.08,
   "fx_date": "2026-12-30",
   "fx_src": "SMBS 매매기준율",
+  "fx_usd": 1332.8,
+  "fx_usd_date": "2026-12-30",
+  "fx_usd_src": "SMBS 매매기준율",
   "items": {
     "shu2": {
       "mercari": {
@@ -41,13 +44,24 @@
       "mercari": {
         "date": "2026-12-30",
         "kind": "sold",
-        "jpy": 8222,
-        "krw": 67345,
-        "url": "https://jp.mercari.com/item/m16141615749",
+        "jpy": 14499,
+        "krw": 118758,
+        "url": "https://jp.mercari.com/item/m94194638553",
+        "urls": [
+          "https://jp.mercari.com/item/m94194638553",
+          "https://jp.mercari.com/item/m79061592694",
+          "https://jp.mercari.com/item/m98648305183",
+          "https://jp.mercari.com/item/m13350685147",
+          "https://jp.mercari.com/item/m25046170364",
+          "https://jp.mercari.com/item/m66253526812",
+          "https://jp.mercari.com/item/m74121460010",
+          "https://jp.mercari.com/item/m61647224267",
+          "https://jp.mercari.com/item/m76513537664"
+        ],
         "ask_jpy": 10300,
         "ask_krw": 84365,
         "ask_url": "https://jp.mercari.com/item/m46750738971",
-        "note": "판매완료 목록 첫 매물이 3개월 전에 올라온 초판(UA03BT) 저가 매물이에요. 같은 목록의 다른 판매완료는 ¥12,000~14,900대예요."
+        "note": "최근 미개봉 1박스 판매완료 9건 중앙값 (UA53BT 初版·第二版, 최근 15일 내 · 구 UA03BT·개봉·2BOX 제외)"
       },
       "kream": null,
       "bunjang": null
