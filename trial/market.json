@@ -117,6 +117,176 @@
       },
       "kream": null,
       "bunjang": null
+    },
+    "shu580": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 9250,
+        "krw": 75765,
+        "url": "https://jp.mercari.com/item/m16673847458",
+        "urls": [
+          "https://jp.mercari.com/item/m16673847458",
+          "https://jp.mercari.com/item/m25559999773",
+          "https://jp.mercari.com/item/m79158595074",
+          "https://jp.mercari.com/item/m84411669582",
+          "https://jp.mercari.com/item/m23647133878",
+          "https://jp.mercari.com/item/m68650053886",
+          "https://jp.mercari.com/item/m91211992244",
+          "https://jp.mercari.com/item/m11462213873"
+        ],
+        "sold_jpy": [
+          9000,
+          8000,
+          7600,
+          9499,
+          7000,
+          9500,
+          9900,
+          9600
+        ],
+        "ask_jpy": 9800,
+        "ask_krw": 80270,
+        "ask_url": "https://jp.mercari.com/item/m36369054221",
+        "note": "최근 미개봉 1박스 판매완료 8건 중앙값 (売り切れ·新しい順 · ¥9,000·¥9,499 평균 ¥9,249.5 → 반올림 ¥9,250 · テープカット ¥7,200·訳あり ¥9,000·箱潰れ小 ¥9,500·2BOX·3BOX 제외) · 판매중 최저 ¥9,800 (テープ付き未開封, 箱に傷)"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 100000,
+        "krw_lo": 100000,
+        "krw_hi": 100000,
+        "ask_krw": 152000,
+        "url": "https://kream.co.kr/products/800028",
+        "note": "최근 체결 1건 (26/05/17 · 해외배송 100,000원) · 즉시구매가 152,000원 (해외배송 판매 입찰 1건) · 구매 입찰 없음"
+      },
+      "bunjang": null,
+      "kr": {
+        "date": "2026-12-30",
+        "krw": 125460,
+        "url": "https://item.gmarket.co.kr/Item?goodscode=4827257841",
+        "note": "G마켓 찰리픽 해외직구 쿠폰가 (기존가 144,200원) · 무료배송 · 관세/부가세 확인 필요 · WAFUU JAPAN 134,000원"
+      }
+    },
+    "shu585": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 14749,
+        "krw": 120806,
+        "url": "https://jp.mercari.com/item/m15185192545",
+        "urls": [
+          "https://jp.mercari.com/item/m15185192545",
+          "https://jp.mercari.com/item/m21451289519",
+          "https://jp.mercari.com/item/m72491587198",
+          "https://jp.mercari.com/item/m45340574053"
+        ],
+        "sold_jpy": [
+          21699,
+          17999,
+          7777,
+          11499
+        ],
+        "note": "최근 미개봉 1박스 판매완료 4건 중앙값 (売り切れ·新しい順 · ¥11,499·¥17,999 평균 ¥14,749 · 3パック·10パック·カードスリーブ 제외) · 판매중 1박스 매물 없음 (¥29,999은 1パック)"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "none",
+        "krw_lo": null,
+        "krw_hi": null,
+        "bid_krw": 20000,
+        "url": "https://kream.co.kr/products/1216101",
+        "note": "상품 페이지 있음 (EX04BT) · 최근 체결 0건 · 즉시구매가 없음 · 구매 희망가 20,000원 1건"
+      },
+      "bunjang": null,
+      "kr": null
+    },
+    "shu595": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 9000,
+        "krw": 73717,
+        "url": "https://jp.mercari.com/item/m35265419075",
+        "urls": [
+          "https://jp.mercari.com/item/m35265419075",
+          "https://jp.mercari.com/item/m81144408053",
+          "https://jp.mercari.com/item/m55908172126",
+          "https://jp.mercari.com/item/m44497463307",
+          "https://jp.mercari.com/item/m81330931130",
+          "https://jp.mercari.com/item/m36203328377",
+          "https://jp.mercari.com/item/m33804467397"
+        ],
+        "sold_jpy": [
+          7600,
+          9500,
+          8000,
+          9000,
+          9500,
+          9400,
+          8888
+        ],
+        "ask_jpy": 8999,
+        "ask_krw": 73709,
+        "ask_url": "https://jp.mercari.com/shops/product/2JaqpCxHgyjcDS2jueu7Di",
+        "note": "최근 미개봉 1박스 판매완료 7건 중앙값 (売り切れ·新しい順 · 2BOX·3BOX·4BOX·5BOX·33BOX·専用出品 2건 제외 · 取引中 2건 포함) · 판매중 최저 ¥8,999는 메루카리 Shops CardGO (중고 매입품·シュリンク付 미개봉, 재고 2점) · 개인 판매중 최저 ¥20,000"
+      },
+      "kream": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "krw": 73000,
+        "krw_lo": 73000,
+        "krw_hi": 81000,
+        "ask_krw": 73000,
+        "url": "https://kream.co.kr/products/1148194",
+        "note": "최근 체결 5건 (12/27~12/30: 73,000·80,000·75,000·80,000·81,000) · 즉시구매가 73,000원 (판매 입찰 73,000원 1건) · 거래 400건"
+      },
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw": 80000,
+        "url": "https://m.bunjang.co.kr/products/465469103",
+        "note": "바이스슈발츠 치이카와 2탄 (슈링크 있음) · 미개봉 · 배송비 4,000원 별도 (GS반값 2,500원)"
+      },
+      "kr": {
+        "date": "2026-12-30",
+        "krw": 78000,
+        "url": "https://wehittcg.com/product/box-%eb%b0%94%ec%9d%b4%ec%8a%a4-%ec%8a%88%eb%b0%9c%ec%b8%a0-%eb%b8%8c%eb%9d%bc%ec%9a%b0-%eb%b6%80%ec%8a%a4%ed%84%b0-%ed%8c%a9-%ec%b9%98%ec%9d%b4%ec%b9%b4%ec%99%80-vol-2",
+        "note": "WEHIT TCG 78,000원 (배송비 페이지 미표기) · ZAMONG TCG 80,000원 (50,000원 이상 무료배송) · 아드레날린코리아 85,000원 (무료배송)"
+      }
+    },
+    "shu755": {
+      "mercari": {
+        "date": "2026-12-30",
+        "kind": "sold",
+        "jpy": 12400,
+        "krw": 101566,
+        "url": "https://jp.mercari.com/item/m35167447058",
+        "urls": [
+          "https://jp.mercari.com/item/m35167447058",
+          "https://jp.mercari.com/item/m83955734660",
+          "https://jp.mercari.com/item/m46620505856",
+          "https://jp.mercari.com/item/m91326541000",
+          "https://jp.mercari.com/item/m68981400321",
+          "https://jp.mercari.com/item/m84193440351"
+        ],
+        "sold_jpy": [
+          20000,
+          8888,
+          16666,
+          14800,
+          9999,
+          5699
+        ],
+        "note": "최근 미개봉 1박스 판매완료 6건 중앙값 (売り切れ·新しい順 · ¥9,999·¥14,800 평균 ¥12,399.5 → 반올림 ¥12,400 · 2BOX(제목 1BOX)·3BOX·4BOX·カートン·パック·OSICA 제외) · 판매중은 2BOX ¥55,555뿐, 1박스 매물 없음"
+      },
+      "kream": null,
+      "bunjang": {
+        "date": "2026-12-30",
+        "krw": 340000,
+        "url": "https://m.bunjang.co.kr/products/453249565",
+        "note": "빌디바이드 비스크돌 그비돌 시즌2 미개봉 카드 박스 (シュリンクあり·수량 3) · 배송비 30,000원 별도"
+      },
+      "kr": null
     }
   }
 }

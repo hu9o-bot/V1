@@ -633,6 +633,10 @@ dialog#schprev .shbody{padding-top:2px}
 .mkask{margin-top:3px;font-size:11.5px;color:#4a5060;line-height:1.5}
 .mkask b{font-weight:800;color:var(--ink)}
 .mknote{margin-top:3px;font-size:11px;color:#9c5700;line-height:1.45}
+.wbot .mkfb{color:#0d7a54;font-weight:700}
+.mkkr{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--dim);line-height:1.5}
+.mkkr b{color:#8a5a12;margin-right:3px}
+.mkkr small{display:block;font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.45}
 .mklink{display:inline-flex;align-items:center;gap:1px;font-weight:700;color:#0d7a54;text-decoration:none;margin-left:4px;white-space:nowrap}
 .mkrow.kream .mklink{color:#4d3d99}
 .mkrow.bunjang .mklink{color:#8a5a12}
@@ -733,6 +737,14 @@ const gap=f=>{const[y,m]=(f.d||'').split('-');return y?y*12+ +m-1-ym:-999},mon=f
 const pts=(f,c=0)=>{const l=(f.px||[]).filter(p=>p.c==c);if(c==0&&f.mp){const[d,lo,hi]=f.mp;for(const v of lo==hi?[lo]:[lo,hi])if(!l.some(p=>p.d==d&&+p.v==v))l.push({d,v,c:0})}return l};
 const val=(f,c=0)=>{const l=pts(f,c).sort((a,b)=>a.d<b.d?-1:1).slice(-5).map(p=>+p.v).sort((a,b)=>a-b),n=l.length;return n?n%2?l[n>>1]:Math.round((l[n/2-1]+l[n/2])/2):0};
 const best=f=>val(f,0)||val(f,1)||val(f,2);
+// PR 51: prices.json 시세가 없는 위시 항목은 market.json(메루카리 직구 총액 · KREAM 최근 체결가)을 폴백으로 보여 준다
+const mkRate=()=>{const r=+MK?.fx_jpy_100;return r>0?r/100:IMPD.rate};
+const mkHasP=o=>!!o&&(o.krw_lo??o.krw??o.krw_hi)!=null;
+const mkFallback=f=>{const m=MK&&MK.items&&MK.items[f.id];if(!m)return null;
+ if(m.mercari&&+m.mercari.jpy>0){const r=impMath(+m.mercari.jpy,mkRate(),IMPD.ship,IMPD.duty,IMPD.vat);return{v:r.total,src:'메루카리',date:m.mercari.date,lo:r.total,hi:r.total,unit:'직구 총액',dutyFree:r.dutyFree,jpy:+m.mercari.jpy}}
+ if(mkHasP(m.kream)){const k=m.kream,lo=+(k.krw_lo??k.krw),hi=+(k.krw_hi??k.krw??k.krw_lo);return{v:Math.round((lo+hi)/2),src:'KREAM',date:k.date,lo,hi,unit:'최근 체결가',dutyFree:false}}
+ return null};
+const effBest=f=>best(f)||(mkFallback(f)?.v||0);
 const tr=(f,c=0)=>{const g={};for(const p of pts(f,c))(g[p.d]??=[]).push(+p.v);const l=Object.keys(g).sort().map(d=>g[d].reduce((a,b)=>a+b,0)/g[d].length);if(l.length<2)return null;return Math.round((l.at(-1)/l.at(-2)-1)*100)};
 const cntPx=(f,c=0)=>(f.px||[]).filter(p=>p.c==c).length;
 const isBundleName=n=>/(쿠지|시리즈)\s*전체/.test(String(n||''));
@@ -793,11 +805,11 @@ const mpDay=f=>f.mp?`${+f.mp[0].slice(5,7)}/${+f.mp[0].slice(8)}`:'';
 // PR 3: 시세 출처 — prices.json 4번째 칸(메루카리/KREAM). 3칸 항목은 기존처럼 PSRC(메루카리)
 const mpSrc=f=>f&&f.mp&&f.mp[3]?String(f.mp[3]):PSRC;
 const mpSrcTag=f=>f&&f.mp&&f.mp[3]?`<small class="psrc${f.mp[3]==='KREAM'?' kream':''}">${esc(f.mp[3])}</small>`:'';
-const wDate=f=>f.mp?`${esc(mpSrc(f))} ${mpDay(f)}`:(lastRec(f)?`내 기록 ${+lastRec(f).d.slice(5,7)}/${+lastRec(f).d.slice(8)}`:'');
+const wDate=f=>{if(f.mp)return `${esc(mpSrc(f))} ${mpDay(f)}`;if(lastRec(f))return `내 기록 ${+lastRec(f).d.slice(5,7)}/${+lastRec(f).d.slice(8)}`;const m=mkFallback(f);return m?`${+m.date.slice(5,7)}/${+m.date.slice(8)}`:''};
 const wishSorted=()=>{const k=f=>{const p=best(f),t=f.t||0;return p&&t?[0,p-t]:p?[1,-p]:t?[2,0]:[3,0]};return[...F.values()].filter(f=>f.s=='w'&&W[f.w]&&!isBox(f)).map(f=>[k(f),f]).sort((a,b)=>a[0][0]-b[0][0]||a[0][1]-b[0][1]).map(x=>x[1])};
-const wishRow=f=>{const p=best(f),t=f.t||0,reached=!!(p&&t&&p<=t),rng=f.mp&&f.mp[1]!==f.mp[2]?`<small class="wrng num">${won(f.mp[1])}~${won(f.mp[2])}</small>`:'',dt=wDate(f);
-let tg='';if(t&&p&&reached)tg=`<span class="ok">목표 도달</span>${t>p?`<span class="down num">${won(t-p)} 여유</span>`:''}`;else if(t&&p)tg=`<span>목표 ${won(t)}원까지</span><b class="up num">${won(p-t)} 남음</b>`;else if(t)tg=`<span>목표 ${won(t)}원 · 시세 없음</span>`;
-return `<div class="wrow${reached?' hit':''}"><button class="wbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="wt"><span class="wtop"><b class="wname">${esc(f.n)}</b><small class="wsub">${esc(W[f.w][0])}${f.s0?' · '+esc(f.s0):''}</small></span><span class="wmid">${p?`<b class="wpr num">${won(p)}원</b>`:'<b class="wpr none">시세 없음</b>'}${rng}${dt?`<small class="wdate">${esc(dt)}</small>`:''}</span>${tg?`<span class="wbot">${tg}</span>`:''}</span></button><button class="hrt" data-w="${f.id}" aria-pressed="true" aria-label="${esc(f.n)} 위시에서 빼기">${heart}</button></div>`};
+const wishRow=f=>{const p0=best(f),fb=p0?null:mkFallback(f),p=p0||(fb?fb.v:0),t=f.t||0,reached=!!(p&&t&&p<=t),rng=f.mp&&f.mp[1]!==f.mp[2]?`<small class="wrng num">${won(f.mp[1])}~${won(f.mp[2])}</small>`:fb&&fb.lo!==fb.hi?`<small class="wrng num">${won(fb.lo)}~${won(fb.hi)}</small>`:'',dt=wDate(f),sbg=fb?`<small class="psrc${fb.src==='KREAM'?' kream':''}">${esc(fb.src)}</small>`:'';
+let tg='';if(t&&p&&reached)tg=`<span class="ok">목표 도달</span>${t>p?`<span class="down num">${won(t-p)} 여유</span>`:''}`;else if(t&&p)tg=`<span>목표 ${won(t)}원까지</span><b class="up num">${won(p-t)} 남음</b>`;else if(t)tg=`<span>목표 ${won(t)}원 · 시세 없음</span>`;else if(fb)tg=`<span class="mkfb">${esc(fb.unit)}${fb.dutyFree?' · 150달러 이하 면세':''}</span>`;
+return `<div class="wrow${reached?' hit':''}${fb?' mkf':''}"><button class="wbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="wt"><span class="wtop"><b class="wname">${esc(f.n)}</b><small class="wsub">${esc(W[f.w][0])}${f.s0?' · '+esc(f.s0):''}</small></span><span class="wmid">${p?`<b class="wpr num">${won(p)}원</b>${sbg}`:'<b class="wpr none">시세 없음</b>'}${rng}${dt?`<small class="wdate">${esc(dt)}</small>`:''}</span>${tg?`<span class="wbot">${tg}</span>`:''}</span></button><button class="hrt" data-w="${f.id}" aria-pressed="true" aria-label="${esc(f.n)} 위시에서 빼기">${heart}</button></div>`};
 const resRow=f=>{const p=best(f);return `<div class="wrow"><button class="wbtn" data-f="${f.id}" aria-label="${esc(f.n)} 상세 보기">${pic(f)}<span class="wt"><span class="wtop"><b class="wname">${esc(f.n)}</b><small class="wsub">${esc(W[f.w][0])}${f.s0?' · '+esc(f.s0):''}</small></span><span class="wmid">${p?`<b class="wpr num">${won(p)}원</b>`:'<b class="wpr none">시세 없음</b>'}</span><span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
 const resSection=()=>{const rf=[...F.values()].filter(f=>f.s=='r'&&W[f.w]&&!isBox(f)),rb=[...F.values()].filter(f=>f.s=='r'&&isBox(f)&&W[f.w]),rc=cardResIds(),n=rf.length+rb.length+rc.length;if(!n)return '';
  const rows=[...rf,...rb].map(resRow).join('');
@@ -831,9 +843,9 @@ const hbar=base.length&&works.length?`<div class="chips hwork" role="group" aria
 const pick=list=>hw==='all'?list:list.filter(x=>wof(x)===hw);
 const tabs=`<div class="hstick"><div class="htabs" role="group" aria-label="위시 종류">${HTAB.map(([k,lab])=>`<button type="button" data-htab="${k}" aria-pressed="${tab===k}">${lab} <span class="num">${counts[k]}</span></button>`).join('')}</div><details class="hsort"><summary aria-label="정렬: ${sortLab[1]}"><span class="hsort-lab">${sortLab[2]}</span><span class="hsort-mini">정렬</span><span class="chev">${icChev}</span></summary><div class="hsort-menu" role="group" aria-label="위시 정렬">${HSORT.map(([k,lab])=>`<button type="button" data-hsort="${k}" aria-pressed="${sort===k}"><span>${lab}</span>${icCheck}</button>`).join('')}</div></details>${hbar}</div>`;
 let panel='';
-if(tab==='fig'){const l=hSorted(pick(fig),f=>best(f),figWorkKey,f=>f.u);
+if(tab==='fig'){const l=hSorted(pick(fig),f=>effBest(f),figWorkKey,f=>f.u);
  panel=`<section class="sec wsec hpanel" aria-label="피규어 위시"><div class="sec-h"><h2>피규어 위시</h2><span class="pill-n num">${l.length}</span></div>${l.length?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class="empty home-empty"><p>아직 위시한 피규어가 없어요.<br>피규어에서 하트를 눌러 담아 보세요.</p><div class="hgo"><button class="go" data-go="3">피규어 보기</button><button class="hgo-alt" type="button" data-gobox>박스 보기</button></div></div>`}</section>`}
-else if(tab==='box'){const l=hSorted(pick(bw),f=>best(f),figWorkKey,f=>f.u);
+else if(tab==='box'){const l=hSorted(pick(bw),f=>effBest(f),figWorkKey,f=>f.u);
  panel=`<section class="sec wsec hpanel" aria-label="박스 위시"><div class="sec-h"><h2>박스 위시</h2><span class="pill-n num">${l.length}</span></div>${l.length?`<div class="wlist">${l.map(wishRow).join('')}</div>`:`<div class="empty home-empty"><p>아직 위시한 박스가 없어요.<br>카드 → 박스에서 하트를 눌러 담아 보세요.</p><button class="go" type="button" data-gobox>박스 보기</button></div>`}</section>`}
 else{const l=hSorted(pick(cw),cardPrice,cardWorkKey,id=>M[id]&&M[id].u);
  const cbody=!cw.length?`<div class="empty card-empty"><p>아직 위시한 카드가 없어요.<br>카드에서 하트를 눌러 담아 보세요.</p><button class="go" type="button" data-go="4">카드 보기</button></div>`:!CD?`<div class="empty"><p>${CDERR?'카드 정보를 불러오지 못했어요.':'카드 정보를 불러오는 중이에요…'}</p>${CDERR?'<button class="go" type="button" data-cdretry>다시 불러오기</button>':''}</div>`:`<div class="wlist">${l.map(cardWishRow).join('')}</div>`;
@@ -1061,7 +1073,7 @@ const mkDate=d=>d?`${+d.slice(5,7)}/${+d.slice(8)} 기준`:'';
 const mkLink=(href,lab)=>href&&/^https:\/\//.test(href)?`<a class="mklink" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(lab)}<span class="chev">${icChev}</span></a>`:'';
 const mkCard=f=>{const m=MK.items&&MK.items[f.id];if(!m)return '';
  const fxr=+MK.fx_jpy_100,rate=fxr>0?fxr/100:IMPD.rate,fxTxt=fxr>0?`환율 100¥=${(+fxr.toFixed(2)).toLocaleString('ko-KR')}원`:`환율 ${IMPD.rate}원/¥ (앱 기본)`,usd=impUsd(),dfTxt='150달러 이하 면세';
- const mc=m.mercari,kr=m.kream,bj=m.bunjang;
+ const mc=m.mercari,kr=m.kream,bj=m.bunjang,krc=m.kr;
  const mt=mc&&mc.jpy>0?impMath(mc.jpy,rate,IMPD.ship,IMPD.duty,IMPD.vat):null;
  const ask=mc&&mc.ask_jpy>0?impMath(mc.ask_jpy,rate,IMPD.ship,IMPD.duty,IMPD.vat):null;
  const kLo=kr&&(kr.krw_lo??kr.krw)!=null?+(kr.krw_lo??kr.krw):null,kHi=kr&&(kr.krw_hi??kr.krw??kr.krw_lo)!=null?+(kr.krw_hi??kr.krw??kr.krw_lo):null;
@@ -1080,8 +1092,10 @@ ${mt?`<div class="mkprice num">${mkNum(mt.total)}</div>
 </div>`;
  const kreRow=`<div class="mkrow kream${win==='kream'?' win':''}" data-mk="kream">
 <div class="mktop"><span class="mkname">KREAM<small>최근 체결가</small></span>${badge(win==='kream')}</div>
-${kr?`<div class="mkprice num">${mkRange(kr)}</div>
-<p class="mkmeta">${mkDate(kr.date)} · 미개봉 최근 체결가${kr.src?` (${esc(kr.src)})`:''}${mkLink(kr.url,'KREAM 보기')}</p>`
+${kr?`${mkHasP(kr)?`<div class="mkprice num">${mkRange(kr)}</div>
+<p class="mkmeta">${mkDate(kr.date)} · 미개봉 최근 체결가${kr.src?` (${esc(kr.src)})`:''}${kr.ask_krw?` · 즉시구매 ${mkNum(kr.ask_krw)}`:''}${mkLink(kr.url,'KREAM 보기')}</p>${kr.note?`<p class="mkmeta">${esc(kr.note)}</p>`:''}`
+ :`<div class="mkprice none">거래 없음<small>${esc(kr.note||'KREAM 최근 체결가 없음')}</small></div>
+<p class="mkmeta">${mkDate(kr.date)}${mkLink(kr.url,'KREAM 보기')}</p>`}`
  :`<div class="mkprice none">조사 대기<small>KREAM 최근 체결가 조사 중</small></div>`}
 </div>`;
  const bjRow=`<div class="mkrow bunjang" data-mk="bunjang">
@@ -1095,6 +1109,7 @@ ${bj?`<div class="mkprice num">${mkRange(bj)}</div>
 ${mercRow}${kreRow}
 <div class="mksep"><span>판매 희망가 (실거래 아님)</span></div>
 ${bjRow}
+${krc?`<p class="mkkr"><b>국내샵 참고</b> ${mkNum(krc.krw)}${mkLink(krc.url,'보기')}<small>${mkDate(krc.date)}${krc.note?' · '+esc(krc.note):''}</small></p>`:''}
 <p class="mkfml">물건값이 미화 150달러(${impDF().toLocaleString()}원, $1=${usd.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})}원) 이하면 관세·부가세 0원 = 물건 + 배송비 · 넘으면 (엔 가격 × 환율 + 배송비) × (1+관세) × (1+부가세)</p>
 <p class="mkfml">배송비 ${IMPD.ship.toLocaleString()}원 · 관세 ${IMPD.duty}% · 부가세 ${IMPD.vat}% (직구 계산기 기본값)${MK.fx_usd_date?` · 달러 환율 ${esc(MK.fx_usd_date)} 기준`:''}</p>
 <p class="mkfml">실거래 최저 배지는 메루카리 직구 총액과 KREAM 최근 체결가만 비교해요. 번개장터 판매 희망가(실거래 아님)는 섞지 않아요.</p>
@@ -1162,11 +1177,11 @@ const bindMemo=f=>{
  if($('ph'))$('ph').onchange=async e=>{const b=e.target.files[0];if(!b)return;toast('사진을 넣는 중이에요');try{const a=await assets.upload(await shrink(b));if(put(f.id,{ph:a.id},'사진을 넣었어요')){openDetail(f.id,true);openSheet('memo')}}catch(x){toast(x?.message&&x.code?x.message:'이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
  if($('px'))$('px').onclick=()=>{if(put(f.id,{ph:''},'사진을 뺐어요')){openDetail(f.id,true);openSheet('memo')}};
  $('imgsave').onclick=()=>{const v=$('imgurl').value.trim();if(v&&!/^(https:\/\/|assets\/fig\/)/.test(v))return toast('https:// 로 시작하는 주소를 넣어 주세요');if(put(f.id,{img:v},v?'사진 주소를 저장했어요':'사진 주소를 지웠어요')){openDetail(f.id,true);openSheet('memo')}};};
-const j=()=>{const f=F.get(S.open);if(!f)return;const a=val(f,S.c),l=(f.px||[]).map((p,i)=>({...p,i})).filter(p=>p.c==S.c).sort((x,y)=>x.d<y.d?1:-1),mp=f.mp,ref=S.c!==0,cn=C[S.c];
- if($('mpbox')){if(mp){const[md,lo,hi]=mp,src=mpSrc(f),day=`${+md.slice(5,7)}/${+md.slice(8)}`,rng=lo==hi?won(lo)+'원':won(lo)+' ~ '+won(hi)+'원',note=(src==='KREAM'?'KREAM 최근 체결 기준':'미개봉 최근 거래 기준')+(ref?' · 참고용':'');$('mpbox').className='mpbox';$('mpbox').innerHTML=`<div class="mphead"><span class="mptag">${esc(src)} ${ref?'참고 시세':'시세'}</span>${ref?'<span class="mpbadge">미개봉 기준</span>':''}<span class="mpdate num">${day} 기준</span></div><div class="mprng num">${rng}</div><p class="mpnote">${note}</p>`}else{$('mpbox').className='mpbox none';$('mpbox').innerHTML=`<div class="mphead"><span class="mptag">메루카리 시세</span></div><div class="mpn">시세 없음</div><p class="mpnote">메루카리 최근 거래 시세가 아직 없어요. 검색해서 직접 확인해 보세요.</p><a class="mpsearch" href="https://jp.mercari.com/search?keyword=${mpKw(f)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(mpKwRaw(f))}</small></span><span class="chev">${icChev}</span></a>`}}
+const j=()=>{const f=F.get(S.open);if(!f)return;const a0=val(f,S.c),fbm=!f.mp&&!a0?mkFallback(f):null,a=a0||(fbm?fbm.v:0),l=(f.px||[]).map((p,i)=>({...p,i})).filter(p=>p.c==S.c).sort((x,y)=>x.d<y.d?1:-1),mp=f.mp,ref=S.c!==0,cn=C[S.c];
+ if($('mpbox')){if(mp){const[md,lo,hi]=mp,src=mpSrc(f),day=`${+md.slice(5,7)}/${+md.slice(8)}`,rng=lo==hi?won(lo)+'원':won(lo)+' ~ '+won(hi)+'원',note=(src==='KREAM'?'KREAM 최근 체결 기준':'미개봉 최근 거래 기준')+(ref?' · 참고용':'');$('mpbox').className='mpbox';$('mpbox').innerHTML=`<div class="mphead"><span class="mptag">${esc(src)} ${ref?'참고 시세':'시세'}</span>${ref?'<span class="mpbadge">미개봉 기준</span>':''}<span class="mpdate num">${day} 기준</span></div><div class="mprng num">${rng}</div><p class="mpnote">${note}</p>`}else if(fbm){const day=`${+fbm.date.slice(5,7)}/${+fbm.date.slice(8)}`,rng=fbm.lo==fbm.hi?won(fbm.v)+'원':won(fbm.lo)+' ~ '+won(fbm.hi)+'원';$('mpbox').className='mpbox';$('mpbox').innerHTML=`<div class="mphead"><span class="mptag">${esc(fbm.src)} ${esc(fbm.unit)}</span><span class="mpdate num">${day} 기준</span></div><div class="mprng num">${rng}</div><p class="mpnote">${fbm.dutyFree?'150달러 이하 면세 적용 (물건 + 배송비 25,000원)':'최근 체결가 범위'} · 기록이 없어 3곳 가격 비교 값으로 보여요.</p>`}else{$('mpbox').className='mpbox none';$('mpbox').innerHTML=`<div class="mphead"><span class="mptag">메루카리 시세</span></div><div class="mpn">시세 없음</div><p class="mpnote">메루카리 최근 거래 시세가 아직 없어요. 검색해서 직접 확인해 보세요.</p><a class="mpsearch" href="https://jp.mercari.com/search?keyword=${mpKw(f)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(mpKwRaw(f))}</small></span><span class="chev">${icChev}</span></a>`}}
  if($('sctop'))$('sctop').hidden=!a;
  if($('pp'))$('pp').textContent=a?won(a)+'원':'시세 없음';
- if($('why')){const wsrc=mp?mpSrc(f):'';$('why').textContent=mp?(ref?(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''} · ${wsrc} 참고 시세와는 별개`:`${cn} 기록은 아직 없어요 · 아래에 적으면 여기에 따로 계산돼요`):(l.length?`${wsrc} 최근 거래 · 내 기록 ${l.length}건도 함께 계산`:`${wsrc} 최근 거래 · 상태가 섞인 참고 값`)):(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''}`:'팔린 값을 아래에 적으면 여기에 나와요.');}
+ if($('why')){const wsrc=mp?mpSrc(f):'';$('why').textContent=mp?(ref?(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''} · ${wsrc} 참고 시세와는 별개`:`${cn} 기록은 아직 없어요 · 아래에 적으면 여기에 따로 계산돼요`):(l.length?`${wsrc} 최근 거래 · 내 기록 ${l.length}건도 함께 계산`:`${wsrc} 최근 거래 · 상태가 섞인 참고 값`)):fbm?`${fbm.src} ${fbm.unit} 기준 · 아래 3곳 가격 비교 참고`:(l.length?`최근 ${Math.min(5,l.length)}건의 가운데 값${l.length<3?' (기록이 적어 참고용)':''}`:'팔린 값을 아래에 적으면 여기에 나와요.');}
  if($('ok'))$('ok').innerHTML=a&&f.t>=a?'<span class="oksoft">목표가 이하</span>':'';
  if($('log'))$('log').innerHTML=l.slice(0,8).map(p=>`<li><span><b class="num">${(+p.v).toLocaleString()}</b>원 <span class="dim">${esc(p.src)} · ${+p.d.slice(5,7)}월 ${+p.d.slice(8)}일</span></span><button data-x="${p.i}" type="button">지우기</button></li>`).join('');
  if(!$('pr'))return;const p=num('pr'),t=num('tr')||1000;S.calc[f.id]={pr:p,tr:t};const q=a?p/a:0;
