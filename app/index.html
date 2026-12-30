@@ -717,7 +717,7 @@ dialog#schprev .shbody{padding-top:2px}
 .scres{margin-top:10px}
 .scres:empty{display:none}
 .scnote{margin:2px 0 7px}
-.scraw{margin:0 0 6px;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.scraw{margin:0 0 6px;font-size:11px;color:#7b808d;overflow-wrap:anywhere;line-height:1.45}
 .sclist{display:flex;flex-direction:column;gap:7px}
 .scrow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm);text-align:left}
 .scrow:active{background:#f6f5f1}
@@ -740,6 +740,27 @@ dialog#schprev .shbody{padding-top:2px}
 .scnone p{margin-top:3px;font-size:12px;color:var(--dim);line-height:1.55}
 .scmanual{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
 .scmanual .dim{margin-top:5px;font-size:11.5px;line-height:1.45}
+/* PR #57: 일본판 기준 참고가 배지 · 한글판 미연동 안내 · 번호 띠 크롭 미리보기 */
+.jpref{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:#fff1dc;color:#8a5300;white-space:nowrap;letter-spacing:-.01em;vertical-align:1px}
+.jpko{display:block;font-size:10.5px;font-weight:700;color:#8a6a2c;line-height:1.4}
+.statcard .jpko{margin-top:4px;font-size:11.5px}
+.scrop{margin-top:12px;padding:10px 10px 12px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm)}
+.scrop-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.scrop-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.scrop-h .num{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+.scprevwrap{overflow-x:auto;overflow-y:hidden;border-radius:10px;background:#e9e7e1;border:1px solid #e3e1da;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.scprev{display:block;max-width:none;border-radius:0;background:#e9e7e1}
+.scrng{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
+.scrng span{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+.scrng input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;min-height:0;background:none;padding:0}
+.scrng input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:#ebe9e4}
+.scrng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 5px rgba(24,34,56,.3);margin-top:-8.5px}
+.scrng input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#ebe9e4}
+.scrng input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--acc)}
+.scrng input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 5px rgba(24,34,56,.3)}
+.scagain{margin-top:8px}
+.scagain:disabled{opacity:.55}
+.scrhint{margin-top:6px;font-size:11px;line-height:1.45}
 .mkcond{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:999px;background:#fff1dc;color:#9c5700;white-space:nowrap;vertical-align:1px;margin-right:2px}
 </style>
 <header class="appbar"><div class="ab-in">
@@ -1011,7 +1032,7 @@ const cardResRow=id=>{const m=CDIDX&&CDIDX.get(id);
  return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span><span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
 const cardSheetHTML=(c,st)=>{const cs=(M[c.id]&&M[c.id].s)||'',on=cs=='w',own=cs=='o',res=cs=='r',y=+c.y||0,out=!!c.out,rate=cardRate();
  const href=`https://jp.mercari.com/search?keyword=${encodeURIComponent(c.q||c.no+' '+c.n)}`;
- return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}${own?'<p style="margin-top:5px"><span class="own-badge">이미 보유 중</span></p>':res?'<p style="margin-top:5px"><span class="chip-res">예약</span></p>':''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p></div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><div class="cpills sm" role="group" aria-label="카드 상태" style="margin-top:12px"><button type="button" data-cws="o" aria-pressed="${own}">보유</button><button type="button" data-cws="r" aria-pressed="${res}">예약</button></div><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
+ return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}${own?'<p style="margin-top:5px"><span class="own-badge">이미 보유 중</span></p>':res?'<p style="margin-top:5px"><span class="chip-res">예약</span></p>':''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>${jpRefBadge()}`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p>${y>0&&scIsKo(st)?`<p class="jpko">${SC_KO_NOTE}</p>`:''}</div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><div class="cpills sm" role="group" aria-label="카드 상태" style="margin-top:12px"><button type="button" data-cws="o" aria-pressed="${own}">보유</button><button type="button" data-cws="r" aria-pressed="${res}">예약</button></div><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
 const openCardSheet=id=>{const m=CDIDX&&CDIDX.get(id);if(!m)return toast('카드 정보를 찾지 못했어요');S.csheet=id;const sh=$('sheet');sh.innerHTML=cardSheetHTML(m.c,m.st);if(!sh.open)sh.showModal();sh.scrollTop=0};
 const toggleCardWish=id=>{if(!id)return;const on=!!(M[id]&&M[id].s=='w');if(put(id,{s:on?'':'w'},on?'카드 위시에서 뺐어요':'카드 위시에 넣었어요')){if($('sheet').open&&S.csheet===id)openCardSheet(id)}};
 const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
@@ -1019,9 +1040,15 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
  else put(id,{s:'o'},'카드를 보유에 넣었어요');
  if($('sheet').open&&S.csheet===id)openCardSheet(id)};
 // ==== PR #56: 카드 번호 인식 1단계 — 촬영·사진 선택 → 번호 OCR → 후보 카드 ====
+// ==== PR #57: 번호 띠 크롭 미리보기·위치 슬라이더·Otsu/적응형 이진화 재시도·일본판 기준 참고가 배지 ====
 // 사진은 100% 기기 안에서만 읽는다: 외부 전송·저장 0. Tesseract.js(CDN)는 시트를 열었을 때만 동적으로 불러온다
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false;
+const SC_KO_NOTE='한글판 시세는 아직 별도 미연동이에요';
+const SC_JP_BADGE='일본판 기준 참고가';
+const scIsKo=st=>!!st&&(st.w==='q'||st.g==='포켓몬 카드');
+const jpRefBadge=()=>`<span class="jpref">${SC_JP_BADGE}</span>`;
+const SC_BAND_H=13,SC_TOP_DEF=82,SC_TOP_MIN=40,SC_TOP_MAX=87;
+let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false;
 const scLoadTess=()=>{if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!TSP)TSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.async=true;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tesseract'));s.onerror=()=>{TSP=null;rej(new Error('tesseract-load'))};document.head.appendChild(s)});return TSP};
 const scProgress=p=>{const e=$('scprog');if(e)e.textContent=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
 const scGetWorker=()=>{if(SCW)return Promise.resolve(SCW);if(SCWP)return SCWP;SCWP=scLoadTess().then(T=>T.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')scProgress(m.progress||0)}})).then(async w=>{if(!SC_OPEN){try{w.terminate()}catch{};SCWP=null;throw new Error('closed')}await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/. +'});SCW=w;SCWP=null;return w}).catch(e=>{SCWP=null;throw e});return SCWP};
@@ -1054,74 +1081,120 @@ const scMatch=txt=>{const idx=scBuildIdx(),probes=scProbes(txt);if(!probes.lengt
  const ranked=[...best.values()].sort((a,b)=>b.score-a.score||a.g.no.localeCompare(b.g.no));const out=[];
  for(const r of ranked){for(const m of r.g.cards){out.push({id:m.c.id,c:m.c,st:m.st,score:r.score});if(out.length>=3)return out}}
  return out};
-// 사진 → 캔버스 전처리: 카드 하단 25% 크롭 · 그레이스케일 · 대비 강화 · 어두우면 반전
+// PR #57: 사진 → 캔버스 전처리. SCBAND(상단 %)부터 SC_BAND_H% 높이의 '번호 띠'만 좁게 잘라 확대한다
+// mode: 'g' 그레이스케일 대비 강화 · 'b' Otsu 이진화 · 'a' 국소 평균 적응형 이진화 · 'f' 전체 사진 대비 강화
 const scPrep=(img,mode,deg)=>{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
- const band=mode==='band';let sx=0,sw=W,sy=band?Math.round(H*0.75):0,sh=band?H-sy:H;
- const tw=band?1500:1300,scale=Math.max(1,Math.min(3.4,tw/sw));
- const cw=Math.round(sw*scale),ch=Math.round(sh*scale);
+ const full=mode==='f',top=full?0:Math.max(0,Math.min(SC_TOP_MAX,SCBAND)),bh=full?100:SC_BAND_H;
+ const sx=0,sw=W,sy=Math.round(H*top/100),sh=full?H:Math.max(1,Math.round(H*(top+bh)/100)-sy);
+ const tw=full?1300:Math.min(3200,Math.round(1500*Math.max(1,0.25/(bh/100)))),maxS=full?3.4:4.2,scale=Math.max(1,Math.min(maxS,tw/sw));
+ const cw=Math.max(1,Math.round(sw*scale)),ch=Math.max(1,Math.round(sh*scale));
  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d',{willReadFrequently:true});
  g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
  if(deg){const k=1.06;g.translate(cw/2,ch/2);g.rotate(deg*Math.PI/180);g.drawImage(img,sx,sy,sw,sh,-cw*k/2,-ch*k/2,cw*k,ch*k)}
  else g.drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
  const im=g.getImageData(0,0,cw,ch),d=im.data,n=cw*ch,hist=new Uint32Array(256);let sum=0;
- for(let i=0;i<n;i++){const o=i*4,v=(d[o]*77+d[o+1]*150+d[o+2]*29)>>8;d[o]=d[o+1]=d[o+2]=v;hist[v]++;sum+=v}
+ for(let i=0;i<n;i++){const o=i*4,v=(d[o]*77+d[o+1]*150+d[o+2]*29)>>8;d[o]=v;hist[v]++;sum+=v}
  let lo=0,hi=255,acc=0;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=n*0.03){lo=i;break}}
  acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=n*0.03){hi=i;break}}
  if(hi-lo<8){lo=0;hi=255}
- const inv=sum/n<105,mul=255/(hi-lo);
- for(let i=0;i<n;i++){const o=i*4;let v=(d[o]-lo)*mul;v=v<0?0:v>255?255:v;if(inv)v=255-v;d[o]=d[o+1]=d[o+2]=v}
+ const inv=sum/n<105,mul=255/(hi-lo),gray=new Uint8Array(n);
+ for(let i=0;i<n;i++){let v=(d[i*4]-lo)*mul;v=v<0?0:v>255?255:v;gray[i]=v}
+ if(mode==='b'||mode==='a'){
+  if(mode==='b'){ // Otsu: 히스토그램 두 덩이 사이(클래스 간 분산 최대) 임계값
+   const h=new Uint32Array(256);for(let i=0;i<n;i++)h[gray[i]]++;let s=0,sB=0,wB=0,mx=-1,thr=128;
+   for(let i=0;i<256;i++)s+=i*h[i];
+   for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(s-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>mx){mx=bt;thr=i}}
+   for(let i=0;i<n;i++){let v=gray[i]<thr?0:255;if(inv)v=255-v;d[i*4]=d[i*4+1]=d[i*4+2]=v}
+  }else{ // 적응형: 주변 창 평균보다 밝으면 흰색 — 반사광·홀로그램처럼 밝기가 고르지 않을 때
+   const iw=cw+1,sums=new Uint32Array(iw*(ch+1));
+   for(let y=0;y<ch;y++){let rs=0;for(let x=0;x<cw;x++){rs+=gray[y*cw+x];sums[(y+1)*iw+x+1]=sums[y*iw+x+1]+rs}}
+   const rad=Math.max(10,Math.round(ch*0.3));
+   for(let y=0;y<ch;y++){const y0=Math.max(0,y-rad),y1=Math.min(ch-1,y+rad);for(let x=0;x<cw;x++){const x0=Math.max(0,x-rad),x1=Math.min(cw-1,x+rad);
+    const m=(sums[(y1+1)*iw+x1+1]-sums[y0*iw+x1+1]-sums[(y1+1)*iw+x0]+sums[y0*iw+x0])/((y1-y0+1)*(x1-x0+1));
+    let v=gray[y*cw+x]<m*0.90?0:255;if(inv)v=255-v;const o=(y*cw+x)*4;d[o]=d[o+1]=d[o+2]=v}}
+  }
+ }else{
+  for(let i=0;i<n;i++){let v=gray[i];if(inv)v=255-v;d[i*4]=d[i*4+1]=d[i*4+2]=v}
+ }
  g.putImageData(im,0,0);return cv};
 const scRecogPass=async(w,img,mode,deg)=>{const cv=scPrep(img,mode,deg);const r=await w.recognize(cv);cv.width=0;cv.height=0;return String(r&&r.data&&r.data.text||'')};
-const scReadImage=async(file,token)=>{const url=URL.createObjectURL(file);SCURL=url;
- const img=new Image();img.decoding='async';
- await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('image'));img.src=url});
- const w=await scGetWorker();if(token!==SCGEN)return{list:[],raw:''};
- const passes=[['band',0],['band',4],['band',-4],['full',0]];let all='',best=[],raw='';
+const scReadImage=async(img,token)=>{const w=await scGetWorker();if(token!==SCGEN)return{list:[],raw:''};
+ // 1차 그레이스케일 대비 강화 → 실패/저신뢰도(점수<0.93)면 Otsu 이진화·적응형 이진화·회전·전체 사진 순으로 자동 재시도
+ const passes=[['g',0],['b',0],['a',0],['g',4],['g',-4],['b',-4],['f',0]];let all='',best=[],raw='';
  for(const [mode,deg] of passes){
   if(token!==SCGEN)return{list:[],raw:''};
   const txt=await scRecogPass(w,img,mode,deg);all+=('\n'+txt);
   const m=scMatch(all);if(m.length&&(!best.length||m[0].score>best[0].score)){best=m;raw=txt}
   if(best.length&&best[0].score>=0.93)break;
  }
- return{list:best,raw:(raw||'').replace(/\s+/g,' ').trim().slice(0,80)}};
+ return{list:best,raw:(raw||all).replace(/\s+/g,' ').trim().slice(0,120)}};
 // ---- 인식 시트 ----
 const scanBar=()=>`<button class="scanbar" type="button" data-scan aria-label="카드 번호 인식"><span class="scic" aria-hidden="true">📷</span><span class="scl"><b>카드 번호</b><small>카드 사진을 찍어 번호로 찾아요</small></span><span class="chev">${icChev}</span></button>`;
-const scanCandHTML=(list,raw)=>{const top=list[0]?list[0].score:0,par=list.length>1&&list.some(x=>scCore(x.c.no)===scCore(list[0].c.no));
- const head=raw?`<p class="scraw num">읽은 글자: ${esc(raw)}</p>`:'';
- if(!list.length)return `${head}<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060</p></div>`;
+const scanCandHTML=list=>{const top=list[0]?list[0].score:0,par=list.length>1&&list.some(x=>scCore(x.c.no)===scCore(list[0].c.no));
+ if(!list.length)return `<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060</p></div>`;
  const note=par?'같은 번호에 패러럴·레어도가 여러 장 있어요. 직접 골라 주세요.':top>=0.95?'번호와 딱 맞는 카드예요. 눌러서 자세히 보세요.':'가장 비슷한 번호의 카드예요. 눌러서 자세히 보세요.';
- return `${head}<p class="dim scnote">${note}</p><div class="sclist">${list.map(m=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
-  const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>`:'<b class="none">시세 없음</b>';
-  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span><span class="scr">${esc(c.r||'-')}</span>${m.score>=0.95?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span></span></button>`}).join('')}</div>`};
+ return `<p class="dim scnote">${note}</p><div class="sclist">${list.map(m=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
+  const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>${jpRefBadge()}`:'<b class="none">시세 없음</b>';
+  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span><span class="scr">${esc(c.r||'-')}</span>${m.score>=0.95?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}</span></button>`}).join('')}</div>`};
 const scanSheetHTML=()=>`<div class="shbar"><b>카드 번호 인식</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody scbody">
  <p class="scintro">카드 사진을 찍거나 골라서 <b>카드 번호</b>를 읽어 찾아요. 사진은 <b>이 기기 안에서만</b> 읽고 어디에도 저장·전송하지 않아요.</p>
  <div class="scpick"><label class="scbtn pri"><input id="scCam" type="file" accept="image/*" capture="environment"><span class="sci" aria-hidden="true">📷</span><span><b>카메라로 찍기</b><small>하단 번호가 잘 보이게</small></span></label><label class="scbtn"><input id="scFile" type="file" accept="image/*"><span class="sci" aria-hidden="true">🖼️</span><span><b>사진 고르기</b><small>앨범에서 고르기</small></span></label></div>
+ <div class="scrop" id="scrop" hidden><div class="scrop-h"><b>번호 띠 미리보기</b><span class="num" id="scband">하단 ${SC_TOP_DEF}~${SC_TOP_DEF+SC_BAND_H}%</span></div><div class="scprevwrap"><canvas id="scPrev" class="scprev" aria-label="번호 띠 크롭 미리보기"></canvas></div><label class="scrng" for="scPos"><span>띠 위치</span><input id="scPos" type="range" min="${SC_TOP_MIN}" max="${SC_TOP_MAX}" step="1" value="${SC_TOP_DEF}" aria-label="번호 띠 상하 위치"></label><button class="go wide scagain" type="button" id="scAgain" data-scagain>다시 읽기</button><p class="dim scrhint">미리보기를 좌우로 밀어 번호를 확인하고, 번호가 띠 안에 오게 위치를 맞춘 뒤 <b>다시 읽기</b>를 눌러 주세요.</p></div>
  <div class="scstat" id="scstat" hidden><span class="scspin" aria-hidden="true"></span><span id="sctext">번호를 읽는 중…</span><span class="num" id="scprog">0%</span></div>
+ <p class="scraw" id="scraw" aria-live="polite" hidden></p>
  <div class="scres" id="scres" aria-live="polite"></div>
  <div class="scmanual"><label class="field" for="scText"><span>번호 직접 입력</span><input id="scText" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: FB01-001, UA46BT/KGR-1-060"></label><p class="dim">못 읽었거나 다르게 읽었으면 여기서 고쳐 주세요. 바로 다시 찾아요.</p></div>
 </div>`;
-const scRenderResults=(list,raw)=>{const el=$('scres');if(el)el.innerHTML=scanCandHTML(list,raw)};
-const scManualSearch=()=>{const q=$('scText');if(!q)return;const v=q.value.trim();if(!v){if($('scres'))$('scres').innerHTML='';return}if(!CD)return;scRenderResults(scMatch(v),'')};
-const scSetStat=(on,txt)=>{const e=$('scstat');if(!e)return;e.hidden=!on;if(txt&&$('sctext'))$('sctext').textContent=txt;if(!on&&$('scprog'))$('scprog').textContent=''};
-const scHandleFile=async file=>{if(!file)return;SCGEN++;const token=SCGEN;scSetStat(true,'번호를 읽는 중…');if($('scres'))$('scres').innerHTML='';scProgress(0);
- let list=[],raw='';
- try{const r=await scReadImage(file,token);if(token!==SCGEN)return;list=r.list;raw=r.raw;
-  if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
-  scSetStat(false);
-  if(list.length&&$('scText'))$('scText').value=list[0].c.no;
-  scRenderResults(list,list.length&&list[0].score>=0.95?'':raw);
- }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
- finally{if(token===SCGEN&&SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}}
+// PR #57: 고른 사진의 번호 띠를 좁게 잘라 2~3배로 보여 주는 크롭 미리보기
+const scBandLabel=()=>`하단 ${SCBAND}~${Math.min(100,SCBAND+SC_BAND_H)}%`;
+const scDrawPreview=()=>{const cv=$('scPrev'),wrap=cv&&cv.parentElement;if(!cv||!SCIMG)return;const img=SCIMG,W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(!W||!H)return;
+ const sy=Math.round(H*SCBAND/100),sh=Math.max(1,Math.round(H*Math.min(100,SCBAND+SC_BAND_H)/100)-sy);
+ const boxW=Math.max(200,Math.min((wrap&&wrap.clientWidth)||330,440));
+ const dispH=Math.min(128,Math.max(64,Math.round(boxW*sh/W*2.8))),dispW=Math.max(boxW,Math.round(dispH*W/sh));
+ const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(dispW*dpr),ph=Math.round(dispH*dpr);
+ if(cv.width!==pw)cv.width=pw;if(cv.height!==ph)cv.height=ph;cv.style.width=dispW+'px';cv.style.height=dispH+'px';
+ const g=cv.getContext('2d');g.fillStyle='#e9e7e1';g.fillRect(0,0,pw,ph);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,sy,W,sh,0,0,pw,ph);
+ const e=$('scband');if(e)e.textContent=scBandLabel();
 };
-const openScan=()=>{SCGEN++;SC_OPEN=true;const sh=$('sheet');sh.innerHTML=scanSheetHTML();if(!sh.open)sh.showModal();sh.scrollTop=0;
+const scShowRaw=t=>{const e=$('scraw');if(!e)return;e.hidden=false;e.textContent='읽은 텍스트: '+(t||'(글자를 찾지 못했어요)')};
+const scRenderResults=list=>{const el=$('scres');if(el)el.innerHTML=scanCandHTML(list)};
+const scManualSearch=()=>{const q=$('scText');if(!q)return;const v=q.value.trim();if(!v){if($('scres'))$('scres').innerHTML='';return}if(!CD)return;scRenderResults(scMatch(v))};
+const scSetStat=(on,txt)=>{const e=$('scstat');if(!e)return;e.hidden=!on;if(txt&&$('sctext'))$('sctext').textContent=txt;if(!on&&$('scprog'))$('scprog').textContent=''};
+const scClearImg=()=>{SCIMG=null;if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}};
+const scHandleFile=async file=>{if(!file)return;SCGEN++;SCRUN=false;const token=SCGEN;
+ scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }scSetStat(false);
+ const url=URL.createObjectURL(file);SCURL=url;
+ const img=new Image();img.decoding='async';
+ try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('image'));img.src=url})}
+ catch(e){if(token!==SCGEN)return;scClearImg();if($('scres'))$('scres').innerHTML='<div class="scnone"><b>사진을 열지 못했어요</b><p>다른 사진으로 다시 골라 주세요.</p></div>';return}
+ if(token!==SCGEN)return;
+ SCIMG=img;SCBAND=SC_TOP_DEF;
+ const p=$('scrop');if(p)p.hidden=false;const sl=$('scPos');if(sl)sl.value=String(SC_TOP_DEF);
+ scDrawPreview();
+ if(p&&p.scrollIntoView)try{p.scrollIntoView({block:'nearest'})}catch{}
+};
+const scRunRead=async()=>{if(SCRUN||!SCIMG)return;SCRUN=true;const token=++SCGEN,img=SCIMG;
+ if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }
+ scSetStat(true,'번호를 읽는 중…');scProgress(0);const bt=$('scAgain');if(bt)bt.disabled=true;
+ try{const r=await scReadImage(img,token);if(token!==SCGEN)return;
+  if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
+  scSetStat(false);SCRAW=r.raw||'';scShowRaw(SCRAW);
+  if(r.list.length&&$('scText'))$('scText').value=r.list[0].c.no;
+  scRenderResults(r.list);
+ }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
+ finally{if(token===SCGEN){SCRUN=false;const b=$('scAgain');if(b)b.disabled=false}}
+};
+const openScan=()=>{SCGEN++;SCRUN=false;SC_OPEN=true;scClearImg();SCRAW='';SCBAND=SC_TOP_DEF;const sh=$('sheet');sh.innerHTML=scanSheetHTML();if(!sh.open)sh.showModal();sh.scrollTop=0;
  scLoadTess().then(()=>{if(SC_OPEN&&!SCW)scGetWorker().catch(()=>{})}).catch(()=>{});
  if(!CD)loadCards().then(()=>{if(SC_OPEN&&$('scText')&&$('scText').value.trim())scManualSearch()}).catch(()=>{});
  const cam=$('scCam'),fil=$('scFile');
  cam.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scHandleFile(f)};
  fil.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scHandleFile(f)};
  $('scText').oninput=()=>scManualSearch();
+ const p=$('scPos');if(p)p.oninput=()=>{const v=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,+p.value||SC_TOP_DEF));SCBAND=v;scDrawPreview()};
+ const a=$('scAgain');if(a)a.onclick=()=>scRunRead();
 };
-const closeScan=()=>{SC_OPEN=false;SCGEN++;scKillWorker();if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}};
+const closeScan=()=>{SC_OPEN=false;SCGEN++;SCRUN=false;scKillWorker();scClearImg();SCRAW=''};
 // ==== 대표 캐릭터 턴테이블 ====
 // 투명 배경(누끼) 대표 일러스트: 피규어 id → assets/figure-3d/{파일}.webp
 const HERO_ART={shu57:'toga-lastone'};
@@ -1575,7 +1648,7 @@ const draw=()=>{$('find').setAttribute('aria-pressed',String(S.tab==3));[0,1,2,3
  if(S.tab==2||S.tab==0)initTT();else{ttStop();if(TT.io){TT.io.disconnect();TT.io=null}TT.el=null;TT.fig=null;TT.sheen=null;s360Stop();if(S360.io){S360.io.disconnect();S360.io=null}S360.el=null;S360.fig=null;S360.sheen=null}
  if(S.tab==3){$('q').value=S.q;$('q').oninput=e=>{S.q=e.target.value;resOnly()};if(['a_n','a_s'].some(i=>S.v[i]))$('add').open=true;vals();$('af').onsubmit=e=>{e.preventDefault();const id='own-'+Date.now().toString(36),n=$('a_n').value.trim();if(!n)return;const im=$('a_img').value.trim();if(put(id,{own:1,n,w:$('a_w').value,m:'',s0:$('a_s').value.trim(),d:$('a_d').value||'',p:+$('a_p').value,img:/^https:\/\//.test(im)?im:'',s:'w'},'추가했어요')){S.v={};$('af').reset();$('add').open=false;openDetail(id)}}}};
 const nav=i=>{S.tab=i;keep();draw();scrollTo(0,0)};
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('.scmanual'))return;if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#imp')){impCalc();return}if(e.target.closest&&e.target.closest('.scmanual'))return;if(e.target.closest&&e.target.closest('.scrop'))return;if(e.target.closest&&e.target.closest('#bk'))return;if(e.target.id&&e.target.type!='file'&&e.target.id!='q'&&e.target.id!='go')S.v[e.target.id]=e.target.value});
 document.addEventListener('click',e=>{const t=e.target,g=k=>t.closest(`[data-${k}]`);let b;if(t==$('dlg'))return $('dlg').close();if(t==$('sheet'))return $('sheet').close();if(t==$('bk'))return $('bk').close();if(t==$('sched'))return $('sched').close();if(t==$('schprev'))return $('schprev').close();if(t==$('imp'))return $('imp').close();
  if(b=g('dclose'))return $('dlg').close();if(b=g('sheetclose'))return $('sheet').close();
  if(b=g('schclose'))return $('sched').close();if(b=g('impclose'))return $('imp').close();
