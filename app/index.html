@@ -773,6 +773,8 @@ dialog#schprev .shbody{padding-top:2px}
 .sclive-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
 .sclive-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
 .sclive-h .num{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+.sclow{min-width:0;margin-right:auto;padding:1px 6px;border:1px solid #f0d197;border-radius:999px;background:#ffe9bf;color:#7a4d00;font-size:9.5px;font-weight:800;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sclow[hidden]{display:none!important}
 .scview{position:relative;overflow:hidden;border-radius:12px;background:#1b1f27;aspect-ratio:3/4}
 .scview video{display:block;width:100%;height:100%;object-fit:cover;background:#1b1f27}
 .scguide{position:absolute;inset:0;pointer-events:none}
@@ -1078,6 +1080,7 @@ const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
 // ==== PR #57: 번호 띠 크롭 미리보기·위치 슬라이더·Otsu/적응형 이진화 재시도·일본판 기준 참고가 배지 ====
 // ==== PR #58: 사진 선택 즉시 자동 읽기 · 라이브 카메라 카드 틀/번호 자리 ROI · 포켓몬 숫자/숫자 엄격 추출+분모 화이트리스트 · 세트 기호 우선 · 정확/비슷한 후보 분리 ====
 // ==== PR #59: 카메라 고해상도 요청·실제 해상도 표시 · 짧은 번호 OCR '일치' 차단 · 다단 번호 띠(65~95%) · 빗금(/) 누락 보정 '확인 필요' ====
+// ==== PR #60: 실시간 카메라 번호 자리 실패 시 찍은 화면 전체 폴백(사진 고르기와 같은 다단 스캔·이진화·회전 재시도) · 저해상도(videoWidth<1280)면 「카메라로 찍기」 안내 ====
 // 사진은 100% 기기 안에서만 읽는다: 외부 전송·저장 0. Tesseract.js(CDN)는 시트를 열었을 때만 동적으로 불러온다
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const SC_KO_NOTE='한글판 시세는 아직 별도 미연동이에요';
@@ -1090,7 +1093,7 @@ const CAM_FH=0.78,CAM_AR=63/88,CAM_BAND_TOP=0.80,CAM_BAND_H=0.18;
 // PR #59: 다단 번호 띠(아래 65~95% 범위) · 4글자 이하 짧은 번호 OCR 오탐 차단 · 빗금 누락 보정 · 카메라 고해상도 요청
 const SC_MULTI_BANDS=[SC_TOP_DEF,74,65],SC_SHORT_MAX=4;
 const CAM_REQ_W=2560,CAM_REQ_H=1440,CAM_LOW_W=1280;
-let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false,SCSTREAM=null,SCCAM=false,SCKBD=null,SCVSIZE=[0,0];
+let TSP=null,SCW=null,SCWP=null,SCGEN=0,SCURL=null,SC_OPEN=false,SCIMG=null,SCBAND=SC_TOP_DEF,SCRAW='',SCRUN=false,SCSTREAM=null,SCCAM=false,SCKBD=null,SCVSIZE=[0,0],SCFULL=null;
 const scLoadTess=()=>{if(window.Tesseract)return Promise.resolve(window.Tesseract);if(!TSP)TSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS_URL;s.async=true;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tesseract'));s.onerror=()=>{TSP=null;rej(new Error('tesseract-load'))};document.head.appendChild(s)});return TSP};
 const scProgress=p=>{const e=$('scprog');if(e)e.textContent=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
 const scGetWorker=()=>{if(SCW)return Promise.resolve(SCW);if(SCWP)return SCWP;SCWP=scLoadTess().then(T=>T.createWorker('eng',1,{logger:m=>{if(m&&m.status==='recognizing text')scProgress(m.progress||0)}})).then(async w=>{if(!SC_OPEN){try{w.terminate()}catch{};SCWP=null;throw new Error('closed')}await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/. +'});SCW=w;SCWP=null;return w}).catch(e=>{SCWP=null;throw e});return SCWP};
@@ -1292,8 +1295,8 @@ const scanCandHTML=list=>{
 const scanSheetHTML=()=>`<div class="shbar"><b>카드 번호 인식</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody scbody">
  <p class="scintro">카드 사진을 찍거나 골라서 <b>카드 번호</b>를 읽어 찾아요. 사진은 <b>이 기기 안에서만</b> 읽고 어디에도 저장·전송하지 않아요.</p>
  <div class="scpick"><label class="scbtn pri"><input id="scCam" type="file" accept="image/*" capture="environment"><span class="sci" aria-hidden="true">📷</span><span><b>카메라로 찍기</b><small>하단 번호가 잘 보이게</small></span></label><label class="scbtn"><input id="scFile" type="file" accept="image/*"><span class="sci" aria-hidden="true">🖼️</span><span><b>사진 고르기</b><small>앨범에서 고르기</small></span></label></div>
- <button class="sclivebtn" type="button" id="scLiveBtn" aria-controls="sclive"><span class="sci" aria-hidden="true">🎥</span><span class="scl"><b>실시간 카메라로 맞추기</b><small>카드 틀에 맞추고 하단 번호 자리만 읽어요</small></span><span class="chev">${icChev}</span></button>
- <div class="sclive" id="sclive" hidden><div class="sclive-h"><b>실시간 카메라</b><span class="num" id="scvsize">카드 틀 63×88</span></div><div class="scview" id="scview"><video id="scVid" playsinline muted autoplay></video><div class="scguide" aria-hidden="true"><div class="scframe" id="scframe"><span class="scframetag">카드 틀</span><span class="scbandguide"><span>번호 자리</span></span></div></div></div><div class="sclive-act"><button class="go wide" type="button" id="scShoot">촬영·읽기</button><button class="line wide" type="button" id="scLiveStop">카메라 끄기</button></div><p class="dim scrhint">카드를 틀에 맞추고 <b>촬영·읽기</b>를 눌러 주세요. 틀 안 하단 번호 자리만 잘라 2~3배로 확대해 읽어요.</p></div>
+ <button class="sclivebtn" type="button" id="scLiveBtn" aria-controls="sclive"><span class="sci" aria-hidden="true">🎥</span><span class="scl"><b>실시간 카메라로 맞추기</b><small>번호 자리를 먼저 읽고, 못 찾으면 화면 전체로 다시 읽어요</small></span><span class="chev">${icChev}</span></button>
+ <div class="sclive" id="sclive" hidden><div class="sclive-h"><b>실시간 카메라</b><span class="sclow" id="sclow" hidden>저해상도 · 「카메라로 찍기」 권장</span><span class="num" id="scvsize">카드 틀 63×88</span></div><div class="scview" id="scview"><video id="scVid" playsinline muted autoplay></video><div class="scguide" aria-hidden="true"><div class="scframe" id="scframe"><span class="scframetag">카드 틀</span><span class="scbandguide"><span>번호 자리</span></span></div></div></div><div class="sclive-act"><button class="go wide" type="button" id="scShoot">촬영·읽기</button><button class="line wide" type="button" id="scLiveStop">카메라 끄기</button></div><p class="dim scrhint">카드를 틀에 맞추고 <b>촬영·읽기</b>를 눌러 주세요. 틀 안 하단 번호 자리를 먼저 읽고, 못 찾으면 <b>찍은 화면 전체</b>를 다시 읽어요.</p></div>
  <p class="sclive-msg" id="sclivemsg" role="alert" hidden></p>
  <div class="scrop" id="scrop" hidden><div class="scrop-h"><b id="scropTtl">번호 띠 미리보기</b><span class="num" id="scband">하단 ${SC_TOP_DEF}~${SC_TOP_DEF+SC_BAND_H}%</span></div><div class="scprevwrap"><canvas id="scPrev" class="scprev" aria-label="번호 띠 크롭 미리보기"></canvas></div><label class="scrng" for="scPos"><span>띠 위치</span><input id="scPos" type="range" min="${SC_TOP_MIN}" max="${SC_TOP_MAX}" step="1" value="${SC_TOP_DEF}" aria-label="번호 띠 상하 위치"></label><button class="go wide scagain" type="button" id="scAgain" data-scagain>다시 읽기</button><p class="dim scrhint">사진을 고르면 <b>바로 번호를 읽어요</b>. 번호가 띠 밖에 있으면 위치를 맞추고 <b>다시 읽기</b>를 눌러 주세요.</p></div>
  <div class="scstat" id="scstat" hidden><span class="scspin" aria-hidden="true"></span><span id="sctext">번호를 읽는 중…</span><span class="num" id="scprog">0%</span></div>
@@ -1320,7 +1323,8 @@ const scShowRaw=t=>{const e=$('scraw');if(!e)return;e.hidden=false;e.textContent
 const scRenderResults=list=>{const el=$('scres');if(el)el.innerHTML=scanCandHTML(list)};
 const scManualSearch=()=>{const q=$('scText');if(!q)return;const v=q.value.trim();if(!v){if($('scres'))$('scres').innerHTML='';return}if(!CD)return;scRenderResults(scMatch(v))};
 const scSetStat=(on,txt)=>{const e=$('scstat');if(!e)return;e.hidden=!on;if(txt&&$('sctext'))$('sctext').textContent=txt;if(!on&&$('scprog'))$('scprog').textContent=''};
-const scClearImg=()=>{SCIMG=null;if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}};
+const scFreeFull=()=>{if(SCFULL){try{SCFULL.width=0;SCFULL.height=0}catch{}SCFULL=null}};
+const scClearImg=()=>{SCIMG=null;if(SCURL){try{URL.revokeObjectURL(SCURL)}catch{}SCURL=null}scFreeFull()};
 const scHandleFile=async file=>{if(!file)return;SCGEN++;SCRUN=false;const token=SCGEN;
  scStopCam();scLiveMsg('');
  scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }if($('scText'))$('scText').value='';scSetStat(false);
@@ -1339,13 +1343,27 @@ const scHandleFile=async file=>{if(!file)return;SCGEN++;SCRUN=false;const token=
 const scRunRead=async()=>{if(SCRUN||!SCIMG)return;SCRUN=true;const token=++SCGEN,img=SCIMG;
  if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }
  scSetStat(true,'번호를 읽는 중…');scProgress(0);const bt=$('scAgain');if(bt)bt.disabled=true;
- try{const r=await scReadImage(img,token);if(token!==SCGEN)return;
+ try{let r=await scReadImage(img,token);if(token!==SCGEN)return;
+  // PR #60: 실시간 카메라 번호 자리(ROI)에서 정확 일치를 못 찾으면, 찍은 화면 전체를 '사진 고르기'와 같은 다단 띠·이진화·회전 재시도 경로로 다시 읽는다
+  let fullTried=false,fullUsed=false;
+  if(!r.list.some(x=>x.exact)&&img.__scFull&&SCFULL&&SCFULL!==img){
+   fullTried=true;scSetStat(true,'번호 자리에서 못 찾아 찍은 화면 전체로 다시 읽는 중…');scProgress(0);
+   const rf=await scReadImage(SCFULL,token);if(token!==SCGEN)return;
+   const ro=r.list||[],fl=rf.list||[];
+   fullUsed=!!fl.length&&(!ro.length||(fl.some(x=>x.exact)&&!ro.some(x=>x.exact))||((fl[0].score||0)>(ro[0].score||0)));
+   if(fullUsed){r=rf;SCIMG=SCFULL;const p=$('scrop');if(p)p.hidden=false;const sl=$('scPos');if(sl){sl.value=String(SCBAND);const rng=sl.closest('.scrng');if(rng)rng.hidden=false}}
+   else if(!ro.length)r=rf;
+  }
   if(!CD){try{await loadCards()}catch{};if(token!==SCGEN)return}
   scSetStat(false);SCRAW=r.raw||'';scShowRaw(SCRAW);
-  // PR #59: 다단 띠에서 정확 일치가 나온 높이로 미리보기·슬라이더를 맞춰 둔다 (사진일 때만)
+  // PR #59: 다단 띠에서 정확 일치가 나온 높이로 미리보기·슬라이더를 맞춰 둔다 (사진·전체 화면 폴백일 때)
   if(r.band!=null&&SCIMG&&!SCIMG.__scFull&&r.list.some(x=>x.exact)&&r.band!==SCBAND){SCBAND=Math.max(SC_TOP_MIN,Math.min(SC_TOP_MAX,r.band));const sl=$('scPos');if(sl)sl.value=String(SCBAND);scDrawPreview()}
+  else if(fullUsed)scDrawPreview();
   if(r.list.length&&r.list[0].exact&&$('scText'))$('scText').value=r.list[0].c.no;
   scRenderResults(r.list);
+  if(fullTried){const mmEl=$('sclivemsg'),prev=(mmEl&&!mmEl.hidden)?mmEl.textContent:'',keep=/낮은 해상도/.test(prev)?prev+' ':'';
+   const note=r.list.some(x=>x.exact)?'번호 자리에서 정확히 못 찾아 찍은 화면 전체로 다시 읽었어요.':fullUsed?'번호 자리에서 못 찾아 찍은 화면 전체로 다시 읽었어요. 번호 띠 위치를 바꾸고 「다시 읽기」를 눌러 보세요.':'번호 자리에서 읽은 후보예요. 번호를 직접 확인해 주세요.';
+   scLiveMsg(keep+note)}
  }catch(e){if(token!==SCGEN)return;scSetStat(false);if($('scres'))$('scres').innerHTML='<div class="scnone"><b>번호를 읽지 못했어요</b><p>기기 인터넷 연결을 확인해 다시 해 보거나, 아래 <b>번호 직접 입력</b>을 써 주세요.</p></div>'}
  finally{if(token===SCGEN){SCRUN=false;const b=$('scAgain');if(b)b.disabled=false}}
 };
@@ -1392,8 +1410,8 @@ const scLiveStart=async()=>{if(!SC_OPEN)return;scLiveMsg('');
  const fit=()=>{if(!SCCAM||!v)return;const w=v.videoWidth||3,h=v.videoHeight||4;const view=$('scview');
   if(view){view.style.aspectRatio=w+'/'+h;view.dataset.vw=String(w);view.dataset.vh=String(h)}
   SCVSIZE=[w,h];const sz=$('scvsize');if(sz)sz.textContent=w+'×'+h;
-  const mm=$('sclivemsg');
-  if(w<CAM_LOW_W)scLiveMsg('카메라가 낮은 해상도('+w+'×'+h+')로 열렸어요. 번호가 작게 보이면 카드를 가까이 대고 촬영해 주세요.');
+  const mm=$('sclivemsg'),low=w<CAM_LOW_W,lw=$('sclow');if(lw)lw.hidden=!low;
+  if(low)scLiveMsg('카메라가 낮은 해상도('+w+'×'+h+')로 열렸어요. 이 화면에서는 번호를 놓치기 쉬워요 — 위의 「카메라로 찍기」 버튼으로 찍는 걸 권해요.');
   else if(mm&&/낮은 해상도/.test(mm.textContent))scLiveMsg('');
   scCamLayout()};
  if(v){if(v.readyState>=1)fit();v.onloadedmetadata=fit}
@@ -1409,10 +1427,14 @@ const scCamShoot=async()=>{if(SCRUN||!SCCAM)return;const v=$('scVid'),view=$('sc
  const scale=Math.max(2,Math.min(3,2400/Math.max(1,sw)));
  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*scale));cv.height=Math.max(1,Math.round(sh*scale));cv.__scFull=true;
  const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ // PR #60: 번호 자리에서 못 찾을 때를 대비해 찍은 화면 전체 프레임도 같은 순간에 한 장 보관한다(4K는 폭 2560으로 줄여 메모리 보호, 기기 밖 전송·저장 0)
+ const fsc=Math.min(1,2560/Math.max(1,v.videoWidth)),full=document.createElement('canvas');
+ full.width=Math.max(1,Math.round(v.videoWidth*fsc));full.height=Math.max(1,Math.round(v.videoHeight*fsc));
+ const fg=full.getContext('2d');fg.imageSmoothingEnabled=true;fg.imageSmoothingQuality='high';fg.drawImage(v,0,0,full.width,full.height);
  scStopCam(); // 촬영 직후 스트림 반드시 stop()
  if(!SC_OPEN)return;
  scClearImg();SCRAW='';if($('scres'))$('scres').innerHTML='';if($('scraw')){ $('scraw').hidden=true;$('scraw').textContent='' }if($('scText'))$('scText').value='';scSetStat(false);
- SCIMG=cv;const sl=$('scPos');if(sl){const rng=sl.closest('.scrng');if(rng)rng.hidden=true}
+ SCFULL=full;SCBAND=SC_TOP_DEF;SCIMG=cv;const sl=$('scPos');if(sl){sl.value=String(SCBAND);const rng=sl.closest('.scrng');if(rng)rng.hidden=true}
  const p=$('scrop');if(p){p.hidden=false;try{p.scrollIntoView({block:'nearest'})}catch{}}
  scDrawPreview();
  await scRunRead();
