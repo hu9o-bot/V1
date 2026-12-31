@@ -830,6 +830,102 @@ if sync_playwright:
                 if hg2.evaluate('document.documentElement.scrollWidth') > 390: he.append('수집 중 화면이 옆으로 넘쳐요')
                 hc.close(); hsv2.shutdown()
                 bad += [f'history({d}): ' + e for e in he]
+# PR 61: ko_prices.json (한글판 미감정 시세) — 카드 id 별 별도 표시 · 파일이 없으면 기존 일본판 표시 그대로
+kop = R / 'app/ko_prices.json'; ktp = R / 'trial/ko_prices.json'
+KOZ = None
+if not kop.is_file(): bad.append('app/ko_prices.json 이 없어요')
+else:
+    try: KOZ = json.loads(kop.read_text(encoding='utf-8'))
+    except Exception: bad.append('app/ko_prices.json 을 읽지 못해요')
+if not ktp.is_file(): bad.append('trial/ko_prices.json 이 없어요')
+elif kop.is_file() and ktp.read_bytes() != kop.read_bytes(): bad.append('trial/ko_prices.json 이 app/ko_prices.json 과 바이트가 달라요')
+KO_WANT = (
+    ('cd-m06a-10134', 16000, 53, '2026-12-29'), ('cd-m06a-10135', 22000, 35, '2026-12-24'),
+    ('cd-m06a-10124', 5000, 6, '2026-11-26'), ('cd-m06a-10125', 9000, 17, '2026-12-10'),
+    ('cd-m06a-10126', 21000, 53, '2026-12-25'), ('cd-m06a-10127', 25000, 38, '2026-12-15'),
+    ('cd-m06a-10128', 12000, 30, '2026-12-16'), ('cd-m06a-10129', 22000, 32, '2026-12-26'),
+    ('cd-m06a-10130', 12000, 25, '2026-12-17'), ('cd-m06a-10131', 12000, 27, '2026-12-22'),
+)
+koi = {}
+if isinstance(KOZ, dict):
+    for fld in ('updated', 'source', 'basis', 'note'):
+        if not KOZ.get(fld): bad.append(f'ko_prices.json 에 {fld} 가 없어요')
+    koi = KOZ.get('items') if isinstance(KOZ.get('items'), dict) else {}
+    if not koi: bad.append('ko_prices.json items 가 비었어요')
+    if cd:
+        kc = {x['id']: x for st in cd.get('sets', []) for x in st.get('c', [])}
+        for k, v in koi.items():
+            if k not in kc: bad.append(f'ko_prices.json 항목이 cards.json 에 없어요: {k}'); continue
+            if not isinstance(v, dict): bad.append(f'ko_prices.json {k} 형식이 이상해요'); continue
+            if not (isinstance(v.get('price'), int) and v['price'] > 0): bad.append(f'ko_prices.json {k} price 가 없어요')
+            if not (isinstance(v.get('count'), int) and v['count'] > 0): bad.append(f'ko_prices.json {k} count 가 없어요')
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(v.get('date'))): bad.append(f'ko_prices.json {k} date 형식이 이상해요: {v.get("date")}')
+    for k, pr, cnt, dt in KO_WANT:
+        v = koi.get(k)
+        if not v: bad.append(f'ko_prices.json 에 {k} 가 없어요')
+        elif (v.get('price'), v.get('count'), v.get('date')) != (pr, cnt, dt): bad.append(f'ko_prices.json {k} 값이 달라요: {v}')
+if sync_playwright and isinstance(KOZ, dict) and koi:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for d in ('app', 'trial'):
+            ksv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
+            threading.Thread(target=ksv.serve_forever, daemon=True).start()
+            kc1 = b.new_context(viewport={'width': 390, 'height': 844})
+            kg = kc1.new_page(); ke = []
+            kg.on('pageerror', lambda e: ke.append('pageerror: ' + str(e)))
+            ko_req = []
+            kg.on('request', lambda r: ko_req.append(r.url) if 'ko_prices.json' in r.url else None)
+            kg.goto(f'http://127.0.0.1:{ksv.server_port}/'); kg.wait_for_timeout(1100)
+            if ko_req: ke.append('첫 화면에서 ko_prices.json 을 불러왔어요')
+            kg.click('#n4'); kg.wait_for_timeout(1300)
+            kg.fill('#cq', '126/103'); kg.wait_for_timeout(450)
+            if kg.locator('#cres .cdrow').count() < 1: ke.append('카드 검색 126/103 결과가 없어요')
+            kt = kg.inner_text('#cres')
+            for lab in ('한글판 시세(미감정)', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+                if lab not in kt: ke.append('카드 목록에 한글판 시세가 없어요: ' + lab)
+            if kg.evaluate('document.documentElement.scrollWidth') > 390: ke.append('한글판 시세 카드 목록이 옆으로 넘쳐요')
+            kg.locator('#cres .cdrow .cdbtn').first.click(); kg.wait_for_timeout(400)
+            ks = kg.inner_text('#sheet')
+            for lab in ('한글판 시세(미감정)', '일본판 기준 참고가', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+                if lab not in ks: ke.append('카드 상세에 ' + lab + ' 가 없어요')
+            if '한글판 시세는 아직 별도 미연동이에요' in ks: ke.append('한글판 시세가 있는데 미연동 안내가 남아 있어요')
+            if kg.evaluate("document.getElementById('sheet').scrollWidth > document.getElementById('sheet').clientWidth + 1"): ke.append('카드 상세 시트가 옆으로 넘쳐요')
+            kg.click('#sheet [data-sheetclose]'); kg.wait_for_timeout(200)
+            kg.fill('#cq', '116/080'); kg.wait_for_timeout(450)
+            if '한글판 시세(미감정)' in kg.inner_text('#cres'): ke.append('한글판 시세가 없는 카드 목록에 한글판 시세가 보여요')
+            kg.locator('#cres .cdrow .cdbtn').first.click(); kg.wait_for_timeout(400)
+            ks2 = kg.inner_text('#sheet')
+            if '일본판 기준 참고가' not in ks2: ke.append('한글판 시세 없는 카드 상세에 일본판 기준 참고가가 없어요')
+            if '한글판 시세(미감정)' in ks2: ke.append('한글판 시세가 없는 카드 상세에 한글판 시세가 보여요')
+            if '한글판 시세는 아직 별도 미연동이에요' not in ks2: ke.append('한글판 시세 없는 포켓몬 카드에 미연동 안내가 없어요')
+            kg.click('#sheet [data-sheetclose]'); kg.wait_for_timeout(200)
+            kg.locator('[data-scan]').first.click(); kg.wait_for_timeout(350)
+            kg.fill('#scText', '126/103'); kg.wait_for_timeout(500)
+            ks3 = kg.inner_text('#scres')
+            for lab in ('한글판 시세(미감정)', '일본판 기준 참고가', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+                if lab not in ks3: ke.append('번호 인식 결과에 ' + lab + ' 가 없어요')
+            kg.fill('#scText', '116/080'); kg.wait_for_timeout(500)
+            if '한글판 시세(미감정)' in kg.inner_text('#scres'): ke.append('번호 인식 결과: 한글판 시세 없는 카드에 한글판 시세가 보여요')
+            kg.click('#sheet [data-sheetclose]'); kg.wait_for_timeout(200)
+            kc1.close(); ksv.shutdown()
+            # ko_prices.json 이 없거나 실패해도 앱이 깨지지 않고 기존 일본판 표시로 폴백
+            fsv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
+            threading.Thread(target=fsv.serve_forever, daemon=True).start()
+            fc1 = b.new_context(viewport={'width': 390, 'height': 844})
+            fg = fc1.new_page(); fe = []
+            fg.on('pageerror', lambda e: fe.append('pageerror: ' + str(e)))
+            fg.route('**/ko_prices.json', lambda route: route.abort())
+            fg.goto(f'http://127.0.0.1:{fsv.server_port}/'); fg.wait_for_timeout(1100)
+            fg.click('#n4'); fg.wait_for_timeout(1300)
+            fg.fill('#cq', '126/103'); fg.wait_for_timeout(450)
+            if fg.locator('#cres .cdrow').count() < 1: fe.append('ko_prices.json 실패 시 카드 목록이 안 보여요')
+            if '한글판 시세(미감정)' in fg.inner_text('#cres'): fe.append('ko_prices.json 실패 시 한글판 시세가 보여요')
+            fg.locator('#cres .cdrow .cdbtn').first.click(); fg.wait_for_timeout(400)
+            fs = fg.inner_text('#sheet')
+            if '일본판 기준 참고가' not in fs: fe.append('ko_prices.json 실패 시 카드 상세에 일본판 기준 참고가가 없어요')
+            if '한글판 시세(미감정)' in fs: fe.append('ko_prices.json 실패 시 한글판 시세가 보여요')
+            fc1.close(); fsv.shutdown()
+            bad += [f'ko({d}): ' + e for e in ke + fe]
 if cd:
     seen = set()
     for st in cd.get('sets', []):
