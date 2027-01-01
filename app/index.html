@@ -754,6 +754,19 @@ dialog#schprev .shbody{padding-top:2px}
 .kopr.kostat b{font-size:15px}
 .kopr.kostat small{font-size:11.5px}
 .wt>.kopr{margin-top:0}
+/* PR #62: 일본판 실거래(card_sales.json) — 한글판 시세(파랑)·카드샵 판매가(주황)와 색을 달리해 따로 보여 준다 */
+.kopr .kolab{font-style:normal;font-size:10.5px;font-weight:700;color:#587080;white-space:nowrap}
+.kopr.kostat .kolab{font-size:11.5px}
+.cspr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;margin-top:3px;line-height:1.35;min-width:0}
+.cspr .csb{display:inline-block;font-size:9.5px;font-weight:800;line-height:1.45;padding:1px 6px;border-radius:999px;background:#e2f3e9;color:#1c6a47;white-space:nowrap;letter-spacing:-.01em}
+.cspr b{font-size:12px;font-weight:800;letter-spacing:-.02em;color:#15583b;white-space:nowrap}
+.cspr small{font-size:10.5px;font-weight:700;color:#4c6a5c;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.cspr .csnote{flex-basis:100%;font-style:normal;font-size:10.5px;font-weight:700;color:#4c6a5c;line-height:1.35}
+.cdbtn>.cspr{grid-column:2/-1;margin-top:0}
+.cspr.kostat{margin-top:7px;padding-top:7px;border-top:1px solid var(--line2);align-items:center}
+.cspr.kostat b{font-size:15px}
+.cspr.kostat small,.cspr.kostat .csnote{font-size:11.5px}
+.wt>.cspr{margin-top:0}
 .scrop{margin-top:12px;padding:10px 10px 12px;background:#fff;border:1px solid #eceae4;border-radius:16px;box-shadow:var(--sh-sm)}
 .scrop-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
 .scrop-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
@@ -1015,7 +1028,7 @@ const boxMatch=bh=>`<section class="bxsec" aria-label="미개봉 박스 검색 �
 // ==== V9: 카드 6,443장 · 단일 진열장 · 출시 예정 링크 라벨 ====
 let CD=null,CDP=null,CDERR=false,CDIDX=null,CDG=[],CDN=0,CDTH={},CDTG=[12,12],CDTSH='assets/cards/c';
 // PR #61: 한글판 시세 — cards.json 과 함께 지연 로드. 파일이 없거나 실패해도 앱은 그대로 (null → 표시 안 함)
-let KO=null;
+let KO=null,CS=null;
 const cardRate=()=>{let v;try{v=parseFloat(localStorage.getItem('case-yen')||'')}catch{}return v>=100&&v<=3000?v/100:9.3};
 const cdMd=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?`${+m[1]}/${+m[2]}`:''};
 const cdSrc=st=>[st.src,cdMd(st.d)].filter(Boolean).join(' · ');
@@ -1023,7 +1036,12 @@ const cdKrw=y=>Math.round((+y||0)*cardRate());
 // PR #61: 한글판 시세 — ko_prices.json 의 카드 id 항목만 별도 표시 (없으면 빈 문자열 = 기존 일본판 표시 그대로)
 const KO_BADGE='한글판 시세(미감정)';
 const koP=c=>{const it=c&&KO&&KO.items&&KO.items[c.id];return it&&typeof it.price==='number'&&it.price>0?it:null};
-const koHTML=(c,tag)=>{const it=koP(c);if(!it)return '';const meta=[`${esc(KO.source||'포케폴리오')} Raw ${(+it.count||0).toLocaleString()}건`,it.date?`${esc(it.date)} 기준`:''].filter(Boolean).join(' · ');return `<span class="kopr${tag?' '+tag:''}"><span class="kob">${KO_BADGE}</span><b class="num">${it.price.toLocaleString()}원</b><small>${meta}</small></span>`};
+const koHTML=(c,tag)=>{const it=koP(c);if(!it)return '';const cnt=Math.max(1,Math.floor(+it.count)||1);const meta=[`누적 ${cnt.toLocaleString()}건`,it.date?`${esc(it.date)} 기준`:''].filter(Boolean).join(' · ');return `<span class="kopr${tag?' '+tag:''}"><span class="kob">${KO_BADGE}</span><em class="kolab">마지막 거래가</em><b class="num">${it.price.toLocaleString()}원</b><small>${meta}</small></span>`};
+// PR #62: 일본판 실거래 — card_sales.json(메루카리 판매완료 중앙값)을 한글판 시세·카드샵 판매가와 따로 보여 준다 (없으면 빈 문자열 = 숨김)
+const CS_BADGE='일본판 실거래';
+const csP=c=>{const it=c&&CS&&CS.items&&CS.items[c.id];return it&&typeof it.median_jpy==='number'&&it.median_jpy>0&&(+it.count||0)>0?it:null};
+const csNum=v=>Number.isInteger(v)?v.toLocaleString():v.toLocaleString(undefined,{maximumFractionDigits:1});
+const csHTML=(c,tag)=>{const it=csP(c);if(!it)return '';const cnt=+it.count||0,meta=[cnt>1?`누적 ${cnt.toLocaleString()}건`:cnt===1?'1건':'',it.checked_at?`${esc(it.checked_at)} 조사`:''].filter(Boolean).join(' · ');return `<span class="cspr${tag?' '+tag:''}"><span class="csb">${CS_BADGE}</span><b class="num">¥${csNum(it.median_jpy)}</b><small>${meta}${meta?' · ':''}약 ${Math.round(it.median_jpy*cardRate()).toLocaleString()}원</small>${tag&&it.note?`<em class="csnote">${esc(it.note)}</em>`:''}</span>`};
 // V10: 카드 사진 — card-thumbs.json(cards.json 과 분리)의 ph 번호를 12x12 스프라이트 시트 칸으로 바꾼다
 const cdPh=c=>{const t=c&&CDTH[c.id];return Number.isInteger(t)&&t>=0?t:null};
 const cdSpr=t=>{const cols=CDTG[0],rows=CDTG[1],per=cols*rows,sh=Math.floor(t/per)+1,k=t%per;return{u:`${CDTSH}${pad(sh)}.webp`,c:k%cols,r:Math.floor(k/cols)}};
@@ -1038,8 +1056,10 @@ const cardOwnCount=st=>(st.c||[]).filter(c=>isOwnId(c.id)).length;
 const loadCards=()=>{if(CD)return Promise.resolve(CD);if(CDP)return CDP;CDERR=false;
  const th=fetch('card-thumbs.json').then(r=>r.ok?r.json():null).catch(()=>null);
  const ko=fetch('ko_prices.json').then(r=>r.ok?r.json():null).catch(()=>null);
- CDP=Promise.all([fetch('cards.json').then(r=>{if(!r.ok)throw new Error('cards '+r.status);return r.json()}),th,ko]).then(([o,t,k])=>{
+ const cs=fetch('card_sales.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ CDP=Promise.all([fetch('cards.json').then(r=>{if(!r.ok)throw new Error('cards '+r.status);return r.json()}),th,ko,cs]).then(([o,t,k,c2])=>{
   KO=k&&typeof k==='object'&&k.items&&typeof k.items==='object'?k:null;
+  CS=c2&&typeof c2==='object'&&c2.items&&typeof c2.items==='object'?c2:null;
   CD=o&&Array.isArray(o.sets)?o:{sets:[]};CDP=null;CDERR=false;CDG=[];CDN=0;CDIDX=new Map();CDTH={};CDTG=[12,12];CDTSH='assets/cards/c';
   if(t&&t.ph&&typeof t.ph==='object'&&Array.isArray(t.grid)&&t.grid[0]>0&&t.grid[1]>0){CDTH=t.ph;CDTG=t.grid;if(typeof t.sheet==='string'&&t.sheet.startsWith('assets/'))CDTSH=t.sheet}
   for(const st of CD.sets){if(!CDG.includes(st.g))CDG.push(st.g);for(const c of st.c||[]){CDN++;CDIDX.set(c.id,{c,st})}}
@@ -1050,7 +1070,7 @@ const wantCards=()=>{if(CD||CDP||CDERR)return;if(S.tab==4||hasCardWish()||cardRe
 const cdRow=(c,st)=>{const cm=M[c.id]||{},on=cm.s=='w',own=cm.s=='o',res=cm.s=='r',y=+c.y||0,out=!!c.out;
  const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>`:'<b class="none">가격 없음</b>';
  const wish=own?'<span class="hrt-sp" aria-hidden="true"></span>':`<button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.n)} 카드 위시">${heart}</button>`;
- return `<div class="cdrow"><button class="cdbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c)}<span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span>${own?'<span class="own-badge">이미 보유 중</span>':res?'<span class="chip-res">예약</span>':''}</span><span class="cdpr">${pr}</span>${koHTML(c)}<span class="cdnm"><b>${esc(c.n)}</b>${c.j?`<small>${esc(c.j)}</small>`:''}</span><span class="cdsrc">${esc(cdSrc(st))}${out?'<em class="cdout">품절</em>':''}</span></button><button class="obtn" type="button" data-co="${esc(c.id)}" aria-pressed="${own}" aria-label="${esc(c.n)} 보유${own?' 빼기':'에 넣기'}">${icCheck}</button>${wish}</div>`};
+ return `<div class="cdrow"><button class="cdbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c)}<span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span>${own?'<span class="own-badge">이미 보유 중</span>':res?'<span class="chip-res">예약</span>':''}</span><span class="cdpr">${pr}</span>${koHTML(c)}${csHTML(c)}<span class="cdnm"><b>${esc(c.n)}</b>${c.j?`<small>${esc(c.j)}</small>`:''}</span><span class="cdsrc">${esc(cdSrc(st))}${out?'<em class="cdout">품절</em>':''}</span></button><button class="obtn" type="button" data-co="${esc(c.id)}" aria-pressed="${own}" aria-label="${esc(c.n)} 보유${own?' 빼기':'에 넣기'}">${icCheck}</button>${wish}</div>`};
 const cdSetAcc=(st,items,open,key)=>{const own=cardOwnCount(st),tot=(st.c||[]).length,pct=tot?Math.round(own/tot*100):0;
  return `<div class="cset${open?' open':''}"><button class="cset-h" type="button" data-cs="${esc(key)}" aria-expanded="${open}"><span class="cset-l"><b>${esc(st.s)}</b><small>${esc(st.g)} · ${esc(st.src||'카드샵')}${st.d?` · ${cdMd(st.d)}`:''}</small><span class="cprog${own?'':' zero'}"><span class="cp-tx num">보유 ${own}/${tot} · ${pct}%</span><span class="cp-bar"><i style="width:${pct}%"></i></span></span></span><span class="cset-n num">${items.length!==tot?`${items.length}/${tot}장`:`${tot}장`}</span><span class="chev">${icChev}</span></button>${open?`<div class="cset-b">${items.length?items.map(c=>cdRow(c,st)).join(''):'<p class="resempty" style="padding:12px 8px">이 세트는 다 모았어요.</p>'}</div>`:''}</div>`};
 const CDCAP=400;
@@ -1079,15 +1099,15 @@ const cardWishRow=id=>{const m=CDIDX&&CDIDX.get(id);
  if(!m)return `<div class="wrow"><div class="wbtn"><span class="wt"><span class="wtop"><b class="wname">카드 ${esc(id)}</b><small class="wsub">카드 정보를 찾지 못했어요</small></span></span></div><button class="hrt" type="button" data-cw="${esc(id)}" aria-pressed="true" aria-label="카드 위시에서 빼기">${heart}</button></div>`;
  const {c,st}=m,y=+c.y||0,out=!!c.out;
  const pr=y>0?`<b class="wpr num">${cdKrw(y).toLocaleString()}원</b><small class="wrng num">¥${y.toLocaleString()}</small>`:'<b class="wpr none">가격 없음</b>';
- return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span>${koHTML(c)}${c.j?`<span class="wbot"><span>${esc(c.j)}</span></span>`:''}</span></button><button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="true" aria-label="${esc(c.n)} 카드 위시에서 빼기">${heart}</button></div>`};
+ return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span>${koHTML(c)}${csHTML(c)}${c.j?`<span class="wbot"><span>${esc(c.j)}</span></span>`:''}</span></button><button class="hrt" type="button" data-cw="${esc(c.id)}" aria-pressed="true" aria-label="${esc(c.n)} 카드 위시에서 빼기">${heart}</button></div>`};
 const cardResRow=id=>{const m=CDIDX&&CDIDX.get(id);
  if(!m)return `<div class="wrow"><div class="wbtn"><span class="wt"><span class="wtop"><b class="wname">카드 ${esc(id)}</b><small class="wsub">카드 정보를 찾지 못했어요</small></span></span></div></div>`;
  const {c,st}=m,y=+c.y||0,out=!!c.out;
  const pr=y>0?`<b class="wpr num">${cdKrw(y).toLocaleString()}원</b><small class="wrng num">¥${y.toLocaleString()}</small>`:'<b class="wpr none">가격 없음</b>';
- return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span>${koHTML(c)}<span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
+ return `<div class="wrow"><button class="wbtn cwbtn" type="button" data-cd="${esc(c.id)}" aria-label="${esc(c.n)} 카드 자세히">${cdThumb(c,'cw')}<span class="wt"><span class="wtop"><b class="wname">${esc(c.n)}</b><small class="wsub">${esc(st.g)} · ${esc(st.s)}</small></span><span class="wmid">${pr}${out?'<span class="cdout">품절</span>':''}<small class="wdate">${esc(cdSrc(st))}</small></span>${koHTML(c)}${csHTML(c)}<span class="wbot"><span class="chip-res">예약</span></span></span></button></div>`};
 const cardSheetHTML=(c,st)=>{const cs=(M[c.id]&&M[c.id].s)||'',on=cs=='w',own=cs=='o',res=cs=='r',y=+c.y||0,out=!!c.out,rate=cardRate();
  const href=`https://jp.mercari.com/search?keyword=${encodeURIComponent(c.q||c.no+' '+c.n)}`;
- return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}${own?'<p style="margin-top:5px"><span class="own-badge">이미 보유 중</span></p>':res?'<p style="margin-top:5px"><span class="chip-res">예약</span></p>':''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>${jpRefBadge()}`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p>${y>0&&scIsKo(st)&&!koP(c)?`<p class="jpko">${SC_KO_NOTE}</p>`:''}${koHTML(c,'kostat')}</div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><div class="cpills sm" role="group" aria-label="카드 상태" style="margin-top:12px"><button type="button" data-cws="o" aria-pressed="${own}">보유</button><button type="button" data-cws="r" aria-pressed="${res}">예약</button></div><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
+ return `<div class="shbar"><b>카드</b><button class="icbtn" type="button" data-sheetclose aria-label="닫기">${icX}</button></div><div class="shbody"><div class="chero-wrap">${cdHero(c)}</div><div class="cdcard"><span class="cdtop"><span class="cdno num">${esc(c.no)}</span><span class="cdr">${esc(c.r||'-')}</span></span><h2>${esc(c.n)}</h2>${c.j?`<p class="cdja">${esc(c.j)}</p>`:''}${own?'<p style="margin-top:5px"><span class="own-badge">이미 보유 중</span></p>':res?'<p style="margin-top:5px"><span class="chip-res">예약</span></p>':''}<p class="dim">${esc(st.g)} · ${esc(st.s)}</p></div><div class="statcard"><div class="sc-top"><small>${esc(st.src||'카드샵')} 판매가 · ${esc(cdMd(st.d))}</small>${y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b>${jpRefBadge()}`:'<b class="none">가격 없음</b>'}${out?'<span class="cdout" style="margin-left:6px">품절</span>':''}</div><p class="dim">${y>0?`¥${y.toLocaleString()} × ${rate}원/엔 환산 · 실제 결제와 다를 수 있어요`:'판매가가 없는 카드예요'}</p>${y>0&&scIsKo(st)&&!koP(c)?`<p class="jpko">${SC_KO_NOTE}</p>`:''}${koHTML(c,'kostat')}${csHTML(c,'kostat')}</div><a class="lrow" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="lic">${icExt}</span><span class="lt"><b>메루카리에서 검색</b><small>${esc(c.q||'')}</small></span><span class="chev">${icChev}</span></a><div class="cpills sm" role="group" aria-label="카드 상태" style="margin-top:12px"><button type="button" data-cws="o" aria-pressed="${own}">보유</button><button type="button" data-cws="r" aria-pressed="${res}">예약</button></div><button class="line wide" type="button" data-cw="${esc(c.id)}" aria-pressed="${on}">${on?'카드 위시에서 빼기':'카드 위시에 넣기'}</button></div>`};
 const openCardSheet=id=>{const m=CDIDX&&CDIDX.get(id);if(!m)return toast('카드 정보를 찾지 못했어요');S.csheet=id;const sh=$('sheet');sh.innerHTML=cardSheetHTML(m.c,m.st);if(!sh.open)sh.showModal();sh.scrollTop=0};
 const toggleCardWish=id=>{if(!id)return;const on=!!(M[id]&&M[id].s=='w');if(put(id,{s:on?'':'w'},on?'카드 위시에서 뺐어요':'카드 위시에 넣었어요')){if($('sheet').open&&S.csheet===id)openCardSheet(id)}};
 const toggleCardOwn=id=>{if(!id)return;const cur=M[id]||{},own=cur.s==='o';
@@ -1291,7 +1311,7 @@ const scanCandHTML=list=>{
  if(!list.length)return `<div class="scnone"><b>번호를 찾지 못했어요</b><p>아래 <b>번호 직접 입력</b>에 카드에 적힌 번호를 적어 주세요. 예: FB01-001, UA46BT/KGR-1-060, 116/080</p></div>`;
  const rowHTML=(m,near)=>{const c=m.c,st=m.st,y=+c.y||0,out=!!c.out;
   const pr=y>0?`<b class="num">${cdKrw(y).toLocaleString()}원</b><small class="num">¥${y.toLocaleString()}</small>${jpRefBadge()}`:'<b class="none">시세 없음</b>';
-  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span>${m.setCode?`<span class="scset">${esc(m.setCode)}</span>`:''}<span class="scr">${esc(c.r||'-')}</span>${near?'<span class="scnear">비슷한 번호</span>':m.check?'<span class="scchk">확인 필요</span>':m.exact?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)&&!koP(c)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}${koHTML(c)}</span></button>`};
+  return `<button class="scrow" type="button" data-scpick="${esc(c.id)}">${cdThumb(c,'sc')}<span class="sct"><span class="sctop"><span class="scno num">${esc(c.no)}</span>${m.setCode?`<span class="scset">${esc(m.setCode)}</span>`:''}<span class="scr">${esc(c.r||'-')}</span>${near?'<span class="scnear">비슷한 번호</span>':m.check?'<span class="scchk">확인 필요</span>':m.exact?'<span class="scok">일치</span>':''}</span><span class="scn">${esc(c.n)}</span><span class="scmeta">${esc(st.g)} · ${esc(st.s)}</span><span class="scpr">${pr}${out?'<span class="cdout">품절</span>':''}</span>${y>0&&scIsKo(st)&&!koP(c)?`<span class="jpko">${SC_KO_NOTE}</span>`:''}${koHTML(c)}${csHTML(c)}</span></button>`};
  if(exacts.length){
   const setsN=new Set(exacts.map(x=>(x.st&&x.st.s)||''));
   const multiSet=setsN.size>1&&exacts.some(x=>x.pk);
