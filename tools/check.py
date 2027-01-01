@@ -881,12 +881,12 @@ if sync_playwright and isinstance(KOZ, dict) and koi:
             kg.fill('#cq', '126/103'); kg.wait_for_timeout(450)
             if kg.locator('#cres .cdrow').count() < 1: ke.append('카드 검색 126/103 결과가 없어요')
             kt = kg.inner_text('#cres')
-            for lab in ('한글판 시세(미감정)', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+            for lab in ('한글판 시세(미감정)', '마지막 거래가', '21,000원', '누적 53건', '2026-12-25 기준'):
                 if lab not in kt: ke.append('카드 목록에 한글판 시세가 없어요: ' + lab)
             if kg.evaluate('document.documentElement.scrollWidth') > 390: ke.append('한글판 시세 카드 목록이 옆으로 넘쳐요')
             kg.locator('#cres .cdrow .cdbtn').first.click(); kg.wait_for_timeout(400)
             ks = kg.inner_text('#sheet')
-            for lab in ('한글판 시세(미감정)', '일본판 기준 참고가', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+            for lab in ('한글판 시세(미감정)', '마지막 거래가', '일본판 기준 참고가', '21,000원', '누적 53건', '2026-12-25 기준'):
                 if lab not in ks: ke.append('카드 상세에 ' + lab + ' 가 없어요')
             if '한글판 시세는 아직 별도 미연동이에요' in ks: ke.append('한글판 시세가 있는데 미연동 안내가 남아 있어요')
             if kg.evaluate("document.getElementById('sheet').scrollWidth > document.getElementById('sheet').clientWidth + 1"): ke.append('카드 상세 시트가 옆으로 넘쳐요')
@@ -902,7 +902,7 @@ if sync_playwright and isinstance(KOZ, dict) and koi:
             kg.locator('[data-scan]').first.click(); kg.wait_for_timeout(350)
             kg.fill('#scText', '126/103'); kg.wait_for_timeout(500)
             ks3 = kg.inner_text('#scres')
-            for lab in ('한글판 시세(미감정)', '일본판 기준 참고가', '21,000원', '포케폴리오 Raw 53건', '2026-12-25 기준'):
+            for lab in ('한글판 시세(미감정)', '마지막 거래가', '일본판 기준 참고가', '21,000원', '누적 53건', '2026-12-25 기준'):
                 if lab not in ks3: ke.append('번호 인식 결과에 ' + lab + ' 가 없어요')
             kg.fill('#scText', '116/080'); kg.wait_for_timeout(500)
             if '한글판 시세(미감정)' in kg.inner_text('#scres'): ke.append('번호 인식 결과: 한글판 시세 없는 카드에 한글판 시세가 보여요')
@@ -920,12 +920,134 @@ if sync_playwright and isinstance(KOZ, dict) and koi:
             fg.fill('#cq', '126/103'); fg.wait_for_timeout(450)
             if fg.locator('#cres .cdrow').count() < 1: fe.append('ko_prices.json 실패 시 카드 목록이 안 보여요')
             if '한글판 시세(미감정)' in fg.inner_text('#cres'): fe.append('ko_prices.json 실패 시 한글판 시세가 보여요')
+            if '마지막 거래가' in fg.inner_text('#cres'): fe.append('ko_prices.json 실패 시 마지막 거래가가 보여요')
             fg.locator('#cres .cdrow .cdbtn').first.click(); fg.wait_for_timeout(400)
             fs = fg.inner_text('#sheet')
             if '일본판 기준 참고가' not in fs: fe.append('ko_prices.json 실패 시 카드 상세에 일본판 기준 참고가가 없어요')
             if '한글판 시세(미감정)' in fs: fe.append('ko_prices.json 실패 시 한글판 시세가 보여요')
+            if '마지막 거래가' in fs: fe.append('ko_prices.json 실패 시 마지막 거래가가 보여요')
             fc1.close(); fsv.shutdown()
             bad += [f'ko({d}): ' + e for e in ke + fe]
+# PR 62: card_sales.json (일본판 실거래) — 메루카리 판매완료 중앙값 · 한글판 시세·카드샵 판매가와 분리 표시
+csp = R / 'app/card_sales.json'; ctp = R / 'trial/card_sales.json'
+CSZ = None
+if not csp.is_file(): bad.append('app/card_sales.json 이 없어요')
+else:
+    try: CSZ = json.loads(csp.read_text(encoding='utf-8'))
+    except Exception: bad.append('app/card_sales.json 을 읽지 못해요')
+if not ctp.is_file(): bad.append('trial/card_sales.json 이 없어요')
+elif csp.is_file() and ctp.read_bytes() != csp.read_bytes(): bad.append('trial/card_sales.json 이 app/card_sales.json 과 바이트가 달라요')
+CS_WANT = (
+    ('cd-mha1-10059', 800, 3), ('cd-mha1-10087', 22000, 3), ('cd-mha2-10057', 3799, 3),
+    ('cd-csm1-10028', 39999, 3), ('cd-csm1-10041', 2427.5, 2), ('cd-csm1-10063', 22000, 3),
+    ('cd-csm1-10076', 16390, 4), ('cd-csm1-10084', 41666, 2),
+)
+CS_HOLD = ('cd-mha1-10028', 'cd-mha2-10016', 'cd-csm1-10042')
+csi = {}
+if isinstance(CSZ, dict):
+    for fld in ('updated', 'source', 'basis', 'note'):
+        if not CSZ.get(fld): bad.append(f'card_sales.json 에 {fld} 가 없어요')
+    csi = CSZ.get('items') if isinstance(CSZ.get('items'), dict) else {}
+    if not csi: bad.append('card_sales.json items 가 비었어요')
+    if cd:
+        cc = {x['id']: x for st in cd.get('sets', []) for x in st.get('c', [])}
+        for k, v in csi.items():
+            if k not in cc: bad.append(f'card_sales.json 항목이 cards.json 에 없어요: {k}'); continue
+            if not isinstance(v, dict): bad.append(f'card_sales.json {k} 형식이 이상해요'); continue
+            if not (isinstance(v.get('median_jpy'), (int, float)) and v['median_jpy'] > 0): bad.append(f'card_sales.json {k} median_jpy 가 없어요')
+            if not (isinstance(v.get('count'), int) and v['count'] > 0): bad.append(f'card_sales.json {k} count 가 없어요')
+            if v.get('checked_at') != '2027-01-01': bad.append(f'card_sales.json {k} checked_at 이 달라요: {v.get("checked_at")}')
+            if v.get('source') != 'mercari_sold': bad.append(f'card_sales.json {k} source 가 mercari_sold 가 아니에요')
+            ii = v.get('item_ids')
+            if ii is not None and not (isinstance(ii, list) and ii and all(re.fullmatch(r'm\d{8,}', str(x)) for x in ii)): bad.append(f'card_sales.json {k} item_ids 형식이 이상해요: {ii}')
+        for k, med, cnt in CS_WANT:
+            v = csi.get(k)
+            if not v: bad.append(f'card_sales.json 에 {k} 가 없어요')
+            elif (v.get('median_jpy'), v.get('count')) != (med, cnt): bad.append(f'card_sales.json {k} 값이 달라요: {v}')
+        for k in CS_HOLD:
+            if k in csi: bad.append(f'card_sales.json 에 보류 카드가 들어 있어요: {k}')
+        for k, ids in (('cd-mha1-10087', ['m97974515910', 'm60507264705', 'm76771895400']), ('cd-mha2-10057', ['m35496791601', 'm61950302848', 'm59653725954'])):
+            if (csi.get(k) or {}).get('item_ids') != ids: bad.append(f'card_sales.json {k} item_ids 가 달라요')
+        if '상처품' not in str((csi.get('cd-csm1-10063') or {}).get('note') or ''): bad.append('card_sales.json cd-csm1-10063 note 에 상처품 제외가 없어요')
+        if len(csi) != len(CS_WANT): bad.append(f'card_sales.json 항목 수가 {len(CS_WANT)}장이 아니에요: {len(csi)}')
+if sync_playwright and isinstance(CSZ, dict) and csi:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for d in ('app', 'trial'):
+            ssv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / d)))
+            threading.Thread(target=ssv.serve_forever, daemon=True).start()
+            seedw = {'cd-mha1-10087': {'s': 'w'}, 'cd-m06a-10126': {'s': 'w'}}
+            sc = b.new_context(viewport={'width': 390, 'height': 844})
+            sg = sc.new_page(); se = []
+            sg.on('pageerror', lambda e: se.append('pageerror: ' + str(e)))
+            sg.add_init_script("(()=>{if(!localStorage.getItem('case-local'))localStorage.setItem('case-local',JSON.stringify(%s));})()" % json.dumps(seedw))
+            sg.goto(f'http://127.0.0.1:{ssv.server_port}/'); sg.wait_for_timeout(1300)
+            sg.click('#view [data-htab="card"]'); sg.wait_for_timeout(900)
+            # 위시 화면: 카드샵 판매가 · 일본판 실거래 · 한글판 시세가 각각 따로 보인다
+            wt = sg.inner_text('#view')
+            for lab in ('230,640원', '¥24,800', '일본판 실거래', '¥22,000', '누적 3건 · 2027-01-01 조사 · 약 204,600원',
+                        '한글판 시세(미감정)', '마지막 거래가', '21,000원', '누적 53건 · 2026-12-25 기준', '46,314원', '¥4,980'):
+                if lab not in wt: se.append('카드 위시 화면에 ' + lab + ' 가 없어요')
+            if sg.evaluate('document.documentElement.scrollWidth') > 390: se.append('카드 위시 화면이 옆으로 넘쳐요')
+            sg.locator('.wrow .wbtn', has_text='미도리야').first.click(); sg.wait_for_timeout(450)
+            st1 = sg.inner_text('#sheet')
+            for lab in ('일본판 기준 참고가', '230,640원', '¥24,800', '일본판 실거래', '¥22,000', '누적 3건 · 2027-01-01 조사 · 약 204,600원'):
+                if lab not in st1: se.append('일본판 실거래 카드 상세에 ' + lab + ' 가 없어요')
+            if sg.evaluate("document.getElementById('sheet').scrollWidth > document.getElementById('sheet').clientWidth + 1"): se.append('일본판 실거래 카드 상세 시트가 옆으로 넘쳐요')
+            sg.click('#sheet [data-sheetclose]'); sg.wait_for_timeout(200)
+            sg.locator('.wrow .wbtn', has_text='피카츄').first.click(); sg.wait_for_timeout(450)
+            st2 = sg.inner_text('#sheet')
+            for lab in ('한글판 시세(미감정)', '마지막 거래가', '21,000원', '누적 53건 · 2026-12-25 기준', '일본판 기준 참고가', '46,314원'):
+                if lab not in st2: se.append('한글판 시세 카드 상세에 ' + lab + ' 가 없어요')
+            if '일본판 실거래' in st2: se.append('일본판 실거래가 없는 카드에 일본판 실거래가 보여요')
+            sg.click('#sheet [data-sheetclose]'); sg.wait_for_timeout(200)
+            # 카드 목록·검색에서도 분리 표시
+            sg.click('#n4'); sg.wait_for_timeout(900)
+            sg.fill('#cq', 'MHA-1-060'); sg.wait_for_timeout(450)
+            lt = sg.inner_text('#cres')
+            for lab in ('일본판 실거래', '¥22,000', '누적 3건', '230,640원', '¥24,800'):
+                if lab not in lt: se.append('카드 목록에 ' + lab + ' 가 없어요')
+            if '한글판 시세(미감정)' in lt: se.append('한글판 시세가 없는 카드 목록에 한글판 시세가 보여요')
+            sg.locator('#cres .cdrow', has_text='일본판 실거래').first.locator('.cdbtn').click(); sg.wait_for_timeout(450)
+            st3 = sg.inner_text('#sheet')
+            if '일본판 실거래' not in st3 or '¥22,000' not in st3: se.append('카드 목록에서 연 상세에 일본판 실거래가 없어요')
+            if '230,640원' not in st3 or '일본판 기준 참고가' not in st3: se.append('카드 목록에서 연 상세에 카드샵 판매가가 없어요')
+            sg.click('#sheet [data-sheetclose]'); sg.wait_for_timeout(200)
+            sg.fill('#cq', '126/103'); sg.wait_for_timeout(450)
+            if '일본판 실거래' in sg.inner_text('#cres'): se.append('일본판 실거래가 없는 카드 목록에 일본판 실거래가 보여요')
+            sc.close()
+            # count 1 이면 "1건"으로 보인다 (라우트로 count 1 주입)
+            one = json.loads(json.dumps(CSZ)); one['items']['cd-mha1-10087']['count'] = 1; one['items']['cd-mha1-10087']['median_jpy'] = 18000
+            sc2 = b.new_context(viewport={'width': 390, 'height': 844})
+            sg2 = sc2.new_page(); se2 = []
+            sg2.on('pageerror', lambda e: se2.append('pageerror: ' + str(e)))
+            sg2.route('**/card_sales.json', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps(one, ensure_ascii=False)))
+            sg2.add_init_script("(()=>{if(!localStorage.getItem('case-local'))localStorage.setItem('case-local',JSON.stringify(%s));})()" % json.dumps(seedw))
+            sg2.goto(f'http://127.0.0.1:{ssv.server_port}/'); sg2.wait_for_timeout(1300)
+            sg2.click('#view [data-htab="card"]'); sg2.wait_for_timeout(900)
+            t1 = sg2.inner_text('#view')
+            if '¥18,000' not in t1: se2.append('count 1 주입 시 ¥18,000 이 없어요')
+            if not re.search(r'(?<![\d])1건', t1): se2.append('count 1 이면 1건으로 보여야 해요')
+            if '누적 1건' in t1: se2.append('count 1 인데 누적 1건으로 보여요')
+            sc2.close()
+            # 둘 다 없으면 해당 섹션은 깔끔히 숨는다
+            sc3 = b.new_context(viewport={'width': 390, 'height': 844})
+            sg3 = sc3.new_page(); se3 = []
+            sg3.on('pageerror', lambda e: se3.append('pageerror: ' + str(e)))
+            sg3.route('**/card_sales.json', lambda route: route.abort())
+            sg3.route('**/ko_prices.json', lambda route: route.abort())
+            sg3.goto(f'http://127.0.0.1:{ssv.server_port}/'); sg3.wait_for_timeout(1300)
+            sg3.click('#n4'); sg3.wait_for_timeout(1200)
+            sg3.fill('#cq', 'MHA-1-060'); sg3.wait_for_timeout(450)
+            if '일본판 실거래' in sg3.inner_text('#cres') or '한글판 시세(미감정)' in sg3.inner_text('#cres'): se3.append('두 파일이 없는데 시세 섹션이 보여요')
+            if sg3.locator('#cres .cspr, #cres .kopr').count(): se3.append('두 파일이 없는데 시세 줄 요소가 남아 있어요')
+            sg3.locator('#cres .cdrow .cdbtn').first.click(); sg3.wait_for_timeout(450)
+            st4 = sg3.inner_text('#sheet')
+            if '일본판 실거래' in st4 or '한글판 시세(미감정)' in st4 or '마지막 거래가' in st4: se3.append('두 파일이 없는데 상세에 시세 섹션이 보여요')
+            if sg3.locator('#sheet .cspr, #sheet .kopr').count(): se3.append('두 파일이 없는데 상세에 시세 줄 요소가 남아 있어요')
+            sc3.close()
+            ssv.shutdown()
+            bad += [f'cs({d}): ' + e for e in se + se2 + se3]
 if cd:
     seen = set()
     for st in cd.get('sets', []):
