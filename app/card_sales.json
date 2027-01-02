@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "source": "메루카리 판매완료",
  "basis": "일본판 실거래(중앙값)",
  "note": "메루카리 판매완료 단품(번호·레어도 일치, PSA·세트·묶음 제외) 중앙값 · count 는 중앙값에 쓴 거래 건수 · checked_at 은 조사일 · item_ids 는 확인된 메루카리 상품번호만 기록 · 거래일은 메루카리가 상대 표기만 제공해 확인된 경우만 적음",
@@ -71,6 +71,42 @@
    "count": 2,
    "checked_at": "2027-01-01",
    "source": "mercari_sold"
+  },
+  "cd-mha1-10028": {
+   "label": "토가 히미코 UA10BT/MHA-1-020 SR",
+   "median_jpy": 1250,
+   "count": 4,
+   "checked_at": "2027-01-02",
+   "source": "mercari_sold",
+   "item_ids": [
+    "m17722801968",
+    "m42990783078",
+    "m31555439177"
+   ],
+   "note": "4건 ¥1,077(Shops 2JXEPB6sHY78hQ8i353yZY) / ¥1,100 / ¥1,400 / ¥1,599"
+  },
+  "cd-mha2-10016": {
+   "label": "우라라카 오챠코(패러럴) EX06BT/MHA-2-012 SR★★",
+   "median_jpy": 8499,
+   "count": 1,
+   "checked_at": "2027-01-02",
+   "source": "mercari_sold",
+   "item_ids": [
+    "m27800797602"
+   ],
+   "note": "1건뿐이라 참고용"
+  },
+  "cd-csm1-10042": {
+   "label": "레제(패러럴/특별 사양) UA53BT/CSM-1-031 SR★★★",
+   "median_jpy": 266600,
+   "count": 3,
+   "checked_at": "2027-01-02",
+   "source": "mercari_sold",
+   "item_ids": [
+    "m51951476754",
+    "m31300393633"
+   ],
+   "note": "3건 ¥225,000 / ¥266,600 / ¥279,000(Shops 2JYfEWiSvKNbxamjKBLTXy)"
   }
  }
 }
