@@ -408,7 +408,7 @@ if sync_playwright:
             g.click('#dlg [data-sheet="price"] >> nth=0'); g.wait_for_timeout(300)
             if '메루카리' not in g.inner_text('#why') or '아직 없음' in g.inner_text('#pp'): er.append('상세 거래 시세 시트에 메루카리 시세가 없어요')
             # V13: 시트 상단 메루카리 범위·날짜 강조, 상태 탭과 상관없이 참고 범위 표시
-            if '메루카리 시세' not in g.inner_text('#mpbox') or '12/' not in g.inner_text('#mpbox') or '~' not in g.inner_text('#mpbox'): er.append('거래 시세 시트 상단에 메루카리 범위·기준 날짜가 없어요')
+            if '메루카리 시세' not in g.inner_text('#mpbox') or not re.search(r'(?<!\d)\d{1,2}/\d{1,2}(?!\d)', g.inner_text('#mpbox')) or '~' not in g.inner_text('#mpbox'): er.append('거래 시세 시트 상단에 메루카리 범위·기준 날짜가 없어요')
             g.click('#sheet [data-s="1"]'); g.wait_for_timeout(300)
             if '참고 시세' not in g.inner_text('#mpbox') or '미개봉 기준' not in g.inner_text('#mpbox') or '~' not in g.inner_text('#mpbox'): er.append('개봉 탭에 미개봉 기준 메루카리 참고 시세가 없어요')
             if '아직 없음' in g.inner_text('#sheet'): er.append('개봉 탭에 아직 없음이 남아 있어요')
