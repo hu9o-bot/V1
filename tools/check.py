@@ -941,8 +941,10 @@ CS_WANT = (
     ('cd-mha1-10059', 800, 3), ('cd-mha1-10087', 22000, 3), ('cd-mha2-10057', 3799, 3),
     ('cd-csm1-10028', 39999, 3), ('cd-csm1-10041', 2427.5, 2), ('cd-csm1-10063', 22000, 3),
     ('cd-csm1-10076', 16390, 4), ('cd-csm1-10084', 41666, 2),
+    # PR 64: 보류였던 3장 — 메루카리 상품 페이지를 직접 확인해 확정 (2027-01-02)
+    ('cd-mha1-10028', 1250, 4), ('cd-mha2-10016', 8499, 1), ('cd-csm1-10042', 266600, 3),
 )
-CS_HOLD = ('cd-mha1-10028', 'cd-mha2-10016', 'cd-csm1-10042')
+CS_HOLD = ()
 csi = {}
 if isinstance(CSZ, dict):
     for fld in ('updated', 'source', 'basis', 'note'):
@@ -956,7 +958,7 @@ if isinstance(CSZ, dict):
             if not isinstance(v, dict): bad.append(f'card_sales.json {k} 형식이 이상해요'); continue
             if not (isinstance(v.get('median_jpy'), (int, float)) and v['median_jpy'] > 0): bad.append(f'card_sales.json {k} median_jpy 가 없어요')
             if not (isinstance(v.get('count'), int) and v['count'] > 0): bad.append(f'card_sales.json {k} count 가 없어요')
-            if v.get('checked_at') != '2027-01-01': bad.append(f'card_sales.json {k} checked_at 이 달라요: {v.get("checked_at")}')
+            if v.get('checked_at') not in ('2027-01-01', '2027-01-02'): bad.append(f'card_sales.json {k} checked_at 이 달라요: {v.get("checked_at")}')
             if v.get('source') != 'mercari_sold': bad.append(f'card_sales.json {k} source 가 mercari_sold 가 아니에요')
             ii = v.get('item_ids')
             if ii is not None and not (isinstance(ii, list) and ii and all(re.fullmatch(r'm\d{8,}', str(x)) for x in ii)): bad.append(f'card_sales.json {k} item_ids 형식이 이상해요: {ii}')
