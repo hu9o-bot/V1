@@ -839,13 +839,9 @@ else:
     except Exception: bad.append('app/ko_prices.json 을 읽지 못해요')
 if not ktp.is_file(): bad.append('trial/ko_prices.json 이 없어요')
 elif kop.is_file() and ktp.read_bytes() != kop.read_bytes(): bad.append('trial/ko_prices.json 이 app/ko_prices.json 과 바이트가 달라요')
-KO_WANT = (
-    ('cd-m06a-10134', 16000, 53, '2026-12-29'), ('cd-m06a-10135', 22000, 35, '2026-12-24'),
-    ('cd-m06a-10124', 5000, 6, '2026-11-26'), ('cd-m06a-10125', 9000, 17, '2026-12-10'),
-    ('cd-m06a-10126', 21000, 53, '2026-12-25'), ('cd-m06a-10127', 25000, 38, '2026-12-15'),
-    ('cd-m06a-10128', 12000, 30, '2026-12-16'), ('cd-m06a-10129', 22000, 32, '2026-12-26'),
-    ('cd-m06a-10130', 12000, 25, '2026-12-17'), ('cd-m06a-10131', 12000, 27, '2026-12-22'),
-)
+# 값이 맞는지는 tools/price_guard.py 가 이전 값과 비교해 판단한다. 화면 시험은 고정 견본(tools/fixtures)으로 한다
+FX = R / 'tools/fixtures'
+def fx(name): return lambda route: route.fulfill(status=200, content_type='application/json', body=(FX / name).read_text(encoding='utf-8'))
 koi = {}
 if isinstance(KOZ, dict):
     for fld in ('updated', 'source', 'basis', 'note'):
@@ -860,10 +856,6 @@ if isinstance(KOZ, dict):
             if not (isinstance(v.get('price'), int) and v['price'] > 0): bad.append(f'ko_prices.json {k} price 가 없어요')
             if not (isinstance(v.get('count'), int) and v['count'] > 0): bad.append(f'ko_prices.json {k} count 가 없어요')
             if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(v.get('date'))): bad.append(f'ko_prices.json {k} date 형식이 이상해요: {v.get("date")}')
-    for k, pr, cnt, dt in KO_WANT:
-        v = koi.get(k)
-        if not v: bad.append(f'ko_prices.json 에 {k} 가 없어요')
-        elif (v.get('price'), v.get('count'), v.get('date')) != (pr, cnt, dt): bad.append(f'ko_prices.json {k} 값이 달라요: {v}')
 if sync_playwright and isinstance(KOZ, dict) and koi:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -875,6 +867,7 @@ if sync_playwright and isinstance(KOZ, dict) and koi:
             kg.on('pageerror', lambda e: ke.append('pageerror: ' + str(e)))
             ko_req = []
             kg.on('request', lambda r: ko_req.append(r.url) if 'ko_prices.json' in r.url else None)
+            kg.route('**/ko_prices.json', fx('ko_prices.json'))
             kg.goto(f'http://127.0.0.1:{ksv.server_port}/'); kg.wait_for_timeout(1100)
             if ko_req: ke.append('첫 화면에서 ko_prices.json 을 불러왔어요')
             kg.click('#n4'); kg.wait_for_timeout(1300)
@@ -937,14 +930,6 @@ else:
     except Exception: bad.append('app/card_sales.json 을 읽지 못해요')
 if not ctp.is_file(): bad.append('trial/card_sales.json 이 없어요')
 elif csp.is_file() and ctp.read_bytes() != csp.read_bytes(): bad.append('trial/card_sales.json 이 app/card_sales.json 과 바이트가 달라요')
-CS_WANT = (
-    ('cd-mha1-10059', 800, 3), ('cd-mha1-10087', 22000, 3), ('cd-mha2-10057', 3799, 3),
-    ('cd-csm1-10028', 39999, 3), ('cd-csm1-10041', 2427.5, 2), ('cd-csm1-10063', 22000, 3),
-    ('cd-csm1-10076', 16390, 4), ('cd-csm1-10084', 41666, 2),
-    # PR 64: 보류였던 3장 — 메루카리 상품 페이지를 직접 확인해 확정 (2027-01-02)
-    ('cd-mha1-10028', 1250, 4), ('cd-mha2-10016', 8499, 1), ('cd-csm1-10042', 266600, 3),
-)
-CS_HOLD = ()
 csi = {}
 if isinstance(CSZ, dict):
     for fld in ('updated', 'source', 'basis', 'note'):
@@ -958,20 +943,10 @@ if isinstance(CSZ, dict):
             if not isinstance(v, dict): bad.append(f'card_sales.json {k} 형식이 이상해요'); continue
             if not (isinstance(v.get('median_jpy'), (int, float)) and v['median_jpy'] > 0): bad.append(f'card_sales.json {k} median_jpy 가 없어요')
             if not (isinstance(v.get('count'), int) and v['count'] > 0): bad.append(f'card_sales.json {k} count 가 없어요')
-            if v.get('checked_at') not in ('2027-01-01', '2027-01-02'): bad.append(f'card_sales.json {k} checked_at 이 달라요: {v.get("checked_at")}')
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(v.get('checked_at'))): bad.append(f'card_sales.json {k} checked_at 형식이 이상해요: {v.get("checked_at")}')
             if v.get('source') != 'mercari_sold': bad.append(f'card_sales.json {k} source 가 mercari_sold 가 아니에요')
             ii = v.get('item_ids')
             if ii is not None and not (isinstance(ii, list) and ii and all(re.fullmatch(r'm\d{8,}', str(x)) for x in ii)): bad.append(f'card_sales.json {k} item_ids 형식이 이상해요: {ii}')
-        for k, med, cnt in CS_WANT:
-            v = csi.get(k)
-            if not v: bad.append(f'card_sales.json 에 {k} 가 없어요')
-            elif (v.get('median_jpy'), v.get('count')) != (med, cnt): bad.append(f'card_sales.json {k} 값이 달라요: {v}')
-        for k in CS_HOLD:
-            if k in csi: bad.append(f'card_sales.json 에 보류 카드가 들어 있어요: {k}')
-        for k, ids in (('cd-mha1-10087', ['m97974515910', 'm60507264705', 'm76771895400']), ('cd-mha2-10057', ['m35496791601', 'm61950302848', 'm59653725954'])):
-            if (csi.get(k) or {}).get('item_ids') != ids: bad.append(f'card_sales.json {k} item_ids 가 달라요')
-        if '상처품' not in str((csi.get('cd-csm1-10063') or {}).get('note') or ''): bad.append('card_sales.json cd-csm1-10063 note 에 상처품 제외가 없어요')
-        if len(csi) != len(CS_WANT): bad.append(f'card_sales.json 항목 수가 {len(CS_WANT)}장이 아니에요: {len(csi)}')
 if sync_playwright and isinstance(CSZ, dict) and csi:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -983,6 +958,7 @@ if sync_playwright and isinstance(CSZ, dict) and csi:
             sg = sc.new_page(); se = []
             sg.on('pageerror', lambda e: se.append('pageerror: ' + str(e)))
             sg.add_init_script("(()=>{if(!localStorage.getItem('case-local'))localStorage.setItem('case-local',JSON.stringify(%s));})()" % json.dumps(seedw))
+            sg.route('**/ko_prices.json', fx('ko_prices.json')); sg.route('**/card_sales.json', fx('card_sales.json'))
             sg.goto(f'http://127.0.0.1:{ssv.server_port}/'); sg.wait_for_timeout(1300)
             sg.click('#view [data-htab="card"]'); sg.wait_for_timeout(900)
             # 위시 화면: 카드샵 판매가 · 일본판 실거래 · 한글판 시세가 각각 따로 보인다
@@ -1019,7 +995,7 @@ if sync_playwright and isinstance(CSZ, dict) and csi:
             if '일본판 실거래' in sg.inner_text('#cres'): se.append('일본판 실거래가 없는 카드 목록에 일본판 실거래가 보여요')
             sc.close()
             # count 1 이면 "1건"으로 보인다 (라우트로 count 1 주입)
-            one = json.loads(json.dumps(CSZ)); one['items']['cd-mha1-10087']['count'] = 1; one['items']['cd-mha1-10087']['median_jpy'] = 18000
+            one = json.loads((FX / 'card_sales.json').read_text(encoding='utf-8')); one['items']['cd-mha1-10087']['count'] = 1; one['items']['cd-mha1-10087']['median_jpy'] = 18000
             sc2 = b.new_context(viewport={'width': 390, 'height': 844})
             sg2 = sc2.new_page(); se2 = []
             sg2.on('pageerror', lambda e: se2.append('pageerror: ' + str(e)))
